@@ -1,0 +1,3 @@
+products
+store --no-build
+status

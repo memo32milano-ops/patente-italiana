@@ -5,6 +5,7 @@
   python3 tools/permis-france/asc_pf.py products          in-app purchases + monthly subscription (ids with prefix pf_, prices like Patente Italiana)
   python3 tools/permis-france/asc_pf.py store --build=N [--no-submit]
                                                            store page, screenshots, review details, build, submission
+  python3 tools/permis-france/asc_pf.py store --no-build  only the store page (texts, prices, age rating, review details)
 
 Every step is safe to run again: what exists is kept. App Privacy (the "nutrition label") is not in the API:
 it is published once in App Store Connect (this app collects no data).
@@ -381,6 +382,8 @@ def store():
     print('purchases', [i['attributes']['productId'] + ':' + i['attributes'].get('state', '') for i in iaps],
           'subscriptions', [s['attributes']['productId'] + ':' + s['attributes'].get('state', '') for s in subs])
 
+    if '--no-build' in ARGS:
+        print('build and submission skipped (--no-build)'); return
     want = next((a.split('=', 1)[1] for a in ARGS if a.startswith('--build=')), None)
     build = None
     for t in range(60):
