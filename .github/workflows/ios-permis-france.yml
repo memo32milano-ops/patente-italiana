@@ -1,6 +1,6 @@
 # Permis France on the App Store. Runs what tools/permis-france/ios_go.txt asks for (one word per line):
 #   asc: <bundle|products|status>...   App Store Connect API steps (tools/permis-france/asc_pf.py)
-#   export      Unity export of the Xcode projects (device + simulator) -> release ios-xcode-permisfrance
+#   export      Unity export of the Xcode project for the device (+ simulator when shots is asked too) -> release ios-xcode-permisfrance
 #   shots       real screenshots from the iPhone simulator -> branch permis-france-shots
 #   release     signs, builds and uploads the IPA, fills the store page (submit = also send it to App Review)
 name: iOS (Permis France)
@@ -57,10 +57,8 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: 1   # one Unity Personal licence: two editors at the same time kill each other (exit 137)
-      matrix:
-        include:
-          - { kind: device, asset: xcode.tgz, params: '' }
-          - { kind: simulator, asset: xcode-sim.tgz, params: '-paSimulator' }
+      matrix:   # the simulator project only when new screenshots are asked for in the same run
+        include: ${{ fromJSON(needs.plan.outputs.shots == 'true' && '[{"kind":"device","asset":"xcode.tgz","params":""},{"kind":"simulator","asset":"xcode-sim.tgz","params":"-paSimulator"}]' || '[{"kind":"device","asset":"xcode.tgz","params":""}]') }}
     steps:
       - uses: jlumbroso/free-disk-space@v1.3.1
         with: { android: true, dotnet: true, haskell: true, large-packages: false }
