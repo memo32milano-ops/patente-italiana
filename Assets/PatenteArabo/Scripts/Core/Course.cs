@@ -116,6 +116,7 @@ namespace PatenteArabo
                     default:
                         // ETG: 40 questions, 20 seconds each, at least 35 right (5 errors at most)
                         return new List<ExamMode> { new ExamMode { Key = "mode_b", Questions = 40, Minutes = 14, MaxErrors = 5, Badge = "CODE DE LA ROUTE", Abil = "B", PerQuestion = 20 } };
+                }
             }
         }
 
