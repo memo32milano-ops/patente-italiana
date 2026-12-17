@@ -384,6 +384,18 @@ def store():
 
     if '--no-build' in ARGS:
         print('build and submission skipped (--no-build)'); return
+
+    # a fresh review screenshot needs a moment before the purchases leave MISSING_METADATA
+    def fresh():
+        a = [i for i in pages(f'/v1/apps/{app}/inAppPurchasesV2') if i['attributes']['productId'].startswith('pf_')]
+        b = [s for g in pages(f'/v1/apps/{app}/subscriptionGroups') for s in pages(f"/v1/subscriptionGroups/{g['id']}/subscriptions")]
+        return a, b
+    for t in range(20):
+        iaps, subs = fresh()
+        missing = [x['attributes']['productId'] for x in iaps + subs if x['attributes'].get('state') == 'MISSING_METADATA']
+        if not missing: break
+        print('waiting, still MISSING_METADATA:', missing); time.sleep(20)
+    print('purchases now', [x['attributes']['productId'] + ':' + x['attributes'].get('state', '') for x in iaps + subs])
     want = next((a.split('=', 1)[1] for a in ARGS if a.startswith('--build=')), None)
     build = None
     for t in range(60):
