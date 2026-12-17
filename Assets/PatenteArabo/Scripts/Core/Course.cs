@@ -15,6 +15,7 @@ namespace PatenteArabo
         public string Badge;        // "PATENTE B", "PATENTE C", "CQC MERCI"...
         public string Abil;         // "B", "C", "CQC merci"...
         public Func<ChapterInfo, int> Quota;   // statements per chapter (null = chapter.exam)
+        public int PerQuestion = 20;  // seconds for each question (French ETG)
     }
 
     /// <summary>
@@ -27,7 +28,8 @@ namespace PatenteArabo
     public static class Course
     {
         public const string B = "b", C = "c", CqcM = "cqcm", CqcP = "cqcp";
-        public static readonly string[] All = { B, C, CqcM, CqcP };
+        // France: only the code of licence B (ETG). The other ids stay so old code paths compile.
+        public static readonly string[] All = { B };
 
         static string _id;
         public static event Action Changed;
@@ -112,8 +114,8 @@ namespace PatenteArabo
                                 Quota = ch => ch.sec == 0 ? 4 : 0 },
                         };
                     default:
-                        return new List<ExamMode> { new ExamMode { Key = "mode_b", Questions = 30, Minutes = 20, MaxErrors = 3, Badge = "PATENTE B", Abil = "B" } };
-                }
+                        // ETG: 40 questions, 20 seconds each, at least 35 right (5 errors at most)
+                        return new List<ExamMode> { new ExamMode { Key = "mode_b", Questions = 40, Minutes = 14, MaxErrors = 5, Badge = "CODE DE LA ROUTE", Abil = "B", PerQuestion = 20 } };
             }
         }
 

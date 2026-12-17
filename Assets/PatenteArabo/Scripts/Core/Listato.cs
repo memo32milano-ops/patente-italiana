@@ -11,14 +11,22 @@ namespace PatenteArabo
     [Serializable]
     public class Stmt
     {
-        public int id;      // official statement number
-        public int q;       // official "quesito" number (group)
-        public int c;       // chapter 1..25
-        public string it;   // Italian text, as in the ministerial list
-        public int v;       // 1 = VERO, 0 = FALSO
+        public int id;      // question number
+        public int q;       // group (similar questions share it)
+        public int c;       // theme 1..10 of the ETG
+        public string it;   // French text of the question (field name kept from the Italian app)
+        public string[] o;  // French answer options A, B, C, D
+        public int k;       // correct options as a bit mask (A = 1, B = 2, C = 4, D = 8)
         public string f;    // figure id ("" = none)
         public string[] t;  // trap words found in the text
-        public bool True => v == 1;
+        /// <summary>How many options are right (shown on the question like at the real exam since 2023).</summary>
+        public int NRight { get { int n = 0; for (int x = k; x != 0; x >>= 1) n += x & 1; return n; } }
+        public bool Right(int mask) => mask != 0 && mask == k;
+        public bool IsRight(int option) => (k & (1 << option)) != 0;
+        public static string Letter(int option) => ((char)('A' + option)).ToString();
+        /// <summary>"A", "BC"... the official answer letters.</summary>
+        public string Letters => MaskLetters(k);
+        public static string MaskLetters(int mask) { var sb = new System.Text.StringBuilder(); for (int i = 0; i < 4; i++) if ((mask & (1 << i)) != 0) sb.Append((char)('A' + i)); return sb.ToString(); }
     }
 
     [Serializable] class ListatoFile { public string version; public ChapterInfo[] chapters; public Stmt[] stmts; }
@@ -66,7 +74,7 @@ namespace PatenteArabo
         static readonly LinkedList<string> _figOrder = new LinkedList<string>();   // least recently used first
         const int FigCacheMax = 80;   // a page shows at most a few dozen pictures; older ones are freed (low-memory phones)
 
-        /// <summary>The official picture of a statement (all 400+ pictures are packed in one file).</summary>
+        /// <summary>The picture of a question (all pictures are packed in one file).</summary>
         public static Texture2D Figure(Stmt s)
         {
             if (s == null || string.IsNullOrEmpty(s.f)) return null;
@@ -142,14 +150,14 @@ namespace PatenteArabo
             return res;
         }
 
-        /// <summary>Statements matching any of the keywords (lower-case substrings of the Italian text), optionally within chapters.</summary>
+        /// <summary>Questions matching any of the keywords (lower-case substrings of the French text and options), optionally within chapters.</summary>
         public static List<Stmt> Find(string[] keywords, int[] chapters = null, bool needFigure = false)
         {
             Ensure();
             return _all.Where(s =>
                 (chapters == null || chapters.Contains(s.c)) &&
                 (!needFigure || !string.IsNullOrEmpty(s.f)) &&
-                keywords.Any(k => s.it.ToLowerInvariant().Contains(k))).ToList();
+                keywords.Any(k => Mcq.Full(s).ToLowerInvariant().Contains(k))).ToList();
         }
     }
 
@@ -226,7 +234,7 @@ namespace PatenteArabo
         public static string Translation(Stmt s, out bool machine)
         {
             machine = false;
-            if (s == null || Lang.Code == "it") return null;
+            if (s == null || Lang.IsBase) return null;
             Ensure();
             if (_tx.TryGetValue(s.id, out var t)) return t;
             if (Mt.TryGetValue(Course.MtPrefix + s.id, out t)) { machine = true; return t; }
@@ -236,9 +244,9 @@ namespace PatenteArabo
         /// <summary>Asks the phone to translate (ML Kit) when no hand-made translation exists.</summary>
         public static void RequestMachine(Stmt s, Action<string> done)
         {
-            if (s == null || !Lang.Info.MlKit || Lang.Code == "it") { done?.Invoke(null); return; }
+            if (s == null || !Lang.Info.MlKit || Lang.IsBase) { done?.Invoke(null); return; }
             string lang = Lang.Code, pre = Course.MtPrefix;
-            Translator.Translate(s.it, lang, res =>
+            Translator.Translate(Mcq.Full(s), lang, res =>
             {
                 if (lang != Lang.Code || pre != Course.MtPrefix) { done?.Invoke(null); return; }   // language changed meanwhile: don't store it under the new one
                 if (!string.IsNullOrEmpty(res)) { Mt[pre + s.id] = res; _mtDirty = true; SaveMt(); }
@@ -249,7 +257,7 @@ namespace PatenteArabo
         /// <summary>Translates (on the phone) every statement that has no translation yet, one by one.</summary>
         public static void PrefetchAll(IList<Stmt> list, Action<int, int> progress, Func<bool> cancelled = null)
         {
-            if (!Lang.Info.MlKit || Lang.Code == "it") { progress?.Invoke(list.Count, list.Count); return; }
+            if (!Lang.Info.MlKit || Lang.IsBase) { progress?.Invoke(list.Count, list.Count); return; }
             int i = 0, ok = 0;
             string lang = Lang.Code, pre = Course.MtPrefix;
             void Next()
@@ -259,7 +267,7 @@ namespace PatenteArabo
                 progress?.Invoke(i, list.Count);
                 if (i >= list.Count || (cancelled != null && cancelled())) { SaveMt(); return; }
                 var s = list[i++];
-                Translator.Translate(s.it, lang, res =>
+                Translator.Translate(Mcq.Full(s), lang, res =>
                 {
                     if (lang != Lang.Code || pre != Course.MtPrefix) return;
                     if (!string.IsNullOrEmpty(res)) { Mt[pre + s.id] = res; _mtDirty = true; ok++; }
@@ -280,7 +288,7 @@ namespace PatenteArabo
             if (s == null) return null;
             Ensure();
             if (_ex.TryGetValue(s.id, out var e)) return e;
-            if (Lang.Code != "it" && Mt.TryGetValue(Course.MtPrefix + "x" + s.id, out e)) return e;
+            if (!Lang.IsBase && Mt.TryGetValue(Course.MtPrefix + "x" + s.id, out e)) return e;
             return null;
         }
 
@@ -288,17 +296,31 @@ namespace PatenteArabo
         public static string ExplanationIt(Stmt s)
         {
             if (s == null) return null;
-            if (_exIt == null) _exIt = LoadTexts("PatenteArabo/i18n/ex_it" + Course.TextSuffix);
+            if (_exIt == null) _exIt = LoadTexts("PatenteArabo/i18n/ex_" + Lang.Base + Course.TextSuffix);
             return _exIt.TryGetValue(s.id, out var e) ? e : null;
         }
 
         /// <summary>Translates any Italian text on the phone (ML Kit) with a persistent cache. Calls back only on success.</summary>
         public static void TranslateCached(string key, string italian, Action<string> done)
         {
-            if (Lang.Code == "it" || !Lang.Info.MlKit || string.IsNullOrEmpty(italian)) return;
+            if (Lang.IsBase || !Lang.Info.MlKit || string.IsNullOrEmpty(italian)) return;
             if (Mt.TryGetValue(key, out var hit)) { done?.Invoke(hit); return; }
             string lang = Lang.Code;
-            Translator.TranslateFrom("it", italian, lang, res =>
+            Translator.TranslateFrom(Lang.Base, italian, lang, res =>
+            {
+                if (string.IsNullOrEmpty(res) || lang != Lang.Code) return;
+                Mt[key] = res; _mtDirty = true; SaveMt();
+                done?.Invoke(res);
+            });
+        }
+
+        /// <summary>Translates a text written in another language (e.g. English) on the phone, with the same cache.</summary>
+        public static void TranslateCachedFrom(string source, string key, string text, Action<string> done)
+        {
+            if (Lang.Code == source || !Lang.Info.MlKit || string.IsNullOrEmpty(text)) return;
+            if (Mt.TryGetValue(key, out var hit)) { done?.Invoke(hit); return; }
+            string lang = Lang.Code;
+            Translator.TranslateFrom(source, text, lang, res =>
             {
                 if (string.IsNullOrEmpty(res) || lang != Lang.Code) return;
                 Mt[key] = res; _mtDirty = true; SaveMt();
@@ -312,11 +334,11 @@ namespace PatenteArabo
             var own = Explanation(s);
             if (!string.IsNullOrEmpty(own)) { U.T(parent, own, "ex-text"); return; }
             var it = ExplanationIt(s);
-            if (string.IsNullOrEmpty(it)) { U.T(parent, s.True ? Lang.T("generic_true") : Lang.T("generic_false"), "ex-text", "muted"); return; }
+            if (string.IsNullOrEmpty(it)) { U.T(parent, Lang.T("official_answer") + ": " + s.Letters, "ex-text", "muted"); return; }
             var label = U.It(parent, it, "ex-text");
-            if (Lang.Code == "it" || !Lang.Info.MlKit) return;
+            if (Lang.IsBase || !Lang.Info.MlKit) return;
             string lang = Lang.Code, pre = Course.MtPrefix;
-            Translator.TranslateFrom("it", it, lang, res =>
+            Translator.TranslateFrom(Lang.Base, it, lang, res =>
             {
                 if (string.IsNullOrEmpty(res) || lang != Lang.Code || pre != Course.MtPrefix) return;
                 Mt[pre + "x" + s.id] = res; _mtDirty = true; SaveMt();
@@ -341,7 +363,7 @@ namespace PatenteArabo
 
         public static string ChapterTitle(int n)
         {
-            var key = (Course.IsB ? "ch" : Course.Id == Course.C ? "chc" : "chq") + n;
+            var key = "ch" + n;
             var t = Lang.T(key);
             if (t == key)
             {
@@ -526,7 +548,7 @@ namespace PatenteArabo
     {
         [Serializable] public class Entry { public long time; public int errors; public int seconds; public int[] ids; public int[] ans; public int max; }
         /// <summary>Errors allowed in that exam (old entries of licence B have 0 = 3).</summary>
-        public static int MaxOf(Entry e) => e.max > 0 ? e.max : 3;
+        public static int MaxOf(Entry e) => e.max > 0 ? e.max : 5;
         [Serializable] class Store { public List<Entry> list = new List<Entry>(); }
         static Store _s;
         static string PathFile => Path.Combine(Application.persistentDataPath, "exams" + Course.StoreSuffix + ".json");
@@ -539,14 +561,14 @@ namespace PatenteArabo
             if (_s == null) _s = new Store();
         }
 
-        public static void Add(List<Stmt> sheet, bool?[] ans, int errors, float seconds, int max = 3)
+        public static void Add(List<Stmt> sheet, int[] ans, int errors, float seconds, int max = 5)
         {
             Ensure();
             _s.list.Insert(0, new Entry
             {
                 time = DateTimeOffset.UtcNow.ToUnixTimeSeconds(), errors = errors, seconds = Mathf.RoundToInt(seconds), max = max,
                 ids = sheet.Select(x => x.id).ToArray(),
-                ans = ans.Select(a => a.HasValue ? (a.Value ? 1 : 0) : -1).ToArray()
+                ans = ans.ToArray()   // answer masks, 0 = no answer
             });
             if (_s.list.Count > 50) _s.list.RemoveRange(50, _s.list.Count - 50);
             try { SafeFile.Write(PathFile, JsonUtility.ToJson(_s)); } catch { }

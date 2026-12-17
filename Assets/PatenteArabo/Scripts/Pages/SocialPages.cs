@@ -247,10 +247,11 @@ namespace PatenteArabo
                 var first = list[0];
                 var tile = U.Raw(grid, "", () => { Sfx.Click(); App.I.Go(() => new SignDetailPage(list)); }, "sign-tile");
                 U.Img(tile, Listato.Figure(first), "sign-img");
-                var right = list.Where(s => s.True).Take(1).FirstOrDefault();
+                var right = list.FirstOrDefault(s => s.NRight == 1 && s.o != null);
                 if (right != null)
                 {
-                    var l = U.It(tile, right.it, "small", "wraptext");
+                    int ri = 0; while (ri < right.o.Length && !right.IsRight(ri)) ri++;
+                    var l = U.It(tile, ri < right.o.Length ? right.o[ri] : right.it, "small", "wraptext");
                     l.style.color = U.Hex("1F2937");
                     l.style.maxHeight = 90; l.style.overflow = Overflow.Hidden;
                 }
@@ -258,7 +259,7 @@ namespace PatenteArabo
         }
     }
 
-    /// <summary>One official picture with everything the list says about it: true facts and false traps.</summary>
+    /// <summary>One picture with every question about it and its right answers.</summary>
     public class SignDetailPage : Page
     {
         readonly List<Stmt> _list;
@@ -272,28 +273,19 @@ namespace PatenteArabo
             var left = U.Col(main);
             left.style.width = 460; left.style.alignItems = Align.Center; left.style.flexShrink = 0;
             var f = U.Img(left, Listato.Figure(_list[0]), "figure");
-            f.style.width = 420; f.style.height = 420;
+            f.style.width = 420; f.style.height = 315;
             U.IB(left, "exam", Lang.T("practice_this"), () => App.I.Go(() => new StudyPage(_list, Lang.T("signs"))), "btn-primary").style.width = 420;
 
             var sc = U.Scroll(main);
             var c = sc.contentContainer;
             c.style.paddingLeft = 20; c.style.paddingRight = 30; c.style.paddingBottom = 30;
-            Section(c, Lang.T("it_is_true"), _list.Where(s => s.True), "22C55E");
-            Section(c, Lang.T("it_is_false"), _list.Where(s => !s.True), "EF4444");
-        }
-
-        static void Section(VisualElement c, string title, IEnumerable<Stmt> items, string color)
-        {
-            var h = U.T(c, title, "h2");
-            h.style.color = U.Hex(color);
-            h.style.marginTop = 16;
-            foreach (var s in items)
+            foreach (var s in _list)
             {
                 var card = U.Col(c, "card");
-                card.style.borderLeftColor = U.Hex(color); card.style.borderLeftWidth = 8;
-                U.It(card, s.it, "ex-text", "bold");
-                var tr = QuestionText.Translation(s, out _);
-                if (tr != null) U.T(card, tr, "tr-text").style.fontSize = 28;
+                card.style.borderLeftColor = U.Hex("22C55E"); card.style.borderLeftWidth = 8;
+                Mcq.Question(card, s, true, "ex-text");
+                Mcq.Options(card, s, s.k, true, null, true, 28);
+                QuestionText.ShowExplanation(card, s);
             }
         }
     }
@@ -325,7 +317,7 @@ namespace PatenteArabo
             _res.Clear();
             var q = (_q ?? "").Trim().ToLowerInvariant();
             if (q.Length < 3) return;
-            var hits = Listato.All.Where(s => s.it.ToLowerInvariant().Contains(q) ||
+            var hits = Listato.All.Where(s => Mcq.Full(s).ToLowerInvariant().Contains(q) ||
                                               (QuestionText.Translation(s, out _) ?? "").ToLowerInvariant().Contains(q)).Take(60).ToList();
             U.T(_res, Lang.T("results", hits.Count), "muted");
             for (int i = 0; i < hits.Count; i++)
@@ -335,11 +327,11 @@ namespace PatenteArabo
                 var card = U.Raw(_res, "", () => App.I.Go(() => new StudyPage(hits, Lang.T("search"), ii)), "card");
                 card.style.flexDirection = FlexDirection.Row; card.style.alignItems = Align.Center;
                 var fig = Listato.Figure(s);
-                if (fig != null) { var f = U.Img(card, fig, "figure"); f.style.width = 120; f.style.height = 120; f.style.flexShrink = 0; }
+                if (fig != null) { var f = U.Img(card, fig, "figure"); f.style.width = 160; f.style.height = 120; f.style.flexShrink = 0; }
                 var col = U.Col(card);
                 col.style.flexShrink = 1; col.style.marginLeft = 16;
                 U.It(col, s.it, "ex-text");
-                U.It(col, (s.True ? "VERO" : "FALSO") + " · cap. " + s.c, "small", s.True ? "green" : "red");
+                U.It(col, "Réponse " + s.Letters + " · thème " + s.c, "small", "green");
             }
         }
     }
@@ -361,11 +353,11 @@ namespace PatenteArabo
                 var row = U.Raw(c, "", () =>
                 {
                     var sheet = entry.ids.Select(Listato.Get).Where(x => x != null).ToList();
-                    var ans = entry.ans.Select(a => a < 0 ? (bool?)null : a == 1).ToArray();
+                    var ans = entry.ans.Select(a => Mathf.Max(0, a)).ToArray();
                     App.I.Go(() => new ExamResultPage(sheet, ans, false, entry.seconds, ExamHistory.MaxOf(entry)));
                 }, "card", pass ? "verdict-ok" : "verdict-ko");
                 row.style.flexDirection = FlexDirection.Row; row.style.alignItems = Align.Center;
-                U.It(row, pass ? "IDONEO" : "NON IDONEO", "h2").style.flexGrow = 1;
+                U.It(row, (pass ? "FAVORABLE" : "DÉFAVORABLE") + "  " + (entry.ids.Length - e.errors) + "/" + entry.ids.Length, "h2").style.flexGrow = 1;
                 var when = DateTimeOffset.FromUnixTimeSeconds(e.time).LocalDateTime;
                 U.It(row, when.ToString("dd/MM/yyyy HH:mm") + "  ·  " + Lang.T("errors_time", e.errors, (e.seconds / 60) + ":" + (e.seconds % 60).ToString("00")), "muted");
             }

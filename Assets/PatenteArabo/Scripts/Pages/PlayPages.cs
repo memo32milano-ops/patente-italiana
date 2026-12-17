@@ -62,7 +62,7 @@ namespace PatenteArabo
                 default:
                 {
                     var rnd = new System.Random();
-                    _list = Listato.All.Where(s => string.IsNullOrEmpty(s.f) && Premium.StmtOpen(s)).OrderBy(_ => rnd.Next()).Take(200).ToList();
+                    _list = Listato.All.Where(Premium.StmtOpen).OrderBy(_ => rnd.Next()).Take(200).ToList();
                     break;
                 }
             }
@@ -122,26 +122,29 @@ namespace PatenteArabo
             }
             var col = U.Col(row);
             col.style.flexGrow = 1; col.style.flexShrink = 1;
-            U.It(col, s.it, "it-text");
-            if (Lang.Code != "it" && !StudyPage.ItalianOnly)
-            {
-                var tr = QuestionText.Translation(s, out _);
-                if (tr != null) U.T(col, tr, "tr-text").style.marginTop = 10;
-            }
+            bool tr = !Lang.IsBase && !StudyPage.ItalianOnly;
+            Mcq.Question(col, s, tr);
+            if (tr) Mcq.EnsureTranslation(s, () => { if (!_waiting && !_over && _idx < _list.Count && _list[_idx] == s && _body.panel != null) Show(); });
+            U.T(card, Mcq.Expected(s), "small", "gold", "bold");
+            Mcq.Options(card, s, _sel, false, i => { if (_waiting) return; _sel ^= 1 << i; Show(); }, tr, 30);
 
             var ans = U.Row(_body);
             ans.style.justifyContent = Justify.Center;
             ans.style.flexShrink = 0;
             ans.style.paddingBottom = 16;
-            U.B(ans, Lang.Code == "it" ? "VERO" : "VERO\n" + Lang.T("true"), () => Answer(s, true), "vf", "btn-green").style.height = 130;
-            U.B(ans, Lang.Code == "it" ? "FALSO" : "FALSO\n" + Lang.T("false"), () => Answer(s, false), "vf", "btn-red").style.height = 130;
+            var vb = U.B(ans, Lang.IsBase ? "Valider" : "Valider · " + Lang.T("validate"), () => Answer(s, _sel), "btn-green", "mcq-validate");
+            vb.style.width = 600;
+            vb.SetEnabled(_sel != 0);
         }
 
-        void Answer(Stmt s, bool v)
+        int _sel;
+
+        void Answer(Stmt s, int v)
         {
-            if (_waiting || _over) return;
+            if (_waiting || _over || v == 0) return;
             _waiting = true;
-            bool ok = v == s.True;
+            _sel = 0;
+            bool ok = s.Right(v);
             if (ok) { _right++; Sfx.Right(); } else { _wrong++; Sfx.Wrong(); }
             Srs.Record(s.id, ok);
             Gamify.Answered(ok);
@@ -152,13 +155,13 @@ namespace PatenteArabo
                 if (!ok) _left -= 3f;
                 _idx++;
                 _body.schedule.Execute(Show).StartingIn(ok ? 120 : 450);
-                if (!ok) Toast.Show("✗  " + (s.True ? "VERO" : "FALSO") + "  (-3s)");
+                if (!ok) Toast.Show("✗  " + s.Letters + "  (-3s)");
                 return;
             }
 
             var v2 = U.Col(_body, "card", ok ? "verdict-ok" : "verdict-ko");
             v2.style.marginLeft = 60; v2.style.marginRight = 60; v2.style.flexShrink = 0;
-            U.T(v2, (ok ? Lang.T("right") : Lang.T("wrong")) + "  -  " + Lang.T("official_answer") + ": " + (s.True ? "VERO" : "FALSO"), "h2", "wraptext");
+            U.T(v2, (ok ? Lang.T("right") : Lang.T("wrong")) + "  -  " + Lang.T("official_answer") + ": " + s.Letters + "  (" + Lang.T("you_chose") + ": " + Stmt.MaskLetters(v) + ")", "h2", "wraptext");
             QuestionText.ShowExplanation(v2, s);
             var nx = U.IB(v2, "forward", Lang.T("next"), () => { _idx++; Show(); }, "btn-primary");
             nx.style.alignSelf = Align.FlexEnd;
@@ -244,7 +247,7 @@ namespace PatenteArabo
             }
             if (_cache != null && _cache.TryGetValue(ch.ToString(), out var l)) return l;
             italian = true;
-            var it = Load("it");
+            var it = Load(Lang.Base);
             return it != null && it.TryGetValue(ch.ToString(), out l) ? l : new List<string>();
         }
 
@@ -290,7 +293,7 @@ namespace PatenteArabo
                 U.Icon(r, warn ? "warning" : "check", 36, U.Hex(warn ? "FF8282" : "6EDC96"));
                 var l = italian ? U.It(r, b, "ex-text") : U.T(r, b, "ex-text");
                 l.style.flexShrink = 1; l.style.marginLeft = 14; l.style.marginRight = 14;
-                if (italian && Lang.Code != "it")
+                if (italian && !Lang.IsBase)
                 {
                     var row = r; var lab = l;
                     QuestionText.TranslateCached("th" + _ch + "_" + bi, b, res =>
@@ -305,8 +308,8 @@ namespace PatenteArabo
             if (bullets.Count > 0)
                 U.IB(card, "speaker", Lang.T("listen_it"), () =>
                 {
-                    var it = Load("it");
-                    if (it != null && it.TryGetValue(_ch.ToString(), out var lst)) ItalianTts.Speak(string.Join(". ", lst));
+                    var it = Load(Lang.Base);
+                    if (it != null && it.TryGetValue(_ch.ToString(), out var lst)) FrenchTts.Speak(string.Join(". ", lst));
                 }, "btn-small").style.alignSelf = Align.FlexStart;
         }
     }
@@ -333,7 +336,8 @@ namespace PatenteArabo
             bool italian = false;
             var f = Load(Lang.Code);
             if (f == null) { f = Load("en"); }
-            if (f == null) { f = Load("it"); italian = true; }
+            if (f == null) { f = Load(Lang.Base); italian = true; }
+            bool fromEn = Load(Lang.Code) == null && !Lang.IsBase;
             if (f?.sections == null) return;
             string[] icons = { "warning", "info", "progress", "language", "calendar" };
             for (int i = 0; i < f.sections.Length; i++)
@@ -344,6 +348,7 @@ namespace PatenteArabo
                 U.Icon(h, icons[i % icons.Length], 48, U.Hex(i == 0 ? "FF8282" : i == 2 ? "FCD34D" : "7DD3FC"));
                 var ht = italian ? U.It(h, sec.t, "h2") : U.T(h, sec.t, "h2");
                 ht.style.marginLeft = 16; ht.style.marginRight = 16; ht.style.flexShrink = 1;
+                if (fromEn) { var lh = ht; QuestionText.TranslateCachedFrom("en", "sf_t" + i, sec.t, res => { if (lh.panel != null) lh.text = res; }); }
                 foreach (var b in sec.b ?? new string[0])
                 {
                     var r = U.Row(card);
@@ -351,6 +356,7 @@ namespace PatenteArabo
                     U.Icon(r, "check", 32, U.Hex("6EDC96"));
                     var l = italian ? U.It(r, b, "ex-text") : U.T(r, b, "ex-text");
                     l.style.flexShrink = 1; l.style.marginLeft = 14; l.style.marginRight = 14;
+                    if (fromEn) { var lb = l; QuestionText.TranslateCachedFrom("en", "sf_" + i + "_" + b.GetHashCode(), b, res => { if (lb.panel != null) lb.text = res; }); }
                 }
             }
             U.T(c, Lang.T("sources"), "h2").style.marginTop = 16;
@@ -414,7 +420,7 @@ namespace PatenteArabo
                 col.style.flexGrow = 1; col.style.flexShrink = 1; col.style.marginLeft = 10; col.style.marginRight = 10;
                 U.It(col, w, "h2").style.marginBottom = 0;
                 if (!string.IsNullOrEmpty(meaning)) U.T(col, meaning, "tr-text");
-                Chrome.IconButton(r, "speaker", () => ItalianTts.Speak(w));
+                Chrome.IconButton(r, "speaker", () => FrenchTts.Speak(w));
                 Chrome.IconButton(r, "trash", () => { Vocab.Toggle(w, null); App.I.Rebuild(); });
             }
         }
@@ -459,11 +465,11 @@ namespace PatenteArabo
     {
         public static readonly (string title, string url)[] All =
         {
-            ("Portale dell'Automobilista (MIT) — prenotazioni, punti patente, pratiche", "https://www.ilportaledellautomobilista.it/"),
-            ("MIT — Come conseguire la patente B", "https://www.mit.gov.it/conseguimento-patente-b"),
-            ("MIT — Conversione della patente estera", "https://www.mit.gov.it/conversione-patente-estera"),
-            ("Prefettura — Stati con patenti convertibili (PDF)", "https://prefettura.interno.gov.it/sites/default/files/57/2024-01/elenco_stati_che_rilasciano_patenti_convertibili.pdf"),
-            ("Codice della Strada — testo vigente (Normattiva)", "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285"),
+            ("ANTS — Permis de conduire : inscription, NEPH, suivi des démarches", "https://permisdeconduire.ants.gouv.fr/"),
+            ("Service-Public.fr — Examen du code de la route (ETG)", "https://www.service-public.fr/particuliers/vosdroits/F2827"),
+            ("Service-Public.fr — Échange d'un permis de conduire étranger", "https://www.service-public.fr/particuliers/vosdroits/F1460"),
+            ("Sécurité routière — Le permis de conduire", "https://www.securite-routiere.gouv.fr/passer-son-permis-de-conduire"),
+            ("Légifrance — Code de la route (texte en vigueur)", "https://www.legifrance.gouv.fr/codes/texte_lc/LEGITEXT000006074228/"),
         };
 
         public static void Add(VisualElement c)

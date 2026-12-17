@@ -64,7 +64,7 @@ public func pa_speak(_ text: UnsafePointer<CChar>?, _ rate: Float, _ id: Int32) 
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
         let u = AVSpeechUtterance(string: t)
-        u.voice = AVSpeechSynthesisVoice(language: "it-IT")
+        u.voice = AVSpeechSynthesisVoice(language: "fr-FR")
         // Android rate 1.0 = normal; AVSpeech default is 0.5
         u.rate = max(AVSpeechUtteranceMinimumSpeechRate, min(AVSpeechUtteranceMaximumSpeechRate, AVSpeechUtteranceDefaultSpeechRate * rate))
         sp.pending = id
@@ -79,7 +79,7 @@ public func pa_stop() {
 
 @_cdecl("pa_voice_available")
 public func pa_voice_available() -> Bool {
-    AVSpeechSynthesisVoice.speechVoices().contains { $0.language.hasPrefix("it") }
+    AVSpeechSynthesisVoice.speechVoices().contains { $0.language.hasPrefix("fr") }
 }
 
 // ------------------------------------------------------------------ on-device translation (Google ML Kit, free, offline after the model download)

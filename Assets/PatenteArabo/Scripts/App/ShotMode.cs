@@ -20,14 +20,14 @@ namespace PatenteArabo
             if (string.IsNullOrEmpty(shot)) return;
             Active = true; Name = shot;
             PlayerPrefs.SetInt("pa_trial_shown", 1);
-            Lang.Set(Environment.GetEnvironmentVariable("PA_LANG") ?? "it");
+            Lang.Set(Environment.GetEnvironmentVariable("PA_LANG") ?? "fr");
             var course = Environment.GetEnvironmentVariable("PA_COURSE");
             if (!string.IsNullOrEmpty(course)) Course.Id = course;
             switch (shot)
             {
                 case "study": App.I.Go(() => new StudyPage(StudyPage.Source.Chapter, Listato.Chapters.Length > 4 ? Listato.Chapters[4].n : Listato.Chapters[0].n)); break;
                 case "exam":
-                    App.I.Go(() => { var p = new ExamPage(new ExamOptions { Translation = Lang.Code != "it", Name = "ROSSI MARIO", Mode = Course.DefaultMode }); p.ShotQuestions(); return p; });
+                    App.I.Go(() => { var p = new ExamPage(new ExamOptions { Translation = !Lang.IsBase, Name = "ROSSI MARIO", Mode = Course.DefaultMode }); p.ShotQuestions(); return p; });
                     break;
                 case "langs": App.I.Go(() => new LanguagePage(false)); break;
                 case "langs2":   // same list scrolled to the end (font check for the last scripts)

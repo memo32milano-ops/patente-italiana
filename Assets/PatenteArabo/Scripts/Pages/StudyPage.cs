@@ -41,7 +41,8 @@ namespace PatenteArabo
         readonly int _chapter;
         List<Stmt> _list;
         int _idx;
-        readonly Dictionary<int, bool?> _answers = new Dictionary<int, bool?>();
+        readonly Dictionary<int, int> _answers = new Dictionary<int, int>();   // question id → answer mask given
+        int _sel;   // options ticked on the current question, not validated yet
         VisualElement _body, _root;
         Label _counter;
         bool _showTr;
@@ -111,7 +112,7 @@ namespace PatenteArabo
         void Render()
         {
             _body.Clear();
-            ItalianTts.Stop();
+            FrenchTts.Stop();
             var s = _list[_idx];
             _counter.text = (_idx + 1) + " / " + _list.Count;
             if (!Premium.StmtOpen(s))
@@ -129,7 +130,8 @@ namespace PatenteArabo
                 if (_idx < _list.Count - 1) U.IB(lockNav, "forward", Lang.T("next"), () => { _idx++; Render(); }, "btn-ghost");
                 return;
             }
-            if (AutoRead && _spokenIdx != _idx) ItalianTts.Speak(s.it);
+            if (AutoRead && _spokenIdx != _idx) FrenchTts.Speak(Mcq.Spoken(s));
+            if (_spokenIdx != _idx) _sel = 0;
             _spokenIdx = _idx;
             _showTr = !ItalianOnly;
 
@@ -151,8 +153,8 @@ namespace PatenteArabo
                 var l = new Label("—"); l.style.fontSize = 80; l.style.color = U.Hex("3A4C6A");
                 ph.Add(l);
             }
-            U.IB(side, "speaker", Lang.T("listen_it"), () => ItalianTts.Speak(s.it), "btn-small").style.width = 380;
-            var meta = U.It(side, "Quesito " + s.q + " · n° " + s.id + " · cap. " + s.c, "small", "muted");
+            U.IB(side, "speaker", Lang.T("listen_it"), () => FrenchTts.Speak(Mcq.Spoken(s)), "btn-small").style.width = 380;
+            var meta = U.It(side, "Question n° " + s.id + " · thème " + s.c, "small", "muted");
             meta.style.marginTop = 6;
             bool fav = Bookmarks.Has(s.id);
             Button favB = null;
@@ -181,28 +183,30 @@ namespace PatenteArabo
                 foreach (var w in s.t) U.It(traps, w, "chip", "chip-red");
             }
 
-            if (Lang.Code != "it")
+            if (!Lang.IsBase)
             {
                 var trBox = U.Col(card);
                 FillTranslation(trBox, s);
             }
 
-            // answer area
-            _answers.TryGetValue(s.id, out var given);
-            var ans = U.Row(col);
-            ans.style.justifyContent = Justify.Center;
-            ans.style.marginTop = 6;
-            if (given == null)
+            // answer area: options A..D, then "Valider"
+            bool done = _answers.TryGetValue(s.id, out int given);
+            U.T(col, Mcq.Expected(s), "small", "gold", "bold").style.marginLeft = 12;
+            Mcq.Options(col, s, done ? given : _sel, done, i => { _sel ^= 1 << i; Render(); }, _showTr);
+            if (!done)
             {
-                U.B(ans, Lang.Code == "it" ? "VERO" : "VERO\n" + Lang.T("true"), () => Answer(s, true), "vf", "btn-green").style.height = 130;
-                U.B(ans, Lang.Code == "it" ? "FALSO" : "FALSO\n" + Lang.T("false"), () => Answer(s, false), "vf", "btn-red").style.height = 130;
+                var ans = U.Row(col);
+                ans.style.justifyContent = Justify.Center;
+                var vb = U.B(ans, Lang.IsBase ? "Valider" : "Valider · " + Lang.T("validate"), () => Answer(s, _sel), "btn-green", "mcq-validate");
+                vb.style.width = 600;
+                vb.SetEnabled(_sel != 0);
             }
             else
             {
-                bool ok = given.Value == s.True;
+                bool ok = s.Right(given);
                 var v = U.Col(col, "card", ok ? "verdict-ok" : "verdict-ko");
                 U.T(v, (ok ? Lang.T("right") : Lang.T("wrong")) + "  -  " +
-                       Lang.T("official_answer") + ": " + (s.True ? "VERO" : "FALSO"), "h2", "wraptext");
+                       Lang.T("official_answer") + ": " + s.Letters, "h2", "wraptext");
                 QuestionText.ShowExplanation(v, s);
             }
 
@@ -217,7 +221,7 @@ namespace PatenteArabo
             var next = U.IB(nav, "forward", Lang.T("next"), () =>
             {
                 if (_idx < _list.Count - 1) { _idx++; Render(); }
-                else App.I.Dialog(Lang.T("done_title"), Lang.T("done_body", _answers.Count(a => a.Value.HasValue && a.Value.Value == Listato.Get(a.Key).True), _answers.Count),
+                else App.I.Dialog(Lang.T("done_title"), Lang.T("done_body", _answers.Count(a => Listato.Get(a.Key) != null && Listato.Get(a.Key).Right(a.Value)), _answers.Count),
                     (Lang.T("ok"), () => App.I.Back(), "btn-primary"));
             }, "btn-primary");
             next.style.width = 340;
@@ -231,10 +235,10 @@ namespace PatenteArabo
                 U.IB(box, "eye", Lang.T("show_translation"), () => { _showTr = true; FillTranslation(box, s); }, "btn-ghost", "btn-small");
                 return;
             }
-            var tr = QuestionText.Translation(s, out bool machine);
-            if (tr != null)
+            var parts = Mcq.Parts(s, out bool machine);
+            if (parts != null)
             {
-                U.T(box, tr, "tr-text");
+                U.T(box, parts[0], "tr-text");
                 if (machine) U.T(box, Lang.T("machine_note"), "small", "muted");
             }
             else if (Lang.Info.MlKit)
@@ -248,12 +252,12 @@ namespace PatenteArabo
                         wait.text = Lang.T("translate_failed");
                         U.IB(box, "review", Lang.T("translate_phone"), () => FillTranslation(box, s), "btn-ghost", "btn-small");
                     }
-                    else FillTranslation(box, s);
+                    else Render();
                 });
             }
         }
 
-        /// <summary>The Italian sentence as tappable words: tap a word for its meaning.</summary>
+        /// <summary>The French sentence as tappable words: tap a word for its meaning.</summary>
         void Words(VisualElement parent, Stmt s)
         {
             var flow = U.El(parent);
@@ -277,7 +281,7 @@ namespace PatenteArabo
         void ShowGloss(string word)
         {
             var clean = word.Trim(',', '.', ';', ':', '(', ')', '"', '«', '»');
-            var meaning = Lang.Code == "it" ? null : QuestionText.Gloss(clean);
+            var meaning = Lang.IsBase ? null : QuestionText.Gloss(clean);
             App.I.CloseOverlays();
             var ov = U.El(App.I.Overlay, "overlay");
             ov.style.backgroundColor = new Color(0, 0, 0, 0.35f);
@@ -288,15 +292,15 @@ namespace PatenteArabo
             U.It(d, clean, "title");
             Label mean;
             if (!string.IsNullOrEmpty(meaning)) mean = U.T(d, meaning, "tr-text");
-            else mean = U.T(d, Lang.Code == "it" ? "" : Lang.T("no_gloss"), "muted");
-            if (string.IsNullOrEmpty(meaning) && Lang.Code != "it")
+            else mean = U.T(d, Lang.IsBase ? "" : Lang.T("no_gloss"), "muted");
+            if (string.IsNullOrEmpty(meaning) && !Lang.IsBase)
                 QuestionText.TranslateCached("w:" + clean.ToLowerInvariant(), clean, res =>
                 {
                     if (mean.panel == null) return;
                     mean.text = res; mean.RemoveFromClassList("muted"); mean.AddToClassList("tr-text");
                 });
             var row = U.Row(d, "wrap");
-            U.IB(row, "speaker", Lang.T("listen_it"), () => ItalianTts.Speak(clean), "btn-small");
+            U.IB(row, "speaker", Lang.T("listen_it"), () => FrenchTts.Speak(clean), "btn-small");
             bool saved = Vocab.Has(clean);
             Button sb = null;
             sb = U.IB(row, "star", saved ? Lang.T("word_saved") : Lang.T("save_word"), () =>
@@ -307,10 +311,11 @@ namespace PatenteArabo
             }, "btn-small", saved ? "btn-gold" : "");
         }
 
-        void Answer(Stmt s, bool v)
+        void Answer(Stmt s, int v)
         {
-            bool ok = v == s.True;
+            bool ok = s.Right(v);
             _answers[s.id] = v;
+            _sel = 0;
             Srs.Record(s.id, ok);
             Gamify.Answered(ok);
             if (ok) Sfx.Right(); else Sfx.Wrong();

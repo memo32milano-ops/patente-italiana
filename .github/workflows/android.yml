@@ -1,11 +1,11 @@
-# Builds Patente Italiana in the cloud (GitHub Actions + GameCI) on every push to main,
+# Builds Permis France (French edition, branch permis-france) in the cloud (GitHub Actions + GameCI) on every push to main,
 # or by hand from the Actions tab ("Run workflow"). Results: APK (to test) and AAB (for Google Play)
 # under the run's "Artifacts".
-name: Build Android
+name: Build Android (Permis France)
 
 on:
   push:
-    branches: [ main ]
+    branches: [ permis-france ]
     paths: [ 'Assets/**', 'ProjectSettings/**', 'Packages/**', '.github/workflows/android.yml' ]
   workflow_dispatch:
     inputs:
@@ -76,7 +76,7 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           targetPlatform: Android
-          buildName: PatenteItaliana-${{ matrix.kind }}
+          buildName: PermisFrance-${{ matrix.kind }}
           androidExportType: ${{ matrix.appBundle && 'androidAppBundle' || 'androidPackage' }}
           androidKeystoreName: upload.keystore
           androidKeystoreBase64: ${{ !inputs.test_apk && secrets.ANDROID_KEYSTORE_BASE64 || '' }}
@@ -90,6 +90,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: PatenteItaliana-${{ matrix.kind }}
+          name: PermisFrance-${{ matrix.kind }}
           path: build/Android
           retention-days: 30

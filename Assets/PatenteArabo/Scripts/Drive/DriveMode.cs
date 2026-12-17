@@ -114,30 +114,30 @@ namespace PatenteArabo
             {"descent", (Biome.Country, "sc_descent")},
         };
 
-        /// <summary>Official statements that match each road situation.</summary>
+        /// <summary>Code questions that match each road situation.</summary>
         List<Stmt> PoolFor(string type)
         {
             if (_pool.TryGetValue(type, out var l)) return l;
             switch (type)
             {
-                case "speed_urban": l = Listato.Find(new[] { "centri abitati", "centro abitato" }, new[] { 11 }); break;
-                case "red_light": l = Listato.Find(new[] { "luce rossa", "rossa" }, new[] { 7 }); break;
-                case "yellow_light": l = Listato.Find(new[] { "luce gialla", "gialla" }, new[] { 7 }); break;
-                case "pedestrian": l = Listato.Find(new[] { "pedoni", "attraversamento pedonale" }, null); break;
-                case "stop_sign": l = Listato.Find(new[] { "fermarsi e dare precedenza", " stop" }, new[] { 5, 6 }); break;
-                case "give_way": l = Listato.Find(new[] { "dare precedenza" }, new[] { 5 }); break;
-                case "railway": l = Listato.Find(new[] { "passaggio a livello", "passaggi a livello" }, null); break;
-                case "roundabout": l = Listato.Find(new[] { "rotatori" }, null); break;
-                case "speed_extra": l = Listato.Find(new[] { "extraurban" }, new[] { 11 }); break;
-                case "highway": l = Listato.Find(new[] { "autostrad" }, new[] { 11, 17 }); break;
-                case "bump": l = Listato.Find(new[] { "dosso", "dossi", "rallentator" }, null); break;
-                case "curve": l = Listato.Find(new[] { "curva pericolosa", "curve pericolose", "doppia curva" }, null); break;
-                case "slippery": l = Listato.Find(new[] { "sdrucciolevole", "aquaplaning", "fondo bagnato", "strada bagnata" }, null); break;
-                case "no_overtake": l = Listato.Find(new[] { "sorpass" }, null); break;
-                case "descent": l = Listato.Find(new[] { "discesa pericolosa", "forte pendenza", "in discesa" }, null); break;
+                case "speed_urban": l = Listato.Find(new[] { "agglomération" }, null); break;
+                case "red_light": l = Listato.Find(new[] { "feu rouge", "feux rouges" }, null); break;
+                case "yellow_light": l = Listato.Find(new[] { "feu orange", "feu jaune" }, null); break;
+                case "pedestrian": l = Listato.Find(new[] { "piéton", "passage pour piétons" }, null); break;
+                case "stop_sign": l = Listato.Find(new[] { "stop" }, null); break;
+                case "give_way": l = Listato.Find(new[] { "cédez le passage", "céder le passage", "priorité" }, null); break;
+                case "railway": l = Listato.Find(new[] { "passage à niveau", "passages à niveau" }, null); break;
+                case "roundabout": l = Listato.Find(new[] { "giratoire", "rond-point" }, null); break;
+                case "speed_extra": l = Listato.Find(new[] { "hors agglomération", "route à double sens" }, null); break;
+                case "highway": l = Listato.Find(new[] { "autoroute" }, null); break;
+                case "bump": l = Listato.Find(new[] { "ralentisseur", "dos-d'âne", "zone 30" }, null); break;
+                case "curve": l = Listato.Find(new[] { "virage", "virages" }, null); break;
+                case "slippery": l = Listato.Find(new[] { "glissant", "aquaplaning", "pluie", "chaussée mouillée" }, null); break;
+                case "no_overtake": l = Listato.Find(new[] { "dépass" }, null); break;
+                case "descent": l = Listato.Find(new[] { "descente", "pente" }, null); break;
                 default: l = new List<Stmt>(); break;
             }
-            if (l.Count == 0) l = Listato.Chapter(11);
+            if (l.Count == 0) l = Listato.Chapter(1);
             _pool[type] = l;
             return l;
         }
@@ -706,7 +706,7 @@ namespace PatenteArabo
             if (fig != null)
             {
                 var f = U.Img(top, fig, "figure");
-                f.style.width = 220; f.style.height = 220; f.style.flexShrink = 0;
+                f.style.width = 240; f.style.height = 180; f.style.flexShrink = 0;
             }
             else if (s.Type == "speed_urban")
             {
@@ -716,23 +716,42 @@ namespace PatenteArabo
             var col = U.Col(top);
             col.style.flexGrow = 1; col.style.flexShrink = 1;
             var it = U.It(col, q.it, "it-text");
-            it.style.fontSize = 36;
-            var tr = QuestionText.Translation(q, out _);
-            if (!StudyPage.ItalianOnly && Lang.Code != "it")
+            it.style.fontSize = 34;
+            bool showTr = !StudyPage.ItalianOnly && !Lang.IsBase;
+            var parts = Mcq.Parts(q, out _);
+            Label trl = null;
+            if (showTr)
             {
-                var trl = U.T(col, tr ?? "...", "tr-text");
-                trl.style.fontSize = 30;
-                if (tr == null) QuestionText.RequestMachine(q, res => { if (trl.panel != null) trl.text = res ?? ""; });
+                trl = U.T(col, parts != null && parts.Length > 0 ? parts[0] : "...", "tr-text");
+                trl.style.fontSize = 28;
             }
-            var spk = Chrome.IconButton(top, "speaker", () => ItalianTts.Speak(q.it));
+            var spk = Chrome.IconButton(top, "speaker", () => FrenchTts.Speak(Mcq.Spoken(q)));
             spk.style.flexShrink = 0;
 
+            int sel = 0;
+            var optBox = U.Col(_qPanel);
             var answers = U.Row(_qPanel);
             answers.style.justifyContent = Justify.Center;
-            answers.style.marginTop = 10;
-            void Choose(bool v)
+            answers.style.marginTop = 6;
+            Button vb = null;
+            void DrawOptions()
             {
-                bool ok = v == q.True;
+                optBox.Clear();
+                U.T(optBox, Mcq.Expected(q), "small", "gold", "bold");
+                Mcq.Options(optBox, q, sel, false, i => { sel ^= 1 << i; DrawOptions(); if (vb != null) vb.SetEnabled(sel != 0); }, showTr, 28);
+            }
+            DrawOptions();
+            if (showTr && parts == null)
+                QuestionText.RequestMachine(q, res =>
+                {
+                    if (res == null || optBox.panel == null) return;
+                    var p2 = Mcq.Parts(q, out _);
+                    if (trl != null && p2 != null && p2.Length > 0) trl.text = p2[0];
+                    if (answers.childCount > 0) DrawOptions();
+                });
+            void Choose(int v)
+            {
+                bool ok = q.Right(v);
                 Premium.DriveQuestionAsked();   // counted when answered (leaving the drive before answering costs nothing)
                 _asked++;
                 if (ok) { _correct++; Sfx.Right(); } else Sfx.Wrong();
@@ -740,8 +759,10 @@ namespace PatenteArabo
                 Gamify.Answered(ok);
                 UpdateScore();
                 answers.Clear();
+                optBox.Clear();
+                Mcq.Options(optBox, q, v, true, null, showTr, 26);
                 var verdict = U.Col(_qPanel, "card", ok ? "verdict-ok" : "verdict-ko");
-                U.T(verdict, (ok ? Lang.T("right") : Lang.T("wrong")) + " - " + Lang.T("official_answer") + ": " + (q.True ? "VERO" : "FALSO"), "h2", "wraptext");
+                U.T(verdict, (ok ? Lang.T("right") : Lang.T("wrong")) + " - " + Lang.T("official_answer") + ": " + q.Letters, "h2", "wraptext");
                 QuestionText.ShowExplanation(verdict, q);
                 var go = U.IB(_qPanel, "drive", Lang.T("keep_driving"), () =>
                 {
@@ -753,8 +774,9 @@ namespace PatenteArabo
                 go.style.alignSelf = Align.Center;
                 go.style.width = 600;
             }
-            U.B(answers, "VERO · " + Lang.T("true"), () => Choose(true), "vf", "btn-green").style.width = 420;
-            U.B(answers, "FALSO · " + Lang.T("false"), () => Choose(false), "vf", "btn-red").style.width = 420;
+            vb = U.B(answers, Lang.IsBase ? "Valider" : "Valider · " + Lang.T("validate"), () => Choose(sel), "btn-green", "mcq-validate");
+            vb.style.width = 600;
+            vb.SetEnabled(false);
         }
 
         void Resolve(Scenario s)

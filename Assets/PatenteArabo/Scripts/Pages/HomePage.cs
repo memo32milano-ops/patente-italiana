@@ -127,7 +127,7 @@ namespace PatenteArabo
             var head = U.Row(c, "home-top");
             var brand = U.Row(head, "brand-strip");
             U.It(brand, Brand.Name, "brand-name");
-            if (Lang.Code != "it") U.T(brand, Lang.T("app_sub"), "brand-sub");
+            if (!Lang.IsBase) U.T(brand, Lang.T("app_sub"), "brand-sub");
             else U.It(brand, Lang.T("app_sub"), "brand-sub");
             CourseSwitcher.Make(head);
 

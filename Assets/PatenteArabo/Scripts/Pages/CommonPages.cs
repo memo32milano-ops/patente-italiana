@@ -8,10 +8,10 @@ namespace PatenteArabo
 {
     public static class Brand
     {
-        public const string Name = "Patente Italiana";
-        /// <summary>"Patente Italiana · <translated name>" (just the Italian name when the language is Italian).</summary>
+        public const string Name = "Permis France";
+        /// <summary>"Permis France · <translated name>".</summary>
         public static string Full => Name + " · " + Lang.T("app_sub");
-        public const string Tagline = "Quiz Patente B";
+        public const string Tagline = "Code de la route 2026";
     }
 
     public static class Chrome
@@ -56,8 +56,8 @@ namespace PatenteArabo
                 var logo = U.Img(head, Resources.Load<Texture2D>("PatenteArabo/Icons/logo"), "");
                 logo.style.width = 150; logo.style.height = 150;
                 U.It(head, Brand.Name, "title");
-                U.It(head, "Italian Driving Licence · الرخصة الإيطالية · Permis italien", "small", "muted");
-                U.It(head, "Scegli la lingua · Choose your language · اختر لغتك · 选择语言 · भाषा चुनें", "subtitle");
+                U.It(head, "Code de la route · French Driving Licence · الرخصة الفرنسية", "small", "muted");
+                U.It(head, "Choisissez votre langue · Choose your language · اختر لغتك · 选择语言 · भाषा चुनें", "subtitle");
             }
             var sc = U.Scroll(root);
             var grid = U.El(sc.contentContainer, "row", "wrap");
@@ -313,9 +313,9 @@ namespace PatenteArabo
             // ---- voice & sound
             Section("sec_voice");
             Choice("speaker", Lang.T("speech_rate"), new[] { Lang.T("slow"), Lang.T("normal"), Lang.T("fast") },
-                ItalianTts.Rate < 0.8f ? 0 : ItalianTts.Rate < 1f ? 1 : 2,
-                i => { ItalianTts.Rate = new[] { 0.7f, 0.9f, 1.1f }[i]; ItalianTts.Speak("Il segnale raffigurato vieta la sosta."); });
-            Row("listen", Lang.T("test_voice"), null, () => ItalianTts.Speak("Benvenuto. Il segnale raffigurato indica un incrocio con diritto di precedenza."));
+                FrenchTts.Rate < 0.8f ? 0 : FrenchTts.Rate < 1f ? 1 : 2,
+                i => { FrenchTts.Rate = new[] { 0.7f, 0.9f, 1.1f }[i]; FrenchTts.Speak("Ce panneau interdit le stationnement."); });
+            Row("listen", Lang.T("test_voice"), null, () => FrenchTts.Speak("Bienvenue. Ce panneau annonce une intersection où vous avez la priorité."));
 #if UNITY_IOS
             // iOS has no direct link to the voice settings: explain the path
             Row("settings", Lang.T("install_voice"), Lang.T("install_voice_sub_ios"), () => App.I.Dialog(Lang.T("install_voice"), Lang.T("no_voice_ios"), (Lang.T("ok"), null, "btn-primary")));
@@ -333,7 +333,7 @@ namespace PatenteArabo
             Row("calendar", Lang.T("exam_date"), Reminder.ExamDate == "" ? Lang.T("not_set") : Reminder.ExamDate, PickDate);
 
             // ---- offline
-            if (Lang.Info.MlKit && Lang.Code != "it")
+            if (Lang.Info.MlKit && !Lang.IsBase)
             {
                 Section("sec_offline");
                 Button dl = null;
@@ -369,7 +369,7 @@ namespace PatenteArabo
             if (!string.IsNullOrEmpty(NativeUtil.SupportMail))
                 Row("mail", Lang.T("contact"), NativeUtil.SupportMail, () => Application.OpenURL("mailto:" + NativeUtil.SupportMail + "?subject=" + Brand.Name));
 #if !UNITY_IOS
-            Row("chat", "Parli Italiano", Lang.T("parli_sub"), () => Application.OpenURL("https://play.google.com/store/search?q=Parli%20Italiano&c=apps"));
+            Row("chat", "Parle Français", Lang.T("parle_sub"), () => Application.OpenURL("https://play.google.com/store/search?q=Parle%20Fran%C3%A7ais%20Venti&c=apps"));
 #endif
             var ver = U.It(_c, Brand.Name + " v" + Application.version + " · " + Listato.All.Count + " · " + Listato.Version, "small", "muted");
             ver.style.marginTop = 30;
@@ -466,12 +466,11 @@ namespace PatenteArabo
             c.style.paddingLeft = 60; c.style.paddingRight = 60; c.style.paddingBottom = 40;
             U.T(c, Lang.T("disclaimer_title"), "h2", "wraptext");
             U.T(c, Lang.T("disclaimer_long"), "ex-text").style.marginBottom = 24;
-            U.It(c, "Questa app non è un'applicazione ufficiale del Ministero delle Infrastrutture e dei Trasporti né della Motorizzazione Civile e non è affiliata ad alcun ente governativo. " +
-                    "I quesiti provengono dal listato pubblicato dal Ministero sul Portale dell'Automobilista; traduzioni e spiegazioni sono a cura dell'autore dell'app.", "ex-text", "muted").style.marginBottom = 24;
+            U.It(c, "Cette application n'est pas une application officielle de l'État français (ministère de l'Intérieur, Sécurité routière, ANTS) ni d'un organisme agréé d'examen. " +
+                    "Les questions, les illustrations et les explications ont été rédigées par l'auteur de l'application d'après le Code de la route et le programme officiel de l'épreuve théorique générale ; elles ne reproduisent pas les questions de l'examen.", "ex-text", "muted").style.marginBottom = 24;
             U.T(c, Lang.T("sources"), "h2");
-            Link(c, "Portale dell'Automobilista - Foglio rosa e prove d'esame (listato quiz patente B)",
-                "https://www.ilportaledellautomobilista.it/web/portale-automobilista/foglio-rosa-e-prove-new");
-            Link(c, "MIT - Circolare prot. 19281 del 05/07/2024 (nuovo listato)", "https://www.mit.gov.it/normativa/circolare-protocollo-19281-del-05072024");
+            Link(c, "Légifrance - Code de la route", "https://www.legifrance.gouv.fr/codes/texte_lc/LEGITEXT000006074228/");
+            Link(c, "Service-Public.fr - Examen du code de la route (ETG)", "https://www.service-public.fr/particuliers/vosdroits/F2827");
             U.T(c, Lang.T("official_links"), "h2").style.marginTop = 24;
             OfficialLinks.Add(c);
             U.T(c, Lang.T("privacy_title"), "h2").style.marginTop = 24;

@@ -74,7 +74,7 @@ public class Native {
                         if (c != null) c.done("novoice");
                         return;
                     }
-                    int lr = tts.setLanguage(Locale.ITALY);
+                    int lr = tts.setLanguage(Locale.FRANCE);
                     noItalian = lr < TextToSpeech.LANG_AVAILABLE;
                     tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                         @Override public void onStart(String id) { }
@@ -106,9 +106,9 @@ public class Native {
     private static void say(String text, Callback cb) {
         if (noItalian) {
             // the Italian voice data is missing: re-check (the user may have installed it meanwhile)
-            noItalian = tts.isLanguageAvailable(Locale.ITALY) < TextToSpeech.LANG_AVAILABLE;
+            noItalian = tts.isLanguageAvailable(Locale.FRANCE) < TextToSpeech.LANG_AVAILABLE;
             if (noItalian) { if (cb != null) cb.done("novoice"); return; }
-            tts.setLanguage(Locale.ITALY);
+            tts.setLanguage(Locale.FRANCE);
         }
         String id = "pa" + (++counter);
         if (cb != null) synchronized (callbacks) { callbacks.put(id, cb); }
@@ -146,7 +146,7 @@ public class Native {
     public static boolean italianVoiceAvailable() {
         if (tts == null) return true;
         if (noItalian) return false;
-        int r = tts.isLanguageAvailable(Locale.ITALY);
+        int r = tts.isLanguageAvailable(Locale.FRANCE);
         return r >= TextToSpeech.LANG_AVAILABLE;
     }
 }

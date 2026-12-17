@@ -170,7 +170,7 @@ namespace PatenteArabo
             var head = U.Row(card);
             var term = U.It(head, t.it, "h2");
             term.style.flexGrow = 1; term.style.flexShrink = 1; term.style.marginBottom = 0;
-            U.Raw(head, "", () => ItalianTts.Speak(t.it), "btn-ghost", "btn-small").Add(U.IconTex("speaker") != null ? MakeIcon() : new VisualElement());
+            U.Raw(head, "", () => FrenchTts.Speak(t.it), "btn-ghost", "btn-small").Add(U.IconTex("speaker") != null ? MakeIcon() : new VisualElement());
             if (t.n > 0) U.T(card, Lang.T("gloss_count", t.n), "small", "muted");
             U.It(card, t.di, "it-text", "wraptext");
             string code = Lang.Code;

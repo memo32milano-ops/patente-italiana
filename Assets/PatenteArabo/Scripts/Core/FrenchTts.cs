@@ -40,8 +40,8 @@ namespace PatenteArabo
     }
 #endif
 
-    /// <summary>Reads Italian text aloud with the phone's text-to-speech.</summary>
-    public static class ItalianTts
+    /// <summary>Reads French text aloud with the phone's text-to-speech.</summary>
+    public static class FrenchTts
     {
         public static float Rate
         {
@@ -75,7 +75,7 @@ namespace PatenteArabo
         }
 
         static bool _noVoiceShown;
-        /// <summary>No Italian voice on the phone: explain once per session how to install it (instead of silence).</summary>
+        /// <summary>No French voice on the phone: explain once per session how to install it (instead of silence).</summary>
         static void NoVoice()
         {
             if (_noVoiceShown || App.I == null) return;
@@ -98,10 +98,10 @@ namespace PatenteArabo
         }
     }
 
-    /// <summary>On-device machine translation Italian → user's language (Google ML Kit, free, works offline after a one-time model download).</summary>
+    /// <summary>On-device machine translation French → user's language (Google ML Kit, free, works offline after a one-time model download).</summary>
     public static class Translator
     {
-        public static void Translate(string italian, string target, Action<string> done) => TranslateFrom("it", italian, target, done);
+        public static void Translate(string italian, string target, Action<string> done) => TranslateFrom(Lang.Base, italian, target, done);
 
         public static void TranslateFrom(string source, string text, string target, Action<string> done)
         {

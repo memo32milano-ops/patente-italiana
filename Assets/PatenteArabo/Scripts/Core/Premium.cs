@@ -40,8 +40,8 @@ namespace PatenteArabo
         public static readonly string[] Subs = { Monthly, ProMonthly, ProYearly };
 
         // free plan
-        public const int FreeChapters = 3;          // chapters 1..3 fully open
-        public const int FreePerChapter = 15;       // first statements of every other chapter
+        public const int FreeChapters = 1;          // theme 1 fully open
+        public const int FreePerChapter = 10;       // first questions of every other theme
         public const int FreeExamsPerDay = 2;
         public const int FreeDriveQuestionsPerDay = 5;
 
@@ -499,14 +499,14 @@ namespace PatenteArabo
 
 #if UNITY_IOS
         // App Store id: filled in when the app is created in App Store Connect (until then the search link works)
-        public const string AppStoreId = "6831966088";
-        public static string StoreUrl => string.IsNullOrEmpty(AppStoreId) ? "https://apps.apple.com/search?term=Patente%20Italiana" : "https://apps.apple.com/app/id" + AppStoreId;
+        public const string AppStoreId = "";
+        public static string StoreUrl => string.IsNullOrEmpty(AppStoreId) ? "https://apps.apple.com/search?term=Permis%20France" : "https://apps.apple.com/app/id" + AppStoreId;
         public const string TermsUrl = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
 #else
-        public const string StoreUrl = "https://play.google.com/store/apps/details?id=com.memo.patentemondo";
-        public const string TermsUrl = "https://memo32milano-ops.github.io/patente-italiana/privacy";
+        public const string StoreUrl = "https://play.google.com/store/apps/details?id=com.memo.permisfrance";
+        public const string TermsUrl = "https://memo32milano-ops.github.io/patente-italiana/permis-france-privacy.html";
 #endif
-        public const string PrivacyUrl = "https://memo32milano-ops.github.io/patente-italiana/privacy.html"; // GitHub Pages (docs/privacy.html)
+        public const string PrivacyUrl = "https://memo32milano-ops.github.io/patente-italiana/permis-france-privacy.html"; // GitHub Pages (docs/privacy.html)
         public const string SupportMail = "memo32milano@gmail.com"; // public contact e-mail (same as Play listing)
     }
 }

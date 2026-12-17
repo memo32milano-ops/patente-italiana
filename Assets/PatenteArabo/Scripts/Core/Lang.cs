@@ -18,10 +18,10 @@ namespace PatenteArabo
     {
         public static readonly LangInfo[] All =
         {
-            new LangInfo("it", "Italiano", "Italian", true, true),
+            new LangInfo("fr", "Français", "French", true, true),
             new LangInfo("ar", "العربية", "Arabic", true, true, true),
             new LangInfo("en", "English", "English", true, true),
-            new LangInfo("fr", "Français", "French", true, true),
+            new LangInfo("it", "Italiano", "Italian", true, true),
             new LangInfo("es", "Español", "Spanish", true, true),
             new LangInfo("ro", "Română", "Romanian", true, true),
             new LangInfo("sq", "Shqip", "Albanian", true, true),
@@ -87,6 +87,10 @@ namespace PatenteArabo
             }
         }
 
+        /// <summary>The language of the exam itself (questions, official answers, voice).</summary>
+        public const string Base = "fr";
+        /// <summary>True when the learner reads the app in French: no translation under the questions.</summary>
+        public static bool IsBase => Code == Base;
         public static LangInfo Info => Get(Code);
         public static bool Rtl => Info.Rtl;
         /// <summary>Languages written in Arabic script (cursive, letters must stay joined).</summary>
@@ -158,7 +162,8 @@ namespace PatenteArabo
                 case SystemLanguage.Korean: return "ko";
                 case SystemLanguage.Dutch: return "nl";
                 case SystemLanguage.Greek: return "el";
-                default: return "it";
+                case SystemLanguage.Italian: return "it";
+                default: return "fr";
             }
         }
 
@@ -184,11 +189,9 @@ namespace PatenteArabo
             if (_ui == null) _ui = Load(Code);
             if (_en == null) _en = Load("en");
             if (_ui.TryGetValue(key, out var v) && !string.IsNullOrEmpty(v)) return v;
-            if (_ui.Count == 0)
-            {
-                if (_uiMt == null) _uiMt = LoadUiMt(Code);
-                if (_uiMt.TryGetValue(key, out v) && !string.IsNullOrEmpty(v)) return v;
-            }
+            // keys missing from the hand-made file (new texts of the French edition): phone translation of the English text
+            if (_uiMt == null) _uiMt = LoadUiMt(Code);
+            if (_uiMt.TryGetValue(key, out v) && !string.IsNullOrEmpty(v)) return v;
             if (_en.TryGetValue(key, out v) && !string.IsNullOrEmpty(v)) return v;
             return key;
         }
@@ -201,21 +204,20 @@ namespace PatenteArabo
             catch { return new Dictionary<string, string>(); }
         }
 
-        /// <summary>For languages without a hand-made interface file: translate the English interface once on the phone (ML Kit) and keep it.</summary>
+        /// <summary>Translates once on the phone (ML Kit) the English texts that the language's own file does not have, and keeps them.</summary>
         public static void TranslateInterface(System.Action done)
         {
-            if (_translatingUi || !Info.MlKit) return;
+            if (_translatingUi || !Info.MlKit || Code == "en") return;
             if (_ui == null) _ui = Load(Code);
-            if (_ui.Count > 0) return;
             if (_en == null) _en = Load("en");
             if (_uiMt == null) _uiMt = LoadUiMt(Code);
             var todo = new List<string>();
-            foreach (var k in _en.Keys) if (!_uiMt.ContainsKey(k)) todo.Add(k);
+            foreach (var k in _en.Keys) if (!_ui.ContainsKey(k) && !_uiMt.ContainsKey(k)) todo.Add(k);
             if (todo.Count == 0) return;
             _translatingUi = true;
             string code = Code;
             int i = 0;
-            Toast.Show(T("translating"));
+            if (todo.Count > 20) Toast.Show(T("translating"));
             void Next()
             {
                 if (code != Code) { _translatingUi = false; return; }

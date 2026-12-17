@@ -132,10 +132,10 @@ namespace PatenteArabo.EditorTools
 
         static void EnsurePlayerSettings()
         {
-            if (PlayerSettings.productName != "Patente Italiana") PlayerSettings.productName = "Patente Italiana";
+            if (PlayerSettings.productName != "Permis France") PlayerSettings.productName = "Permis France";
             if (PlayerSettings.companyName == "DefaultCompany") PlayerSettings.companyName = "Memo";
-            if (PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android) != "com.memo.patentemondo")
-                PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.memo.patentemondo");
+            if (PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android) != "com.memo.permisfrance")
+                PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.memo.permisfrance");
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
             PlayerSettings.allowedAutorotateToPortrait = false;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
@@ -195,7 +195,7 @@ namespace PatenteArabo.EditorTools
             var opts = new BuildPlayerOptions
             {
                 scenes = scenes,
-                locationPathName = "Builds/PatenteItaliana.apk",
+                locationPathName = "Builds/PermisFrance.apk",
                 target = BuildTarget.Android,
                 options = BuildOptions.None
             };
@@ -213,13 +213,13 @@ namespace PatenteArabo.EditorTools
             if (!PlayerSettings.Android.useCustomKeystore || string.IsNullOrEmpty(PlayerSettings.Android.keystoreName))
             {
                 File.WriteAllText("Builds/build_result.txt", "AAB: no keystore");
-                EditorUtility.DisplayDialog("Patente Italiana", "Create or select your upload keystore first:\nEdit > Project Settings > Player > Android > Publishing Settings > Keystore Manager.", "OK");
+                EditorUtility.DisplayDialog("Permis France", "Create or select your upload keystore first:\nEdit > Project Settings > Player > Android > Publishing Settings > Keystore Manager.", "OK");
                 return;
             }
             if (string.IsNullOrEmpty(PlayerSettings.Android.keystorePass) || string.IsNullOrEmpty(PlayerSettings.Android.keyaliasPass))
             {
                 File.WriteAllText("Builds/build_result.txt", "AAB: passwords missing");
-                EditorUtility.DisplayDialog("Patente Italiana", "Type the keystore and key passwords in Publishing Settings (Unity forgets them when it restarts), then build again.", "OK");
+                EditorUtility.DisplayDialog("Permis France", "Type the keystore and key passwords in Publishing Settings (Unity forgets them when it restarts), then build again.", "OK");
                 return;
             }
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
@@ -235,7 +235,7 @@ namespace PatenteArabo.EditorTools
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = scenes,
-                locationPathName = "Builds/PatenteItaliana-" + PlayerSettings.bundleVersion + "-" + PlayerSettings.Android.bundleVersionCode + ".aab",
+                locationPathName = "Builds/PermisFrance-" + PlayerSettings.bundleVersion + "-" + PlayerSettings.Android.bundleVersionCode + ".aab",
                 target = BuildTarget.Android,
                 options = BuildOptions.None
             });
