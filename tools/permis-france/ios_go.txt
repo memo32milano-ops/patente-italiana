@@ -1,2 +1,2 @@
-asc: bundle status
-export
+shots
+release
