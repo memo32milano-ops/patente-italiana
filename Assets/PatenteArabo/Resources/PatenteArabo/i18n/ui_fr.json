@@ -485,5 +485,8 @@
  "n_answers": "{0} réponses attendues",
  "validate": "Valider",
  "you_chose": "votre choix",
- "parle_sub": "Notre application pour apprendre le français"
+ "parle_sub": "Notre application pour apprendre le français",
+ "price_na": "Indisponible",
+ "prices_missing": "Les prix viennent de Google Play et ne sont pas disponibles sur ce téléphone pour le moment. Ils s'affichent quand l'application est installée depuis le Play Store, avec votre compte Google connecté et Internet activé.",
+ "sub_monthly_plain": "Renouvellement chaque mois, résiliable à tout moment."
 }

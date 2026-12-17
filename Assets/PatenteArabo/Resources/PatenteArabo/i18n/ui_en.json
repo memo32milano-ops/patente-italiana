@@ -485,5 +485,8 @@
  "n_answers": "{0} answers expected",
  "validate": "Confirm",
  "you_chose": "you chose",
- "parle_sub": "Our app to learn French"
+ "parle_sub": "Our app to learn French",
+ "price_na": "Not available",
+ "prices_missing": "Prices come from Google Play and are not available on this phone right now. They appear when the app is installed from the Play Store, with your Google account signed in and the internet on.",
+ "sub_monthly_plain": "Renews every month, cancel anytime."
 }

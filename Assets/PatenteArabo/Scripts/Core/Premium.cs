@@ -91,16 +91,31 @@ namespace PatenteArabo
             Changed?.Invoke();
         }
 
-        /// <summary>Store price of a product. On a phone, before the store answered, "…" (never a made-up price in the wrong currency).</summary>
+        /// <summary>Store price of a product. On a phone, before the store answered, "…" (never a made-up price in the wrong currency);
+        /// once Google Play answered without this product, "not available" instead of dots that look like a broken page.</summary>
         public static string Price(string id, string fallback)
         {
             if (Prices.TryGetValue(id, out var p) && !string.IsNullOrEmpty(p)) return p;
 #if UNITY_EDITOR
             return fallback;
 #else
-            return "…";
+            return PricesAnswered ? Lang.T("price_na") : "…";
 #endif
         }
+
+        public static bool HasPrice(string id)
+        {
+#if UNITY_EDITOR
+            return true;
+#else
+            return Prices.TryGetValue(id, out var p) && !string.IsNullOrEmpty(p);
+#endif
+        }
+
+        // Google Play answers the price query once per product type (one-time products, subscriptions)
+        static readonly HashSet<string> _priceTypes = new HashSet<string>();
+        /// <summary>True when the store has answered (or could not be reached): missing prices will not come any more.</summary>
+        public static bool PricesAnswered { get; private set; }
 
         static readonly Dictionary<string, bool> Trials = new Dictionary<string, bool>();
         /// <summary>True when the store says this user can still get the free trial of this subscription.</summary>
@@ -148,6 +163,11 @@ namespace PatenteArabo
             {
                 case "price":
                     if (parts.Length >= 3) Prices[parts[1]] = parts[2];
+                    endsBuy = false;
+                    break;
+                case "prices":   // the store answered the price query of one product type
+                    if (parts.Length >= 2) _priceTypes.Add(parts[1]);
+                    if (_priceTypes.Contains("all") || _priceTypes.Count >= 2) PricesAnswered = true;
                     endsBuy = false;
                     break;
                 case "owned":

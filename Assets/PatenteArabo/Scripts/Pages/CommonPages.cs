@@ -192,9 +192,21 @@ namespace PatenteArabo
             { var hl = U.T(head, Lang.T("premium_headline"), "title", "wraptext"); hl.style.unityTextAlign = TextAnchor.MiddleCenter; hl.style.fontSize = 46; }
             if (!string.IsNullOrEmpty(_reason)) U.T(head, _reason, "gold", "bold", "wraptext").style.unityTextAlign = TextAnchor.MiddleCenter;
 
+            // Google Play answered but sells nothing to this phone (app not installed from the Play Store, products not on sale yet):
+            // say it plainly instead of empty price cards
+            bool noPrices = Premium.PricesAnswered && !Premium.HasPrice(Premium.Monthly) && !Premium.HasPrice(Premium.Pass3M) && !Premium.HasPrice(Premium.Lifetime);
+            if (noPrices)
+            {
+                var warn = U.Row(c, "card", "card-hl");
+                warn.style.alignItems = Align.Center;
+                U.Icon(warn, "info", 56, U.Hex("F2C94C"));
+                var wt = U.T(warn, Lang.T("prices_missing"), "ex-text", "wraptext");
+                wt.style.flexShrink = 1; wt.style.flexGrow = 1; wt.style.marginLeft = 16; wt.style.marginRight = 16;
+            }
+
             var plans = U.Row(c, "wrap");
             plans.style.justifyContent = Justify.Center;
-            Plan(plans, Lang.T("plan_monthly"), Premium.Price(Premium.Monthly, "€2,99") + Lang.T("per_month"), Premium.SubLine(Premium.Monthly, false, "€2,99"), Premium.Monthly, false);
+            Plan(plans, Lang.T("plan_monthly"), Premium.Price(Premium.Monthly, "€2,99") + (Premium.HasPrice(Premium.Monthly) || !Premium.PricesAnswered ? Lang.T("per_month") : ""), Premium.HasPrice(Premium.Monthly) || !Premium.PricesAnswered ? Premium.SubLine(Premium.Monthly, false, "€2,99") : Lang.T("sub_monthly_plain"), Premium.Monthly, false);
             Plan(plans, Lang.T("plan_pass"), Premium.Price(Premium.Pass3M, "€4,99"), Lang.T("plan_pass_sub"), Premium.Pass3M, false);
             Plan(plans, Lang.T("plan_lifetime"), Premium.Price(Premium.Lifetime, "€9,99"), Lang.T("plan_lifetime_sub"), Premium.Lifetime, true);
             Legal(c, Lang.T("premium_note"));

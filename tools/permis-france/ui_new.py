@@ -484,5 +484,23 @@ UI = {
   "fr": "L'environnement et l'écoconduite",
   "ar": "البيئة والسواقة الاقتصادية",
   "it": "Ambiente ed ecoguida"
+ },
+ "price_na": {
+  "en": "Not available",
+  "fr": "Indisponible",
+  "ar": "مش متاح",
+  "it": "Non disponibile"
+ },
+ "prices_missing": {
+  "en": "Prices come from Google Play and are not available on this phone right now. They appear when the app is installed from the Play Store, with your Google account signed in and the internet on.",
+  "fr": "Les prix viennent de Google Play et ne sont pas disponibles sur ce téléphone pour le moment. Ils s'affichent quand l'application est installée depuis le Play Store, avec votre compte Google connecté et Internet activé.",
+  "ar": "الأسعار بتيجي من Google Play، ومش متاحة على الموبايل ده دلوقتي. بتظهر لما التطبيق يكون متنزّل من Play Store، وانت داخل بحساب جوجل بتاعك، والنت شغال.",
+  "it": "I prezzi arrivano da Google Play e ora non sono disponibili su questo telefono. Compaiono quando l'app è installata dal Play Store, con il tuo account Google collegato e internet attivo."
+ },
+ "sub_monthly_plain": {
+  "en": "Renews every month, cancel anytime.",
+  "fr": "Renouvellement chaque mois, résiliable à tout moment.",
+  "ar": "بيتجدد كل شهر، وتقدر تلغيه في أي وقت.",
+  "it": "Si rinnova ogni mese, disdici quando vuoi."
  }
 }

@@ -30,6 +30,8 @@ import java.util.List;
  *   "error|kind|detail"                any error; kind = unavailable (no Google Play billing on this phone / not signed in),
  *                                      noproduct (Play has nothing to sell for this id), other
  *   "ready|ok" / "ready|fail"          restore finished (fail = Play could not be asked; keep what we had)
+ *   "prices|type|count"                Play answered the price query of one product type (count = products found, -1 = query failed);
+ *                                      "prices|all|-1" when billing could not start at all
  */
 public class Billing {
     private static BillingClient client;
@@ -71,7 +73,7 @@ public class Billing {
             @Override public void onBillingSetupFinished(BillingResult r) {
                 setupCode = r.getResponseCode();
                 if (r.getResponseCode() == BillingClient.BillingResponseCode.OK) query();
-                else { Log.w("Billing", "setup " + r.getResponseCode() + " " + r.getDebugMessage()); send("ready|fail"); }
+                else { Log.w("Billing", "setup " + r.getResponseCode() + " " + r.getDebugMessage()); send("prices|all|-1"); send("ready|fail"); }
             }
             @Override public void onBillingServiceDisconnected() { /* reconnected on the next buy/restore */ }
         });
@@ -90,6 +92,7 @@ public class Billing {
         client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(list).build(), (r, res) -> {
             if (r.getResponseCode() != BillingClient.BillingResponseCode.OK || res == null) {
                 Log.w("Billing", "query " + type + " " + r.getResponseCode() + " " + r.getDebugMessage());
+                send("prices|" + type + "|-1");
                 return;
             }
             for (UnfetchedProduct u : res.getUnfetchedProductList()) Log.w("Billing", "unfetched " + u.getProductId() + " " + u.getStatusCode());
@@ -113,6 +116,7 @@ public class Billing {
                     send("trial|" + pd.getProductId() + "|" + (trial ? "1" : "0"));
                 }
             }
+            send("prices|" + type + "|" + res.getProductDetailsList().size());
         });
     }
 

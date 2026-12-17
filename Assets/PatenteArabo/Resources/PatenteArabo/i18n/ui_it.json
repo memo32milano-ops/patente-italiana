@@ -485,5 +485,8 @@
  "n_answers": "{0} risposte attese",
  "validate": "Conferma",
  "you_chose": "hai scelto",
- "parle_sub": "La nostra app per imparare il francese"
+ "parle_sub": "La nostra app per imparare il francese",
+ "price_na": "Non disponibile",
+ "prices_missing": "I prezzi arrivano da Google Play e ora non sono disponibili su questo telefono. Compaiono quando l'app è installata dal Play Store, con il tuo account Google collegato e internet attivo.",
+ "sub_monthly_plain": "Si rinnova ogni mese, disdici quando vuoi."
 }
