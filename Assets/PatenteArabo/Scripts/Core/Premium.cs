@@ -10,25 +10,27 @@ namespace PatenteArabo
     /// </summary>
     public static class Premium
     {
-        // one-time purchases
-        public const string Lifetime = "premium_lifetime";     // everything, forever
-        public const string Pass3M = "pass_3_months";          // everything for 90 days (one-time, not renewing)
-        // subscription
 #if UNITY_IOS
-        // App Store product ids are unique in the whole developer account: subscriptions get the app prefix there
-        public const string Monthly = "pi_premium_monthly";
+        // App Store product ids are unique in the whole developer account and Patente Italiana already uses the plain ones:
+        // on the App Store every Permis France product has the prefix pf_ (Google Play keeps the plain ids)
+        const string P = "pf_";
 #else
-        public const string Monthly = "premium_monthly";       // monthly with free trial (set the trial in Play Console)
+        const string P = "";
 #endif
+        // one-time purchases
+        public const string Lifetime = P + "premium_lifetime";     // everything, forever
+        public const string Pass3M = P + "pass_3_months";          // everything for 90 days (one-time, not renewing)
+        // subscription
+        public const string Monthly = P + "premium_monthly";       // monthly with free trial
         // future add-on packs (other official lists)
         public const string PackAM = "pack_am_a";              // licences AM / A1 / A2 / A
         public const string PackPro = "pack_superiori_cqc";    // C / D / CQC
 
         // single add-ons, cheaper than Premium, for people who need only one thing
-        public const string AddDrive = "addon_drive";          // unlimited 3D driving mode
-        public const string AddListen = "addon_listen";        // listening exam (questions read aloud)
-        public const string AddExams = "addon_exams";          // unlimited exam simulations
-        public const string AddGold = "addon_gold";            // gold profile in the challenge + streak shield
+        public const string AddDrive = P + "addon_drive";          // unlimited 3D driving mode
+        public const string AddListen = P + "addon_listen";        // listening exam (questions read aloud)
+        public const string AddExams = P + "addon_exams";          // unlimited exam simulations
+        public const string AddGold = P + "addon_gold";            // gold profile in the challenge + streak shield
 
         /// <summary>Add-ons on sale. The gold profile is part of the online challenge, so it is sold only where the challenge works.</summary>
         public static string[] AddOns => Challenge.Available ? new[] { AddExams, AddDrive, AddListen, AddGold } : new[] { AddExams, AddDrive, AddListen };

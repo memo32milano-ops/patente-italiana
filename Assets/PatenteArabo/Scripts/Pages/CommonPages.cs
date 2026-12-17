@@ -271,7 +271,7 @@ namespace PatenteArabo
 
         static void AddOn(VisualElement parent, string id, bool hl)
         {
-            string key = id.Replace("addon_", "ad_");
+            string key = id.Replace("pf_", "").Replace("addon_", "ad_");   // App Store ids carry the prefix pf_
             string price = id == Premium.AddGold ? Premium.Price(id, "€0,99") : Premium.Price(id, "€1,99");
             var card = U.Col(parent, "card", hl ? "card-hl" : "");
             card.style.width = 340; card.style.alignItems = Align.Center;

@@ -16,7 +16,7 @@ namespace PatenteArabo.EditorTools
     /// </summary>
     public static class IosBuild
     {
-        const string BundleId = "com.memo.patentemondo";
+        const string BundleId = "com.memo.permisfrance";
 
         static void Settings()
         {
@@ -64,7 +64,7 @@ namespace PatenteArabo.EditorTools
                 PatenteSetup.SetupAll();
                 Settings();
                 var scenes = PatenteSetup.EnsureScene();
-                string path = PatenteSetup.Arg("-customBuildPath") ?? "build/iOS/PatenteItaliana";
+                string path = PatenteSetup.Arg("-customBuildPath") ?? "build/iOS/PermisFrance";
                 Directory.CreateDirectory(path);
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = scenes, locationPathName = path, target = BuildTarget.iOS, options = BuildOptions.None });
                 Debug.Log("[Patente] iOS export: " + report.summary.result + " -> " + path + "\n" + PatenteSetup.Errors(report));
@@ -125,10 +125,10 @@ namespace PatenteArabo.EditorTools
             plist.ReadFromFile(plistPath);
             var root = plist.root;
             root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
-            root.SetString("CFBundleDisplayName", "Patente Italiana");
+            root.SetString("CFBundleDisplayName", "Permis France");
             root.SetString("NSPhotoLibraryUsageDescription", "Choose an optional photo for your profile.");
             var langs = root.CreateArray("CFBundleLocalizations");
-            foreach (var l in new[] { "it", "en", "ar", "fr", "es", "de", "pt", "ro", "sq", "uk", "ru", "pl", "bn", "ur", "hi", "zh-Hans", "tr", "fa", "ta", "te", "gu", "ja", "ko", "th", "vi", "id", "ms", "tl", "sw", "el", "bg", "hr", "cs", "sk", "sl", "hu", "nl", "sv", "da", "no", "fi", "et", "lv", "lt", "he", "ka", "mk", "be", "ca", "kn", "mr" })
+            foreach (var l in new[] { "fr", "en", "ar", "it", "es", "de", "pt", "ro", "sq", "uk", "ru", "pl", "bn", "ur", "hi", "zh-Hans", "tr", "fa", "ta", "te", "gu", "ja", "ko", "th", "vi", "id", "ms", "tl", "sw", "el", "bg", "hr", "cs", "sk", "sl", "hu", "nl", "sv", "da", "no", "fi", "et", "lv", "lt", "he", "ka", "mk", "be", "ca", "kn", "mr" })
                 langs.AddString(l);
             if (root.values.ContainsKey("UIApplicationExitsOnSuspend")) root.values.Remove("UIApplicationExitsOnSuspend");
             plist.WriteToFile(plistPath);
