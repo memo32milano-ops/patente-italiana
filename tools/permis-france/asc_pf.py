@@ -298,7 +298,8 @@ def store():
             'manualPrices': {'data': [{'type': 'appPrices', 'id': '${p0}'}]}}},
             'included': [{'type': 'appPrices', 'id': '${p0}', 'attributes': {'startDate': None},
                           'relationships': {'appPricePoint': rel('appPricePoints', free)}}]}, quiet=True)
-    terr = [t['id'] for t in pages('/v1/territories')]
+    # China mainland needs a security assessment and an AIGC filing before App Review accepts the app: left out
+    terr = [t['id'] for t in pages('/v1/territories') if t['id'] != 'CHN']
     inc = [{'type': 'territoryAvailabilities', 'id': f'${{t{i}}}', 'attributes': {'available': True},
             'relationships': {'territory': rel('territories', t)}} for i, t in enumerate(terr)]
     call('POST', '/v2/appAvailabilities', {'data': {'type': 'appAvailabilities', 'attributes': {'availableInNewTerritories': True},
@@ -424,7 +425,11 @@ def store():
         if call('POST', '/v1/subscriptionSubmissions', {'data': {'type': 'subscriptionSubmissions', 'relationships': {'subscription': rel('subscriptions', sub['id'])}}}, quiet=True) is None \
                 and 'already' not in (PROBLEMS[-1] if PROBLEMS else ''): failed.append(sub['attributes']['productId'])
     if failed and '--force' not in ARGS:
-        print('NOT SUBMITTED: purchases not attached', failed); return
+        print('NOT SUBMITTED: purchases not attached', failed)
+        print('The first purchases of an app go with its first version, and the API cannot do that: in App Store Connect press '
+              '"Add for Review" on the version, then on every purchase, on the subscription group and on its subscription '
+              '(choose the draft iOS submission), then "Submit for Review" in the draft.')
+        return
     open_subs = [s for s in pages(f'/v1/apps/{app}/reviewSubmissions', {'filter[platform]': 'IOS'}) if s['attributes']['state'] in ('READY_FOR_REVIEW', 'UNRESOLVED_ISSUES')]
     rs = open_subs[0] if open_subs else (call('POST', '/v1/reviewSubmissions', {'data': {'type': 'reviewSubmissions', 'attributes': {'platform': 'IOS'},
                                                                                     'relationships': {'app': rel('apps', app)}}}) or {}).get('data')
