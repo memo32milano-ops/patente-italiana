@@ -19,6 +19,8 @@ on:
         default: false
 
 # one Unity Personal licence: Android and iOS editors never run at the same time (they kill each other, exit 137)
+permissions: { contents: write }
+
 concurrency:
   group: unity-editor
   cancel-in-progress: false
@@ -93,3 +95,12 @@ jobs:
           name: PermisFrance-${{ matrix.kind }}
           path: build/Android
           retention-days: 30
+
+      # test APK on its own branch, so it can be downloaded without signing in to GitHub
+      - name: Publish test APK to branch permis-france-apk
+        if: matrix.kind == 'apk'
+        run: |
+          mkdir out && sudo cp build/Android/*.apk out/PermisFrance-test.apk && sudo chown -R $(id -u) out && ls -la out
+          cd out && git init -q -b permis-france-apk && git add . \
+            && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "test apk ${{ github.run_number }}" \
+            && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" permis-france-apk
