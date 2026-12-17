@@ -1,6 +1,7 @@
 # Builds Permis France (French edition, branch permis-france) in the cloud (GitHub Actions + GameCI) on every push to main,
 # or by hand from the Actions tab ("Run workflow"). Results: APK (to test) and AAB (for Google Play)
 # under the run's "Artifacts".
+# After an iOS export it waits for the single Unity licence (group unity-editor), then builds.
 name: Build Android (Permis France)
 
 on:
