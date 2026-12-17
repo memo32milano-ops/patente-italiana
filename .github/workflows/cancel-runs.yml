@@ -1,0 +1,17 @@
+# Cancels the workflow runs listed in tools/cancel_go.txt (one run id per line), for example a
+# build that is no longer needed and holds the single Unity licence (concurrency group unity-editor).
+name: Cancel runs
+on:
+  push:
+    paths: [ 'tools/cancel_go.txt' ]
+permissions: { actions: write, contents: read }
+jobs:
+  cancel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          for id in $(grep -Eo '^[0-9]+' tools/cancel_go.txt); do
+            echo "cancel $id"; gh run cancel "$id" -R "$GITHUB_REPOSITORY" || true
+          done
