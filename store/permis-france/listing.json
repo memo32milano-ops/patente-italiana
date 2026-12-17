@@ -1,0 +1,20 @@
+{
+ "package": "com.memo.permisfrance",
+ "title": {
+  "fr-FR": "Permis France: Code 2026",
+  "en-US": "Permis France: Code Exam",
+  "ar": "Permis France: كود الرخصة"
+ },
+ "short": {
+  "fr-FR": "Code de la route 2026 en 50 langues : examen blanc 40 questions, cours, conduite 3D",
+  "en-US": "French driving theory (code) in 50 languages: 40-question mock exam, lessons, 3D",
+  "ar": "كود رخصة القيادة الفرنسية بـ50 لغة: امتحان تجريبي 40 سؤال، شرح، وقيادة 3D"
+ },
+ "full": {
+  "fr-FR": "Révisez le code de la route français dans votre langue et réussissez l'examen en français.\n\n• Examen blanc identique à l'épreuve : 40 questions, 20 secondes par question, une ou plusieurs bonnes réponses, « Corriger » et « Valider », réussite à 35/40.\n• Les 10 thèmes officiels : circulation, conducteur, route, autres usagers, notions diverses, premiers secours, prendre et quitter le véhicule, mécanique et équipements, sécurité, environnement.\n• Chaque question avec explication claire, traduction dans votre langue (50 langues) et lecture audio en français.\n• Panneaux, feux, marquages et voyants illustrés.\n• Mode conduite 3D : la voiture roule et vous pose une question à chaque panneau ou feu.\n• Révision intelligente de vos erreurs, quiz du jour, contre-la-montre, questions pièges.\n\nApplication non officielle : les questions sont rédigées par l'auteur d'après le Code de la route et le programme officiel de l'ETG ; ce ne sont pas les questions de l'examen.",
+  "en-US": "Study the French driving theory test (code de la route) in your own language and pass it in French.\n\n• Mock exam just like the real one: 40 questions, 20 seconds each, one or more right answers, \"Corriger\" and \"Valider\", pass with 35/40.\n• The 10 official themes, each question with a clear explanation, translation into 50 languages and French audio.\n• Illustrated signs, traffic lights, road markings and warning lights.\n• 3D driving mode: the car drives and asks a question at every sign or light.\n• Smart review of your mistakes, daily quiz, time attack and trap questions.\n\nNot an official app: the questions are written by the author from the French Highway Code and the official ETG programme; they are not the real exam questions.",
+  "ar": "ذاكر كود رخصة القيادة الفرنسية بلغتك وانجح في الامتحان بالفرنساوي.\n\n• امتحان تجريبي زي الحقيقي بالظبط: 40 سؤال، 20 ثانية لكل سؤال، إجابة صح واحدة أو أكتر، «Corriger» و«Valider»، والنجاح بـ35/40.\n• الـ10 محاور الرسمية، وكل سؤال بشرح واضح وترجمة لـ50 لغة وصوت بالفرنساوي.\n• العلامات والإشارات وخطوط الأرض ولمبات العربية بالصور.\n• وضع السواقة 3D: العربية بتمشي وبتسألك عند كل علامة أو إشارة.\n• مراجعة ذكية لغلطاتك، سؤال اليوم، تحدي الوقت، وأسئلة الفخاخ.\n\nتطبيق غير رسمي: الأسئلة كاتبها صاحب التطبيق على أساس قانون المرور الفرنساوي وبرنامج ETG الرسمي، ومش هي أسئلة الامتحان الحقيقي."
+ },
+ "privacy_url": "https://memo32milano-ops.github.io/patente-italiana/permis-france-privacy.html",
+ "category": "EDUCATION"
+}
