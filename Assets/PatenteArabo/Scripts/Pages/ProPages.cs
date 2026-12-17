@@ -12,6 +12,7 @@ namespace PatenteArabo
         /// <summary>Row of pills: B | C/CE | CQC Merci | CQC Persone. The professional ones carry a PRO tag until bought.</summary>
         public static void Make(VisualElement parent)
         {
+            if (Course.All.Length < 2) return;   // French edition: licence B only, no switcher
             var row = U.Row(parent, "wrap", "course-row");
             row.style.justifyContent = Justify.Center;
             row.style.marginTop = 6; row.style.marginBottom = 6;
