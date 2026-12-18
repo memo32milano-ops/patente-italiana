@@ -5,8 +5,7 @@ listed in tools/permis-france/play_go.txt:
              (a never-published app only accepts draft releases: then it is rolled out from Play Console)
   products - the same products as Patente Italiana, same prices: one-time products and the monthly subscription with its offers
   listing  - store listing from store/permis-france/listing.json (fr-FR default, en-US, ar): texts, icon, feature graphic,
-             phone screenshots from store/permis-france/play/<fr|ar>/*.jpg; committed without sending for review
-             (the Play Console changes are sent for review together from "Publishing overview")
+             phone screenshots from store/permis-france/play/<fr|ar>/*.jpg
 """
 import os, sys, json, copy, glob
 from google.oauth2 import service_account
@@ -74,7 +73,12 @@ def listing():
         shots = sorted(glob.glob(os.path.join(STORE, 'play', folder, '*.jpg')))
         if shots:
             put(lang, 'phoneScreenshots', shots, 'image/jpeg')
-    r = E.commit(packageName=PKG, editId=eid, changesNotSentForReview=True).execute()
+    try:
+        r = E.commit(packageName=PKG, editId=eid, changesNotSentForReview=True).execute()
+    except HttpError as e:
+        if 'must not be set' not in str(e):
+            raise
+        r = E.commit(packageName=PKG, editId=eid).execute()   # this app sends changes for review automatically
     print('COMMITTED listing edit', r.get('id'))
 
 
