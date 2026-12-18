@@ -4,6 +4,9 @@ listed in tools/permis-france/play_go.txt:
   upload   - uploads the newest AAB (folder aab/) to the internal testing track
              (a never-published app only accepts draft releases: then it is rolled out from Play Console)
   products - the same products as Patente Italiana, same prices: one-time products and the monthly subscription with its offers
+  listing  - store listing from store/permis-france/listing.json (fr-FR default, en-US, ar): texts, icon, feature graphic,
+             phone screenshots from store/permis-france/play/<fr|ar>/*.jpg; committed without sending for review
+             (the Play Console changes are sent for review together from "Publishing overview")
 """
 import os, sys, json, copy, glob
 from google.oauth2 import service_account
@@ -44,6 +47,35 @@ TEXT = {
 }
 ONE_TIME = ['premium_lifetime', 'pass_3_months', 'addon_exams', 'addon_drive', 'addon_listen', 'addon_gold']
 SUBS = ['premium_monthly']
+
+
+STORE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'store', 'permis-france')
+
+
+def listing():
+    L = json.load(open(os.path.join(STORE, 'listing.json'), encoding='utf-8'))
+    eid = E.insert(packageName=PKG, body={}).execute()['id']
+    for lang in L['title']:
+        body = {'language': lang, 'title': L['title'][lang], 'shortDescription': L['short'][lang], 'fullDescription': L['full'][lang]}
+        assert len(body['title']) <= 30 and len(body['shortDescription']) <= 80 and len(body['fullDescription']) <= 4000, lang
+        E.listings().update(packageName=PKG, editId=eid, language=lang, body=body).execute()
+        print('listing', lang, 'title/short/full', len(body['title']), len(body['shortDescription']), len(body['fullDescription']))
+
+    def put(lang, kind, files, mime):
+        E.images().deleteall(packageName=PKG, editId=eid, language=lang, imageType=kind).execute()
+        for f in files:
+            E.images().upload(packageName=PKG, editId=eid, language=lang, imageType=kind,
+                              media_body=MediaFileUpload(f, mimetype=mime)).execute()
+        print('images', lang, kind, len(files))
+
+    put('fr-FR', 'icon', [os.path.join(STORE, 'icon512.png')], 'image/png')
+    put('fr-FR', 'featureGraphic', [os.path.join(STORE, 'feature.jpg')], 'image/jpeg')
+    for folder, lang in (('fr', 'fr-FR'), ('ar', 'ar')):
+        shots = sorted(glob.glob(os.path.join(STORE, 'play', folder, '*.jpg')))
+        if shots:
+            put(lang, 'phoneScreenshots', shots, 'image/jpeg')
+    r = E.commit(packageName=PKG, editId=eid, changesNotSentForReview=True).execute()
+    print('COMMITTED listing edit', r.get('id'))
 
 
 def short(e):
@@ -191,5 +223,5 @@ def products():
 steps = sys.argv[1:] or ['status']
 for s in steps:
     print('=====', s)
-    {'status': status, 'upload': upload, 'products': products}[s]()
+    {'status': status, 'upload': upload, 'products': products, 'listing': listing}[s]()
 print('===== done')
