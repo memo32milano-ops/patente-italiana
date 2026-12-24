@@ -22,7 +22,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_4_xl
-          ram-size: 6144M
+          ram-size: 8192M
+          heap-size: 1024M
           cores: 4
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash tools/fuehrerschein/emu_shots.sh

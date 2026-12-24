@@ -16,5 +16,5 @@ while read -r page lang <&3; do
   sleep 40
   adb exec-out screencap -p </dev/null > "raw/${page}_${lang}.png"
 done 3< tools/fuehrerschein/emu_go.txt
-adb logcat -d | grep -E " (Unity|AndroidRuntime|DEBUG|CRASH|libc|linker) " | tail -400 > raw/log.txt
+adb logcat -d -b crash > raw/crash.txt; adb logcat -d -b main,system,events | grep -v "Access denied" | tail -6000 > raw/log.txt; adb shell dumpsys activity exit-info $PKG > raw/exit.txt
 ls -la raw
