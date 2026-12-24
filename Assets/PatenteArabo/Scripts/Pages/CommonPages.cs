@@ -123,7 +123,7 @@ namespace PatenteArabo
                 var col = U.Col(row);
                 col.style.flexGrow = 1; col.style.flexShrink = 1;
                 U.T(col, QuestionText.ChapterTitle(c.n), "chapter-title");
-                U.It(col, c.it, "small", "muted", "wraptext");
+                if (!Lang.IsBase) U.It(col, c.it, "small", "muted", "wraptext");
                 if (!open) U.Icon(row, "lock", 40, U.Hex("F2C94C"));
                 var info = U.Row(tile);
                 info.style.justifyContent = Justify.SpaceBetween;

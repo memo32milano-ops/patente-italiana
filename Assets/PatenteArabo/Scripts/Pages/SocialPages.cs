@@ -46,7 +46,7 @@ namespace PatenteArabo
 
             U.T(c, Lang.T("country"), "h2").style.marginTop = 20;
             var cr = U.Row(c, "wrap");
-            foreach (var code in new[] { "IT", "EG", "MA", "TN", "DZ", "AL", "RO", "UA", "IN", "BD", "PK", "CN", "PH", "NG", "SN", "PE", "EC", "BR", "LK", "MD", "OTHER" })
+            foreach (var code in new[] { "DE", "TR", "SY", "EG", "MA", "TN", "DZ", "IQ", "LB", "AF", "IR", "UA", "RU", "PL", "RO", "BG", "AL", "RS", "IN", "PK", "VN", "OTHER" })
             {
                 var cc = code;
                 var b = U.B(cr, code == "OTHER" ? Lang.T("other") : code, () => { Profile.Country = cc; App.I.Rebuild(); }, "btn-small", Profile.Country == code ? "btn-primary" : "");

@@ -295,11 +295,11 @@
 .fs-img { width: 42%; max-width: 860px; height: 500px; border-radius: 18px; margin-right: 32px; -unity-background-scale-mode: scale-and-crop; flex-shrink: 0; background-color: rgb(225, 231, 239); }
 .fs-right { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
 .fs-q { font-size: 34px; color: rgb(18, 26, 42); white-space: normal; -unity-font-style: bold; margin-bottom: 14px; }
-.fs-opt { flex-direction: row; align-items: center; background-color: white; border-radius: 16px; padding: 16px 20px; margin: 0 0 14px 0; border-width: 3px; border-color: rgb(214, 221, 231); }
+.fs-opt { -unity-text-align: middle-left; flex-direction: row; align-items: center; background-color: white; border-radius: 16px; padding: 16px 20px; margin: 0 0 14px 0; border-width: 3px; border-color: rgb(214, 221, 231); }
 .fs-opt-on { border-color: rgb(60, 145, 230); background-color: rgb(233, 243, 254); }
 .fs-box { width: 48px; height: 48px; border-width: 4px; border-color: rgb(140, 152, 172); border-radius: 10px; margin-right: 22px; flex-shrink: 0; font-size: 44px; color: white; -unity-text-align: middle-center; -unity-font-style: bold; padding: 0; }
 .fs-box-on { background-color: rgb(60, 145, 230); border-color: rgb(60, 145, 230); }
-.fs-opt-text { font-size: 30px; color: rgb(18, 26, 42); white-space: normal; }
+.fs-opt-text { -unity-text-align: middle-left; font-size: 30px; color: rgb(18, 26, 42); white-space: normal; }
 .fs-tr { font-size: 25px; color: rgb(94, 84, 150); white-space: normal; margin-top: 3px; margin-bottom: 8px; }
 .fs-numline { flex-direction: row; align-items: center; margin: 10px 0 20px 0; flex-wrap: wrap; }
 .fs-numtext { font-size: 34px; color: rgb(18, 26, 42); margin-right: 16px; }
@@ -317,6 +317,8 @@
 .fs-cell-mark { background-color: rgb(255, 238, 206); border-color: rgb(245, 166, 35); }
 .fs-legend { flex-direction: row; align-items: center; margin: 26px 9px 0 9px; }
 .fs-dot { width: 34px; height: 34px; border-radius: 9px; border-width: 3px; border-color: rgb(200, 208, 220); background-color: white; margin-right: 12px; }
+.fs-dot.fs-cell-done { background-color: rgb(210, 230, 252); border-color: rgb(60, 145, 230); }
+.fs-dot.fs-cell-mark { background-color: rgb(255, 238, 206); border-color: rgb(245, 166, 35); }
 .fs-legtext { font-size: 27px; color: rgb(60, 72, 94); margin-right: 44px; }
 .fs-welcome { flex-grow: 1; padding: 44px 110px; }
 .fs-w-title { font-size: 46px; color: rgb(18, 26, 42); -unity-font-style: bold; margin-bottom: 22px; }

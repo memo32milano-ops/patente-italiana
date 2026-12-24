@@ -2,7 +2,7 @@
    python3 tools/fuehrerschein/ui_new.py Assets/PatenteArabo/Resources/PatenteArabo/i18n"""
 import json, glob, os, sys
 UI = {
-"hello":("Hallo!","Hallo!","Hallo!"), "hello_name":("Hallo, {0}!","Hallo, {0}!","Hallo, {0}!"),
+"hello":("Hallo!","أهلاً!","Hello!"), "hello_name":("Hallo, {0}!","أهلاً {0}!","Hello, {0}!"),
 "home_sub":("Führerschein Klasse B: Lerne in deiner Sprache und bestehe die Theorieprüfung","German driving licence B: study in your language and pass the theory exam","رخصة القيادة الألمانية B: ذاكر بلغتك وانجح في الامتحان النظري"),
 "study_sub":("Lektionen und Fragen zu allen 8 Themen","Lessons and questions on all 8 topics","دروس وأسئلة على الـ8 مواضيع كلها"),
 "exam_sub":("30 Fragen, Fehlerpunkte wie in der echten Prüfung","30 questions, error points like the real exam","30 سؤال بنظام نقط الخطأ زي الامتحان الحقيقي"),

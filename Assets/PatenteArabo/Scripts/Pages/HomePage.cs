@@ -44,7 +44,7 @@ namespace PatenteArabo
                 var bd = new Label(badge) { pickingMode = PickingMode.Ignore };
                 bd.AddToClassList("gcard-badge");
                 bd.style.position = Position.Absolute;
-                if (Lang.Rtl) bd.style.left = 30; else bd.style.right = 30;
+                bd.style.right = 30;   // the icon bubble stays on the left in both directions
                 bd.style.top = 30;
                 inner.Add(bd);
             }
