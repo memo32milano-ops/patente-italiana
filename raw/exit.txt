@@ -1,0 +1,68 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.memo.fuehrerschein
+    Historical Process Exit for userId=10167
+        ApplicationExitInfo #0:
+          timestamp=2026-12-24 19:46:56.138
+          pid=6472
+          realUid=10167
+          packageUid=10167
+          definingUid=10167
+          user=0
+          process=com.memo.fuehrerschein
+          reason=5 (APP CRASH(NATIVE))
+          status=4
+          importance=100
+          pss=0.00
+          rss=0.00
+          description=crash
+          state=empty
+          trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-24 19:46:47.134
+          pid=6323
+          realUid=10167
+          packageUid=10167
+          definingUid=10167
+          user=0
+          process=com.memo.fuehrerschein
+          reason=10 (USER REQUESTED)
+          status=0
+          importance=400
+          pss=0.00
+          rss=0.00
+          description=stop com.memo.fuehrerschein due to from pid 6458
+          state=empty
+          trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-24 19:46:14.942
+          pid=6197
+          realUid=10167
+          packageUid=10167
+          definingUid=10167
+          user=0
+          process=com.memo.fuehrerschein
+          reason=5 (APP CRASH(NATIVE))
+          status=4
+          importance=100
+          pss=305MB
+          rss=499MB
+          description=crash
+          state=empty
+          trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-12-24 19:45:57.193
+          pid=4315
+          realUid=10167
+          packageUid=10167
+          definingUid=10167
+          user=0
+          process=com.memo.fuehrerschein
+          reason=5 (APP CRASH(NATIVE))
+          status=4
+          importance=100
+          pss=290MB
+          rss=482MB
+          description=crash
+          state=empty
+          trace=null
