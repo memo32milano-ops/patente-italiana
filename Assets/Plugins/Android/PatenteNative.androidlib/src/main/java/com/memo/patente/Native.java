@@ -11,6 +11,7 @@ import com.google.mlkit.nl.translate.Translation;
 import com.google.mlkit.nl.translate.Translator;
 import com.google.mlkit.nl.translate.TranslatorOptions;
 
+import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.Locale;
 
@@ -42,13 +43,51 @@ public class Native {
             }
             final Translator tr = t;
             tr.downloadModelIfNeeded(new DownloadConditions.Builder().build())
-                    .addOnSuccessListener(v -> tr.translate(text)
-                            .addOnSuccessListener(cb::done)
-                            .addOnFailureListener(e -> cb.done(null)))
+                    .addOnSuccessListener(v -> run(tr, text, cb))
                     .addOnFailureListener(e -> cb.done(null));
         } catch (Throwable e) {
             cb.done(null);
         }
+    }
+
+    // ML Kit starts its native library at the first translation. When two translators did that at the same moment
+    // (question de>tr and explanation en>tr) the library stopped the whole app ("init_google ... Check failed").
+    // So the first translation runs alone; the others wait until it has finished.
+    private static final ArrayDeque<Runnable> waiting = new ArrayDeque<>();
+    private static boolean engineReady, engineStarting;
+
+    private static void run(final Translator tr, final String text, final Callback cb) {
+        synchronized (waiting) {
+            if (!engineReady) {
+                if (engineStarting) { waiting.add(() -> run(tr, text, cb)); return; }
+                engineStarting = true;
+            }
+        }
+        try {
+            tr.translate(text)
+                    .addOnSuccessListener(r -> { finished(true); cb.done(r); })
+                    .addOnFailureListener(e -> { finished(false); cb.done(null); });
+        } catch (Throwable e) {
+            finished(false);
+            cb.done(null);
+        }
+    }
+
+    private static void finished(boolean ok) {
+        Runnable[] next;
+        synchronized (waiting) {
+            if (engineReady) return;
+            engineStarting = false;
+            if (ok) {
+                engineReady = true;
+                next = waiting.toArray(new Runnable[0]);
+                waiting.clear();
+            } else {
+                Runnable one = waiting.poll();   // not started yet: again one at a time
+                next = one == null ? new Runnable[0] : new Runnable[] { one };
+            }
+        }
+        for (Runnable r : next) r.run();
     }
 
     // ---------------- Italian speech ----------------
