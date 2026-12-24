@@ -68,6 +68,18 @@ namespace PatenteArabo
                 case "driveview": App.I.Go(() => new DrivePage()); break;
                 case "settings": App.I.Go(() => new SettingsPage()); break;
                 case "propaywall": App.I.Go(() => new ProPaywallPage()); break;
+                case "examintro": App.I.Go(() => new ExamIntroPage()); break;
+                case "daily": App.I.Go(() => new QuickQuizPage(QuickQuizPage.Mode.Daily)); break;
+                case "traps": App.I.Go(() => new QuickQuizPage(QuickQuizPage.Mode.Traps)); break;
+                case "timeattack": App.I.Go(() => new QuickQuizPage(QuickQuizPage.Mode.TimeAttack)); break;
+                case "signs": App.I.Go(() => new SignsPage()); break;
+                case "search": App.I.Go(() => new SearchPage()); break;
+                case "vocab": App.I.Go(() => new VocabPage()); break;
+                case "badges": App.I.Go(() => new BadgesPage()); break;
+                case "examday": App.I.Go(() => new ExamDayPage()); break;
+                case "safety": App.I.Go(() => new SafetyPage()); break;
+                case "info": App.I.Go(() => new InfoPage()); break;
+                case "more": App.I.Go(() => new MorePage()); break;
                 default: App.I.GoHome(); break;
             }
         }

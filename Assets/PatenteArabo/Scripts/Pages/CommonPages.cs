@@ -259,7 +259,8 @@ namespace PatenteArabo
             // price big, the period ("/mese") small next to it, so it always fits the card
             int cut = price.IndexOf(" /", System.StringComparison.Ordinal);
             var pr = U.Row(card); pr.style.alignItems = Align.FlexEnd; pr.style.justifyContent = Justify.Center;
-            U.It(pr, cut > 0 ? price.Substring(0, cut) : price, "title");
+            bool amount = price.Any(char.IsDigit);   // "not available" is a sentence: smaller, so it fits the card
+            U.It(pr, cut > 0 ? price.Substring(0, cut) : price, amount ? "title" : "h2");
             if (cut > 0) { var per = U.T(pr, price.Substring(cut + 1), "h2", "muted"); per.style.marginBottom = 8; per.style.marginLeft = 6; }
             U.T(card, sub, "muted", "wraptext").style.unityTextAlign = TextAnchor.MiddleCenter;
             var b = U.B(card, Lang.T("buy"), () => Premium.Buy(id), best ? "btn-gold" : "btn-primary");
@@ -297,8 +298,6 @@ namespace PatenteArabo
 
             // ---- account
             Section("sec_account");
-            if (Premium.HasPro) Row("drive", Lang.T("pro_active"), null, null);
-            else Row("drive", Lang.T("pro_title"), Lang.T("pro_headline"), () => App.I.Go(() => new ProPaywallPage()));
             if (Premium.Has) Row("premium", Lang.T("premium_active"), null, null);
             else Row("premium", Lang.T("go_premium"), Lang.T("premium_headline"), () => App.I.Go(() => new PaywallPage()));
             Row("download", Lang.T("restore"), null, Premium.Restore);
