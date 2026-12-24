@@ -18,9 +18,13 @@ B=$(adb shell cat /sdcard/u.xml </dev/null | grep -oiE 'text="continue"[^>]*boun
 adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)) </dev/null; sleep 40
 while read -r page lang <&3; do
   [ -z "$page" ] && continue
-  adb shell am force-stop $PKG </dev/null
-  adb shell am start -W -n "$ACT" -e PA_SHOT "$page" -e PA_LANG "$lang" -e PA_COURSE b $UNITY_ARGS </dev/null
-  sleep 30
+  for try in 1 2 3 4; do
+    adb shell am force-stop $PKG </dev/null
+    adb shell am start -W -n "$ACT" -e PA_SHOT "$page" -e PA_LANG "$lang" -e PA_COURSE b </dev/null
+    sleep 28
+    [ -n "$(adb shell pidof $PKG </dev/null)" ] && break
+    echo "$page $lang: app gone, again" | tee -a raw/install.txt
+  done
   adb exec-out screencap -p </dev/null > "raw/${page}_${lang}.png"
 done 3< tools/fuehrerschein/emu_go.txt
 adb logcat -d -b crash > raw/crash.txt; adb logcat -d -b main,system,events | grep -v "Access denied" | tail -6000 > raw/log.txt; adb shell dumpsys activity exit-info $PKG > raw/exit.txt

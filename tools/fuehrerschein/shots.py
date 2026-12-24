@@ -14,8 +14,8 @@ STORE = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'store', 'fuehrersc
 W, H = 2796, 1290
 
 SETS = {
-    'de': ['exam_de', 'study_de', 'langs_de', 'chapters_de', 'drive_de'],
-    'ar': ['exam_ar', 'study_ar', 'home_ar', 'langs_de', 'chapters_de', 'drive_de'],
+    'de': ['exam_de', 'study_de', 'way_de', 'number_de', 'langs_de', 'drive_de', 'home_de'],
+    'ar': ['exam_ar', 'study_ar', 'way_ar', 'home_ar', 'langs_de', 'drive_de'],
 }
 
 
@@ -45,6 +45,15 @@ def main():
         for i, n in enumerate(names, 1):
             load(raw, n, rotate).save(os.path.join(out, f'{i}_{n}.png'))
         print(folder, len(names))
+        # Google Play: 2160 px wide JPEG, the whole screen
+        po = os.path.join(STORE, 'play', folder)
+        os.makedirs(po, exist_ok=True)
+        for f in os.listdir(po):
+            if f.endswith('.jpg'): os.remove(os.path.join(po, f))
+        for i, n in enumerate(names, 1):
+            im = Image.open(os.path.join(raw, n + '.png')).convert('RGB')
+            if im.height > im.width: im = im.rotate(rotate, expand=True)
+            im.resize((2160, round(2160 * im.height / im.width)), Image.LANCZOS).save(os.path.join(po, f'{i}_{n}.jpg'), quality=92)
     os.makedirs(os.path.join(STORE, 'review'), exist_ok=True)
     load(raw, 'paywall_de', rotate).save(os.path.join(STORE, 'review', 'paywall.png'))
     print('review paywall')
