@@ -1,49 +1,50 @@
 {
  "sections": [
   {
-   "t": "Key numbers in France",
+   "t": "Key numbers",
    "b": [
-    "Speeds: 50 / 80 / 110 / 130 km/h (town / road / dual carriageway / motorway).",
-    "Alcohol: 0.5 g/l, 0.2 g/l for new drivers.",
-    "Seat belts and child seats compulsory in every seat."
+    "50 km/h in town, 100 km/h outside, recommended 130 km/h on motorways.",
+    "Alcohol: 0.5 per mille; zero on probation and under 21.",
+    "Cannabis: 3.5 ng/ml THC in blood serum; forbidden on probation and under 21.",
+    "Phone in hand: at least €100 and one point."
    ]
   },
   {
-   "t": "New drivers",
+   "t": "Probation and points",
    "b": [
-    "Probation period of 3 years (2 after accompanied driving), 6 points at first.",
-    "Lower speeds: 110 km/h on motorways, 100 on dual carriageways, 80 on other roads.",
-    "\"A\" sticker compulsory at the back."
+    "Two years of probation; offences extend it to four years with a compulsory course.",
+    "8 points: the licence is withdrawn."
    ]
   },
   {
-   "t": "Common penalties",
+   "t": "The 2027 reform",
    "b": [
-    "Phone in hand: €135 and 3 points.",
-    "Not giving way to a pedestrian: €135 and 6 points.",
-    "Speeding by 50 km/h or more: 6 points, licence may be suspended."
+    "The Bundesrat approved the regulation with changes on 18 December 2026. It is due to start on 1 July 2027; the final text has yet to be published.",
+    "Planned: each of the 30 questions counts one point and at most three errors are allowed. One error in a specially marked question means you fail.",
+    "The question catalogue is to shrink by about a third; the date is still open.",
+    "Until then the current rules apply. This app will be updated once the text is final."
    ]
   },
   {
-   "t": "Foreign licence",
+   "t": "Foreign licences",
    "b": [
-    "EU/EEA licence: recognised in France.",
-    "Non-EU: recognised for one year after your first residence permit; ask for the exchange within that year if your country has an agreement (online on the ANTS website)."
+    "EU and EEA: recognised.",
+    "Other countries: normally valid for six months after taking up residence, then exchange it."
    ]
   }
  ],
  "src": [
   {
-   "t": "Service-Public.fr — Driving licence",
-   "u": "https://www.service-public.fr/particuliers/vosdroits/N530"
+   "t": "Fahrerlaubnis-Verordnung, Anlage 7",
+   "u": "https://www.gesetze-im-internet.de/fev_2010/anlage_7.html"
   },
   {
-   "t": "Sécurité routière",
-   "u": "https://www.securite-routiere.gouv.fr/"
+   "t": "Straßenverkehrs-Ordnung (StVO)",
+   "u": "https://www.gesetze-im-internet.de/stvo_2013/"
   },
   {
-   "t": "ANTS — Driving licence",
-   "u": "https://permisdeconduire.ants.gouv.fr/"
+   "t": "Bundesministerium für Verkehr",
+   "u": "https://www.bmv.de/"
   }
  ]
 }

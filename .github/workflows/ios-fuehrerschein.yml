@@ -1,0 +1,206 @@
+# Führerschein Deutschland on the App Store. Runs what tools/fuehrerschein/ios_go.txt asks for (one word per line):
+#   asc: <bundle|products|status>...   App Store Connect API steps (tools/fuehrerschein/asc_fs.py)
+#   export      Unity export of the Xcode project for the device (+ simulator when shots is asked too) -> release ios-xcode-fuehrerschein
+#   shots       real screenshots from the iPhone simulator -> branch fuehrerschein-shots
+#   release     signs, builds and uploads the IPA, fills the store page (submit = also send it to App Review)
+name: iOS (Führerschein Deutschland)
+on:
+  push:
+    branches: [ fuehrerschein ]
+    paths: [ 'tools/fuehrerschein/ios_go.txt' ]
+permissions: { contents: write }
+concurrency: { group: ios-fuehrerschein, cancel-in-progress: false }
+env:
+  APP_STORE_CONNECT_ISSUER_ID: f006bddd-6898-407b-9bea-5ec64d732a1e
+  APP_STORE_CONNECT_KEY_IDENTIFIER: 85Z32QPP5D
+  ASC_ISSUER_ID: f006bddd-6898-407b-9bea-5ec64d732a1e
+  ASC_KEY_ID: 85Z32QPP5D
+  TEAM_ID: 2LVABXTZQN
+  BUNDLE_ID: com.memo.fuehrerschein
+  REL: ios-xcode-fuehrerschein
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      asc: ${{ steps.p.outputs.asc }}
+      export: ${{ steps.p.outputs.export }}
+      shots: ${{ steps.p.outputs.shots }}
+      release: ${{ steps.p.outputs.release }}
+      submit: ${{ steps.p.outputs.submit }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          F=tools/fuehrerschein/ios_go.txt; cat $F
+          echo "asc=$(grep -E '^asc:' $F | sed 's/^asc://' | xargs)" >> $GITHUB_OUTPUT
+          for w in export shots release submit; do
+            if grep -qx "$w" $F; then echo "$w=true" >> $GITHUB_OUTPUT; else echo "$w=false" >> $GITHUB_OUTPUT; fi
+          done
+
+  asc:
+    needs: plan
+    if: needs.plan.outputs.asc != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pyjwt cryptography requests
+      - env: { ASC_KEY_P8: '${{ secrets.ASC_KEY_P8 }}' }
+        run: for c in ${{ needs.plan.outputs.asc }}; do echo "######## $c"; python3 tools/fuehrerschein/asc_fs.py $c || true; done
+
+  export:
+    needs: plan
+    if: needs.plan.outputs.export == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    concurrency: { group: unity-editor, cancel-in-progress: false }
+    strategy:
+      fail-fast: false
+      max-parallel: 1   # one Unity Personal licence: two editors at the same time kill each other (exit 137)
+      matrix:   # the simulator project only when new screenshots are asked for in the same run
+        include: ${{ fromJSON(needs.plan.outputs.shots == 'true' && '[{"kind":"device","asset":"xcode.tgz","params":""},{"kind":"simulator","asset":"xcode-sim.tgz","params":"-paSimulator"}]' || '[{"kind":"device","asset":"xcode.tgz","params":""}]') }}
+    steps:
+      - uses: jlumbroso/free-disk-space@v1.3.1
+        with: { android: true, dotnet: true, haskell: true, large-packages: false }
+      - name: Extra swap (IL2CPP needs more memory than the runner has)
+        run: |
+          sudo swapoff -a || true
+          sudo fallocate -l 12G /mnt/swapfile && sudo chmod 600 /mnt/swapfile && sudo mkswap /mnt/swapfile && sudo swapon /mnt/swapfile
+          free -h
+      - uses: actions/checkout@v4
+      - name: Export Xcode project
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: iOS
+          buildName: Fuehrerschein
+          buildMethod: PatenteArabo.EditorTools.IosBuild.CloudBuildIos
+          versioning: None
+          customParameters: ${{ matrix.params }}
+      - name: Pack
+        run: tar -czf ${{ matrix.asset }} -C build/iOS .
+      - name: Publish (release ios-xcode-fuehrerschein)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view $REL -R ${{ github.repository }} >/dev/null 2>&1 || \
+            gh release create $REL -R ${{ github.repository }} --target fuehrerschein --title "Führerschein Deutschland iOS Xcode project" --notes "Exported by Unity for the iPhone build of Führerschein Deutschland." --prerelease
+          gh release upload $REL ${{ matrix.asset }} -R ${{ github.repository }} --clobber
+
+  shots:
+    needs: [plan, export]
+    if: always() && needs.plan.outputs.shots == 'true' && needs.export.result != 'failure' && needs.export.result != 'cancelled'
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Simulator Xcode project
+        run: |
+          curl -fL --retry 3 -o sim.tgz https://github.com/${{ github.repository }}/releases/download/$REL/xcode-sim.tgz
+          mkdir sim && tar -xzf sim.tgz -C sim
+          X=$(find "$PWD/sim" -maxdepth 4 -type d -name 'Unity-iPhone.xcodeproj' | head -1)
+          echo "SIMPROJ=$(dirname "$X")" >> $GITHUB_ENV
+      - name: Build for simulator
+        run: |
+          cd "$SIMPROJ"
+          set -o pipefail
+          xcodebuild -project Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath $RUNNER_TEMP/dd \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build 2>&1 | tee $RUNNER_TEMP/simbuild.log | grep -E "error:|BUILD" | tail -60
+      - name: Screenshots
+        run: |
+          set -x
+          APP=$(find $RUNNER_TEMP/dd/Build/Products -maxdepth 2 -name '*.app' | head -1)
+          DT=$(xcrun simctl list devicetypes | grep -Eo 'com.apple.CoreSimulator.SimDeviceType.iPhone-1[5-9]-Pro-Max' | sort | tail -1)
+          RT=$(xcrun simctl list runtimes | grep -Eo 'com.apple.CoreSimulator.SimRuntime.iOS-[0-9-]+' | sort -V | tail -1)
+          UDID=$(xcrun simctl create shots "$DT" "$RT")
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          xcrun simctl install "$UDID" "$APP"
+          mkdir -p raw
+          for s in home:de exam:de study:de chapters:de drive:de paywall:de home:ar exam:ar study:ar paywall:ar langs:de; do
+            IFS=: read -r page lang <<< "$s"
+            xcrun simctl terminate "$UDID" $BUNDLE_ID || true
+            SIMCTL_CHILD_PA_SHOT=$page SIMCTL_CHILD_PA_LANG=$lang SIMCTL_CHILD_PA_COURSE=b xcrun simctl launch "$UDID" $BUNDLE_ID
+            sleep 25
+            xcrun simctl io "$UDID" screenshot "raw/${page}_${lang}.png"
+          done
+          ls -la raw
+      - name: Save screenshots (branch fuehrerschein-shots)
+        if: always()
+        run: |
+          mkdir -p out && cp -r raw out/ 2>/dev/null || true
+          cp $RUNNER_TEMP/simbuild.log out/ 2>/dev/null || true
+          cd out && git init -q -b fuehrerschein-shots && git add -A && git -c user.name=ci -c user.email=ci@local commit -qm "shots ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" fuehrerschein-shots
+
+  release:
+    needs: [plan, export, asc]
+    if: always() && needs.plan.outputs.release == 'true' && needs.export.result != 'failure' && needs.export.result != 'cancelled'
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode 26
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -z "$X" ] && X=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
+      - name: Tools
+        run: pip3 install --break-system-packages codemagic-cli-tools pyjwt cryptography requests >/dev/null
+      - name: Unity Xcode project
+        run: |
+          curl -fL --retry 3 -o xcode.tgz https://github.com/${{ github.repository }}/releases/download/$REL/xcode.tgz
+          mkdir -p xc && tar -xzf xcode.tgz -C xc
+          X=$(find "$PWD/xc" -maxdepth 4 -type d -name 'Unity-iPhone.xcodeproj' | head -1)
+          echo "PROJ=$(dirname "$X")" >> $GITHUB_ENV
+      - name: Certificate key (stored encrypted in the repo)
+        env: { K: '${{ secrets.ASC_KEY_P8 }}' }
+        run: |
+          PASS=$(printf '%s' "$K" | shasum -a 256 | cut -d' ' -f1)
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in store/ios/signing/cert_key.pem.enc -out "$RUNNER_TEMP/cert_key.pem" -pass pass:"$PASS"
+      - name: Signing (certificate + App Store profile)
+        env: { APP_STORE_CONNECT_PRIVATE_KEY: '${{ secrets.ASC_KEY_P8 }}' }
+        run: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --certificate-key=@file:$RUNNER_TEMP/cert_key.pem --create
+          keychain add-certificates
+          cd "$PROJ" && xcode-project use-profiles --project Unity-iPhone.xcodeproj
+      - name: iOS version fixes (UnityRuntime minimum iOS, build number)
+        run: |
+          cd "$PROJ"
+          F=$(find . -path "*UnityRuntime.framework/Info.plist" | head -1)
+          APPMIN=$(grep -m1 -o "IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*" Unity-iPhone.xcodeproj/project.pbxproj | awk '{print $3}')
+          if [ -n "$F" ]; then
+            FMIN=$(/usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$F" 2>/dev/null || true)
+            NEW=$(python3 -c "import sys;v=[x for x in sys.argv[1:] if x];print(max(v,key=lambda s:[int(p) for p in s.split('.')]))" "$APPMIN" "$FMIN")
+            echo "minimum iOS $NEW"
+            sed -i '' -E "s/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+/IPHONEOS_DEPLOYMENT_TARGET = $NEW/g" Unity-iPhone.xcodeproj/project.pbxproj
+            /usr/libexec/PlistBuddy -c "Set :MinimumOSVersion $NEW" "$F" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :MinimumOSVersion string $NEW" "$F"
+            sed -i '' -E "s/platform :ios, '[0-9.]+'/platform :ios, '$NEW'/; s/'IPHONEOS_DEPLOYMENT_TARGET'\] = '[0-9.]+'/'IPHONEOS_DEPLOYMENT_TARGET'] = '$NEW'/" Podfile
+          fi
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.0.0" Info.plist
+          BN=$(date -u +%y%m%d%H%M)
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BN" Info.plist
+          echo "BUILD_VERSION=$BN" >> $GITHUB_ENV
+      - name: Pods
+        run: cd "$PROJ" && pod install --repo-update
+      - name: Build IPA
+        run: |
+          cd "$PROJ"
+          xcode-project build-ipa --workspace Unity-iPhone.xcworkspace --scheme Unity-iPhone --config Release \
+            --archive-xcargs "ARCHS=arm64 DEVELOPMENT_TEAM=$TEAM_ID"
+      - name: Upload to App Store Connect
+        env: { APP_STORE_CONNECT_PRIVATE_KEY: '${{ secrets.ASC_KEY_P8 }}' }
+        run: |
+          cd "$PROJ"
+          IPA=$(ls build/ios/ipa/*.ipa | head -1)
+          app-store-connect publish --path "$IPA"
+      - name: App Store page + review submission
+        env: { ASC_KEY_P8: '${{ secrets.ASC_KEY_P8 }}' }
+        run: python3 tools/fuehrerschein/asc_fs.py store --build=$BUILD_VERSION ${{ needs.plan.outputs.submit != 'true' && '--no-submit' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: xcodebuild-logs, path: /tmp/xcodebuild_logs, if-no-files-found: ignore }

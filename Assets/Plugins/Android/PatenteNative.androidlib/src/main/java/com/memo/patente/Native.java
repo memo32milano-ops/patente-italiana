@@ -74,9 +74,7 @@ public class Native {
                         if (c != null) c.done("novoice");
                         return;
                     }
-                    int lr = tts.setLanguage(Locale.FRANCE);
-                    noItalian = lr < TextToSpeech.LANG_AVAILABLE;
-                    tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                                        tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                         @Override public void onStart(String id) { }
                         @Override public void onDone(String id) { fire(id, "done"); }
                         @Override public void onError(String id) { fire(id, "error"); }
@@ -95,7 +93,7 @@ public class Native {
         });
     }
 
-    private static boolean noItalian;
+    private static String spokenLang = "";
 
     private static void fire(String id, String what) {
         Callback c;
@@ -104,16 +102,28 @@ public class Native {
     }
 
     private static void say(String text, Callback cb) {
-        if (noItalian) {
-            // the Italian voice data is missing: re-check (the user may have installed it meanwhile)
-            noItalian = tts.isLanguageAvailable(Locale.FRANCE) < TextToSpeech.LANG_AVAILABLE;
-            if (noItalian) { if (cb != null) cb.done("novoice"); return; }
-            tts.setLanguage(Locale.FRANCE);
+        // "\u0001ar\u0001text" = read in that language; plain text = German
+        String lang = "de";
+        if (text.length() > 2 && text.charAt(0) == 1) {
+            int e = text.indexOf(1, 1);
+            if (e > 1) { lang = text.substring(1, e); text = text.substring(e + 1); }
         }
+        Locale loc = lang.equals("de") ? Locale.GERMANY : Locale.forLanguageTag(lang);
+        if (tts.isLanguageAvailable(loc) < TextToSpeech.LANG_AVAILABLE) { if (cb != null) cb.done("novoice"); return; }
+        if (!lang.equals(spokenLang)) { tts.setLanguage(loc); spokenLang = lang; }
         String id = "pa" + (++counter);
         if (cb != null) synchronized (callbacks) { callbacks.put(id, cb); }
         tts.setSpeechRate(rate);
-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, new Bundle(), id);
+        // the engine refuses very long texts: queue them in parts at sentence ends
+        int max = Math.min(3500, TextToSpeech.getMaxSpeechInputLength() - 1);
+        boolean first = true;
+        while (text.length() > max) {
+            int cut = text.lastIndexOf(". ", max);
+            if (cut < max / 3) cut = max - 1;
+            tts.speak(text.substring(0, cut + 1), first ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, new Bundle(), id + "p");
+            text = text.substring(cut + 1); first = false;
+        }
+        tts.speak(text, first ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, new Bundle(), id);
     }
 
     public static void stop() {
@@ -145,8 +155,7 @@ public class Native {
 
     public static boolean italianVoiceAvailable() {
         if (tts == null) return true;
-        if (noItalian) return false;
-        int r = tts.isLanguageAvailable(Locale.FRANCE);
+        int r = tts.isLanguageAvailable(Locale.GERMANY);
         return r >= TextToSpeech.LANG_AVAILABLE;
     }
 }

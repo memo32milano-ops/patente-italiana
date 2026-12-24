@@ -13,10 +13,13 @@ namespace PatenteArabo
     {
         public int id;      // question number
         public int q;       // group (similar questions share it)
-        public int c;       // theme 1..10 of the ETG
-        public string it;   // French text of the question (field name kept from the Italian app)
-        public string[] o;  // French answer options A, B, C, D
+        public int c;       // topic 1..8
+        public string it;   // German text of the question (field name kept from the Italian app)
+        public string[] o;  // German answer options A, B, C
         public int k;       // correct options as a bit mask (A = 1, B = 2, C = 4, D = 8)
+        public int p;       // error points of the question, 2..5
+        public string z;    // number questions: the number to type at the exam ("" = tick boxes)
+        public bool IsNumber => !string.IsNullOrEmpty(z);
         public string f;    // figure id ("" = none)
         public string[] t;  // trap words found in the text
         /// <summary>How many options are right (shown on the question like at the real exam since 2023).</summary>
@@ -147,8 +150,40 @@ namespace PatenteArabo
                 }
                 res.AddRange(taken);
             }
+            if (mode.TotalPoints > 0) FitPoints(res, mode.TotalPoints, rnd);
             return res;
         }
+
+        /// <summary>Swaps questions inside their topic until the sheet is worth exactly the official number of points.</summary>
+        static void FitPoints(List<Stmt> sheet, int target, System.Random rnd)
+        {
+            var ids = new HashSet<int>(sheet.Select(s => s.id));
+            int sum = sheet.Sum(s => s.p);
+            for (int k = 0; k < 4000 && sum != target; k++)
+            {
+                int i = rnd.Next(sheet.Count);
+                var pool = Chapter(sheet[i].c);
+                var n = pool[rnd.Next(pool.Count)];
+                if (ids.Contains(n.id)) continue;
+                int s2 = sum - sheet[i].p + n.p;
+                if (Math.Abs(s2 - target) >= Math.Abs(sum - target)) continue;
+                ids.Remove(sheet[i].id); ids.Add(n.id); sheet[i] = n; sum = s2;
+            }
+        }
+
+        /// <summary>Error points of an answered sheet.</summary>
+        public static int ErrorPoints(IList<Stmt> sheet, int[] ans, out int fives)
+        {
+            int pts = 0; fives = 0;
+            for (int i = 0; i < sheet.Count; i++)
+                if (!sheet[i].Right(ans[i])) { pts += sheet[i].p; if (sheet[i].p == 5) fives++; }
+            return pts;
+        }
+        /// <summary>FeV Anlage 7, class B: at most 10 error points, and not two wrong 5-point questions.</summary>
+        public static bool Passed(int points, int fives, int max) => points <= max && fives < 2;
+
+        /// <summary>Questions shown with one of these pictures.</summary>
+        public static List<Stmt> ByFigure(params string[] figs) { Ensure(); return _all.Where(s => figs.Contains(s.f)).ToList(); }
 
         /// <summary>Questions matching any of the keywords (lower-case substrings of the French text and options), optionally within chapters.</summary>
         public static List<Stmt> Find(string[] keywords, int[] chapters = null, bool needFigure = false)
@@ -444,11 +479,11 @@ namespace PatenteArabo
         public static float OverallReadiness() =>
             Listato.Chapters.Length == 0 ? 0 : Listato.Chapters.Sum(c => Readiness(c.n) * c.exam) / Listato.Chapters.Sum(c => (float)c.exam);
 
-        public static void ExamDone(int errors, int maxErrors = 3)
+        public static void ExamDone(int errors, bool passed)
         {
             Ensure();
             _s.exams++;
-            if (errors <= maxErrors) _s.passed++;
+            if (passed) _s.passed++;
             if (_s.bestExam < 0 || errors < _s.bestExam) _s.bestExam = errors;
             Save();
         }
@@ -546,9 +581,9 @@ namespace PatenteArabo
     /// <summary>History of finished exams (kept on the phone, last 50).</summary>
     public static class ExamHistory
     {
-        [Serializable] public class Entry { public long time; public int errors; public int seconds; public int[] ids; public int[] ans; public int max; }
+        [Serializable] public class Entry { public long time; public int errors; public int seconds; public int[] ids; public int[] ans; public int max; public bool failed; public string[] num; }
         /// <summary>Errors allowed in that exam (old entries of licence B have 0 = 3).</summary>
-        public static int MaxOf(Entry e) => e.max > 0 ? e.max : 5;
+        public static int MaxOf(Entry e) => e.max > 0 ? e.max : 10;
         [Serializable] class Store { public List<Entry> list = new List<Entry>(); }
         static Store _s;
         static string PathFile => Path.Combine(Application.persistentDataPath, "exams" + Course.StoreSuffix + ".json");
@@ -561,12 +596,12 @@ namespace PatenteArabo
             if (_s == null) _s = new Store();
         }
 
-        public static void Add(List<Stmt> sheet, int[] ans, int errors, float seconds, int max = 5)
+        public static void Add(List<Stmt> sheet, int[] ans, int errors, float seconds, int max = 10, bool failed = false, string[] num = null)
         {
             Ensure();
             _s.list.Insert(0, new Entry
             {
-                time = DateTimeOffset.UtcNow.ToUnixTimeSeconds(), errors = errors, seconds = Mathf.RoundToInt(seconds), max = max,
+                time = DateTimeOffset.UtcNow.ToUnixTimeSeconds(), errors = errors, seconds = Mathf.RoundToInt(seconds), max = max, failed = failed, num = num,
                 ids = sheet.Select(x => x.id).ToArray(),
                 ans = ans.ToArray()   // answer masks, 0 = no answer
             });

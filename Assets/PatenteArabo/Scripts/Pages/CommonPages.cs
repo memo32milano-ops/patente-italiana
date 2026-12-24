@@ -8,8 +8,8 @@ namespace PatenteArabo
 {
     public static class Brand
     {
-        public const string Name = "Permis France";
-        /// <summary>"Permis France · <translated name>".</summary>
+        public const string Name = "Führerschein Deutschland";
+        /// <summary>"Führerschein Deutschland · <translated name>".</summary>
         public static string Full => Name + " · " + Lang.T("app_sub");
         public const string Tagline = "Code de la route 2026";
     }
@@ -56,8 +56,8 @@ namespace PatenteArabo
                 var logo = U.Img(head, Resources.Load<Texture2D>("PatenteArabo/Icons/logo"), "");
                 logo.style.width = 150; logo.style.height = 150;
                 U.It(head, Brand.Name, "title");
-                U.It(head, "Code de la route · French Driving Licence · الرخصة الفرنسية", "small", "muted");
-                U.It(head, "Choisissez votre langue · Choose your language · اختر لغتك · 选择语言 · भाषा चुनें", "subtitle");
+                U.It(head, "Theorie Klasse B · German Driving Licence · الرخصة الألمانية", "small", "muted");
+                U.It(head, "Wähle deine Sprache · Choose your language · اختر لغتك · 选择语言 · भाषा चुनें", "subtitle");
             }
             var sc = U.Scroll(root);
             var grid = U.El(sc.contentContainer, "row", "wrap");
@@ -105,6 +105,13 @@ namespace PatenteArabo
             var grid = U.Row(sc.contentContainer, "wrap");
             grid.style.justifyContent = Justify.Center;
             grid.style.paddingBottom = 40;
+            var way = U.Raw(grid, "", () => { Sfx.Click(); App.I.Go(() => new TheoryPage(0)); }, "chapter-tile", "way-tile");
+            var wr = U.Row(way);
+            U.Icon(wr, "calendar", 60, U.Hex("F2C94C"));
+            var wc = U.Col(wr);
+            wc.style.flexGrow = 1; wc.style.flexShrink = 1; wc.style.marginLeft = 18; wc.style.marginRight = 18;
+            U.T(wc, Lang.T("ch0"), "chapter-title");
+            U.T(wc, Lang.T("ch0_sub"), "small", "muted", "wraptext");
             foreach (var ch in Listato.Chapters)
             {
                 var c = ch;
@@ -194,7 +201,7 @@ namespace PatenteArabo
 
             // Google Play answered but sells nothing to this phone (app not installed from the Play Store, products not on sale yet):
             // say it plainly instead of empty price cards
-            bool noPrices = Premium.PricesAnswered && !Premium.HasPrice(Premium.Monthly) && !Premium.HasPrice(Premium.Pass3M) && !Premium.HasPrice(Premium.Lifetime);
+            bool noPrices = Premium.PricesAnswered && !Premium.HasPrice(Premium.Monthly) && !Premium.HasPrice(Premium.Lifetime);
             if (noPrices)
             {
                 var warn = U.Row(c, "card", "card-hl");
@@ -206,9 +213,9 @@ namespace PatenteArabo
 
             var plans = U.Row(c, "wrap");
             plans.style.justifyContent = Justify.Center;
-            Plan(plans, Lang.T("plan_monthly"), Premium.Price(Premium.Monthly, "€2,99") + (Premium.HasPrice(Premium.Monthly) || !Premium.PricesAnswered ? Lang.T("per_month") : ""), Premium.HasPrice(Premium.Monthly) || !Premium.PricesAnswered ? Premium.SubLine(Premium.Monthly, false, "€2,99") : Lang.T("sub_monthly_plain"), Premium.Monthly, false);
-            Plan(plans, Lang.T("plan_pass"), Premium.Price(Premium.Pass3M, "€4,99"), Lang.T("plan_pass_sub"), Premium.Pass3M, false);
-            Plan(plans, Lang.T("plan_lifetime"), Premium.Price(Premium.Lifetime, "€9,99"), Lang.T("plan_lifetime_sub"), Premium.Lifetime, true);
+            // two clear choices: pay once (recommended) or month by month
+            Plan(plans, Lang.T("plan_lifetime"), Premium.Price(Premium.Lifetime, "14,99 €"), Lang.T("plan_lifetime_sub"), Premium.Lifetime, true);
+            Plan(plans, Lang.T("plan_monthly"), Premium.Price(Premium.Monthly, "6,99 €") + (Premium.HasPrice(Premium.Monthly) || !Premium.PricesAnswered ? Lang.T("per_month") : ""), Premium.HasPrice(Premium.Monthly) || !Premium.PricesAnswered ? Premium.SubLine(Premium.Monthly, false, "6,99 €") : Lang.T("sub_monthly_plain"), Premium.Monthly, false);
             Legal(c, Lang.T("premium_note"));
 
             // benefits in two columns: the plans and prices stay on the first screen
@@ -222,16 +229,6 @@ namespace PatenteArabo
                 var l = U.T(r, Lang.T(k), "ex-text");
                 l.style.marginLeft = 14; l.style.marginRight = 14; l.style.flexShrink = 1;
             }
-
-            // single add-ons: the one the user just hit first
-            U.T(c, Lang.T("addons_title"), "h2").style.marginTop = 26;
-            U.T(c, Lang.T("addons_sub"), "muted", "wraptext");
-            var adds = U.Row(c, "wrap");
-            adds.style.justifyContent = Justify.Center;
-            var order = new List<string>();
-            if (_addon != null) order.Add(_addon);
-            foreach (var a in Premium.AddOns) if (!order.Contains(a)) order.Add(a);
-            foreach (var a in order) AddOn(adds, a, a == _addon);
 
             var foot = U.Row(c, "wrap");
             foot.style.justifyContent = Justify.Center;
@@ -271,7 +268,7 @@ namespace PatenteArabo
 
         static void AddOn(VisualElement parent, string id, bool hl)
         {
-            string key = id.Replace("pf_", "").Replace("addon_", "ad_");   // App Store ids carry the prefix pf_
+            string key = id.Replace("fs_", "").Replace("addon_", "ad_");   // App Store ids carry the prefix fs_
             string price = id == Premium.AddGold ? Premium.Price(id, "€0,99") : Premium.Price(id, "€1,99");
             var card = U.Col(parent, "card", hl ? "card-hl" : "");
             card.style.width = 340; card.style.alignItems = Align.Center;
@@ -325,9 +322,9 @@ namespace PatenteArabo
             // ---- voice & sound
             Section("sec_voice");
             Choice("speaker", Lang.T("speech_rate"), new[] { Lang.T("slow"), Lang.T("normal"), Lang.T("fast") },
-                FrenchTts.Rate < 0.8f ? 0 : FrenchTts.Rate < 1f ? 1 : 2,
-                i => { FrenchTts.Rate = new[] { 0.7f, 0.9f, 1.1f }[i]; FrenchTts.Speak("Ce panneau interdit le stationnement."); });
-            Row("listen", Lang.T("test_voice"), null, () => FrenchTts.Speak("Bienvenue. Ce panneau annonce une intersection où vous avez la priorité."));
+                GermanTts.Rate < 0.8f ? 0 : GermanTts.Rate < 1f ? 1 : 2,
+                i => { GermanTts.Rate = new[] { 0.7f, 0.9f, 1.1f }[i]; GermanTts.Speak("An diesem Schild ist das Parken verboten."); });
+            Row("listen", Lang.T("test_voice"), null, () => GermanTts.Speak("Willkommen! An der nächsten Kreuzung haben Sie Vorfahrt."));
 #if UNITY_IOS
             // iOS has no direct link to the voice settings: explain the path
             Row("settings", Lang.T("install_voice"), Lang.T("install_voice_sub_ios"), () => App.I.Dialog(Lang.T("install_voice"), Lang.T("no_voice_ios"), (Lang.T("ok"), null, "btn-primary")));
@@ -381,7 +378,7 @@ namespace PatenteArabo
             if (!string.IsNullOrEmpty(NativeUtil.SupportMail))
                 Row("mail", Lang.T("contact"), NativeUtil.SupportMail, () => Application.OpenURL("mailto:" + NativeUtil.SupportMail + "?subject=" + Brand.Name));
 #if !UNITY_IOS
-            Row("chat", "Parle Français", Lang.T("parle_sub"), () => Application.OpenURL("https://play.google.com/store/search?q=Parle%20Fran%C3%A7ais%20Venti&c=apps"));
+            Row("chat", "Sprich Deutsch", Lang.T("parle_sub"), () => Application.OpenURL("https://play.google.com/store/search?q=Sprich%20Deutsch%20Venti%20Studios&c=apps"));
 #endif
             var ver = U.It(_c, Brand.Name + " v" + Application.version + " · " + Listato.All.Count + " · " + Listato.Version, "small", "muted");
             ver.style.marginTop = 30;
@@ -478,11 +475,10 @@ namespace PatenteArabo
             c.style.paddingLeft = 60; c.style.paddingRight = 60; c.style.paddingBottom = 40;
             U.T(c, Lang.T("disclaimer_title"), "h2", "wraptext");
             U.T(c, Lang.T("disclaimer_long"), "ex-text").style.marginBottom = 24;
-            U.It(c, "Cette application n'est pas une application officielle de l'État français (ministère de l'Intérieur, Sécurité routière, ANTS) ni d'un organisme agréé d'examen. " +
-                    "Les questions, les illustrations et les explications ont été rédigées par l'auteur de l'application d'après le Code de la route et le programme officiel de l'épreuve théorique générale ; elles ne reproduisent pas les questions de l'examen.", "ex-text", "muted").style.marginBottom = 24;
+            U.It(c, "Diese App ist keine amtliche App und nicht mit Behörden, TÜV, DEKRA oder der TÜV | DEKRA arge tp 21 verbunden. Alle Fragen, Bilder und Erklärungen wurden für diese App auf Grundlage der Gesetze geschrieben. Sie sind nicht der amtliche Fragenkatalog.", "ex-text", "muted").style.marginBottom = 24;
             U.T(c, Lang.T("sources"), "h2");
-            Link(c, "Légifrance - Code de la route", "https://www.legifrance.gouv.fr/codes/texte_lc/LEGITEXT000006074228/");
-            Link(c, "Service-Public.fr - Examen du code de la route (ETG)", "https://www.service-public.fr/particuliers/vosdroits/F2827");
+            Link(c, "Straßenverkehrs-Ordnung (StVO)", "https://www.gesetze-im-internet.de/stvo_2013/");
+            Link(c, "Fahrerlaubnis-Verordnung (FeV), Anlage 7: Prüfung", "https://www.gesetze-im-internet.de/fev_2010/anlage_7.html");
             U.T(c, Lang.T("official_links"), "h2").style.marginTop = 24;
             OfficialLinks.Add(c);
             U.T(c, Lang.T("privacy_title"), "h2").style.marginTop = 24;

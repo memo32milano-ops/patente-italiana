@@ -278,32 +278,50 @@
 .mcq-tr { font-size: 28px; color: rgb(242, 201, 76); white-space: normal; margin-top: 4px; }
 .mcq-validate { height: 110px; font-size: 40px; margin-top: 10px; }
 
-/* ---------- French ETG exam tablet */
-.etg-frame { width: 1440px; height: 1080px; background-color: rgb(236, 240, 244); }
-.etg-head { height: 96px; background-color: rgb(0, 35, 95); flex-direction: row; align-items: center; justify-content: space-between; padding: 0 36px; }
-.etg-head-title { font-size: 38px; color: white; -unity-font-style: bold; }
-.etg-head-right { font-size: 24px; color: rgb(190, 205, 230); }
-.etg-clock { width: 90px; height: 70px; border-radius: 12px; background-color: rgb(20, 60, 140); font-size: 42px; color: white; -unity-font-style: bold; -unity-text-align: middle-center; margin-left: 16px; }
-.etg-spk { width: 80px; height: 70px; background-color: rgb(20, 60, 140); border-width: 0; border-radius: 12px; align-items: center; justify-content: center; padding: 0; }
-.etg-track { height: 16px; background-color: rgb(200, 208, 218); }
-.etg-bar { height: 16px; width: 100%; background-color: rgb(242, 183, 5); }
-.etg-body { flex-direction: row; flex-grow: 1; margin: 20px 28px 0 28px; }
-.etg-img { width: 640px; height: 480px; background-color: white; border-radius: 10px; margin-right: 24px; -unity-background-scale-mode: scale-to-fit; align-items: center; justify-content: center; flex-shrink: 0; }
-.etg-noimg { font-size: 120px; color: rgb(200, 208, 218); }
-.etg-right { flex-grow: 1; flex-shrink: 1; }
-.etg-q { font-size: 32px; color: rgb(10, 20, 40); white-space: normal; -unity-font-style: bold; margin-bottom: 10px; }
-.etg-banner { font-size: 24px; color: white; background-color: rgb(225, 0, 15); padding: 6px 16px; border-radius: 6px; align-self: flex-start; margin: 4px 0 12px 0; -unity-font-style: bold; }
-.etg-opt { flex-direction: row; align-items: center; background-color: white; border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; border-width: 2px; border-color: rgb(200, 208, 218); }
-.etg-opt-letter { width: 54px; height: 54px; border-radius: 8px; background-color: rgb(0, 35, 95); color: white; font-size: 30px; -unity-font-style: bold; -unity-text-align: middle-center; margin-right: 16px; flex-shrink: 0; }
-.etg-opt-text { font-size: 28px; color: rgb(10, 20, 40); white-space: normal; }
-.etg-tr { font-size: 23px; color: rgb(150, 90, 0); white-space: normal; margin-top: 2px; margin-bottom: 4px; }
-.etg-keys { flex-direction: row; align-items: center; height: 150px; padding: 0 28px; background-color: rgb(220, 226, 234); }
-.etg-key { width: 120px; height: 110px; margin-right: 18px; border-radius: 14px; background-color: white; border-width: 4px; border-color: rgb(0, 35, 95); font-size: 52px; color: rgb(0, 35, 95); -unity-font-style: bold; padding: 0; }
-.etg-key-on { background-color: rgb(0, 35, 95); color: white; }
-.etg-fix { width: 220px; height: 100px; margin-right: 18px; border-radius: 14px; background-color: rgb(242, 183, 5); border-width: 0; font-size: 32px; color: rgb(20, 20, 20); -unity-font-style: bold; }
-.etg-ok { width: 260px; height: 100px; border-radius: 14px; background-color: rgb(39, 174, 96); border-width: 0; font-size: 36px; color: white; -unity-font-style: bold; }
-.etg-welcome { flex-grow: 1; padding: 50px 120px; }
-.etg-w-title { font-size: 40px; color: rgb(0, 35, 95); -unity-font-style: bold; margin-bottom: 24px; }
-.etg-w-text { font-size: 30px; color: rgb(20, 30, 50); white-space: normal; margin-bottom: 12px; }
-.etg-w-tr { font-size: 26px; color: rgb(150, 90, 0); white-space: normal; margin-bottom: 10px; }
-.etg-start { width: 520px; height: 110px; align-self: center; border-radius: 16px; background-color: rgb(0, 35, 95); border-width: 0; font-size: 38px; color: white; -unity-font-style: bold; }
+/* ---------- German theory exam (own layout) */
+.fs-frame { width: 100%; height: 1080px; background-color: rgb(244, 246, 249); }
+.fs-head { height: 100px; background-color: rgb(24, 32, 48); flex-direction: row; align-items: center; justify-content: space-between; padding: 0 40px; }
+.fs-head-title { font-size: 38px; color: white; -unity-font-style: bold; }
+.fs-head-right { font-size: 26px; color: rgb(178, 190, 208); }
+.fs-points { font-size: 28px; color: rgb(24, 32, 48); background-color: rgb(255, 206, 0); border-radius: 26px; padding: 8px 26px; -unity-font-style: bold; }
+.fs-clock { font-size: 32px; color: rgb(200, 210, 226); margin-left: 24px; }
+.fs-spk { width: 72px; height: 64px; background-color: rgb(52, 66, 94); border-width: 0; border-radius: 14px; align-items: center; justify-content: center; padding: 0; margin-left: 18px; }
+.fs-track { flex-direction: row; height: 14px; padding: 0 40px; margin-top: 18px; }
+.fs-seg { flex-grow: 1; height: 10px; border-radius: 5px; margin: 0 3px; background-color: rgb(210, 217, 227); }
+.fs-seg-done { background-color: rgb(60, 145, 230); }
+.fs-seg-mark { background-color: rgb(245, 166, 35); }
+.fs-seg-cur { background-color: rgb(24, 32, 48); }
+.fs-body { flex-direction: row; flex-grow: 1; flex-shrink: 1; margin: 20px 40px 0 40px; }
+.fs-img { width: 42%; max-width: 860px; height: 500px; border-radius: 18px; margin-right: 32px; -unity-background-scale-mode: scale-and-crop; flex-shrink: 0; background-color: rgb(225, 231, 239); }
+.fs-right { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.fs-q { font-size: 34px; color: rgb(18, 26, 42); white-space: normal; -unity-font-style: bold; margin-bottom: 14px; }
+.fs-opt { flex-direction: row; align-items: center; background-color: white; border-radius: 16px; padding: 16px 20px; margin: 0 0 14px 0; border-width: 3px; border-color: rgb(214, 221, 231); }
+.fs-opt-on { border-color: rgb(60, 145, 230); background-color: rgb(233, 243, 254); }
+.fs-box { width: 48px; height: 48px; border-width: 4px; border-color: rgb(140, 152, 172); border-radius: 10px; margin-right: 22px; flex-shrink: 0; font-size: 44px; color: white; -unity-text-align: middle-center; -unity-font-style: bold; padding: 0; }
+.fs-box-on { background-color: rgb(60, 145, 230); border-color: rgb(60, 145, 230); }
+.fs-opt-text { font-size: 30px; color: rgb(18, 26, 42); white-space: normal; }
+.fs-tr { font-size: 25px; color: rgb(94, 84, 150); white-space: normal; margin-top: 3px; margin-bottom: 8px; }
+.fs-numline { flex-direction: row; align-items: center; margin: 10px 0 20px 0; flex-wrap: wrap; }
+.fs-numtext { font-size: 34px; color: rgb(18, 26, 42); margin-right: 16px; }
+.fs-numbox { min-width: 190px; height: 84px; border-width: 4px; border-color: rgb(60, 145, 230); border-radius: 14px; background-color: white; font-size: 46px; color: rgb(18, 26, 42); -unity-text-align: middle-center; -unity-font-style: bold; margin-right: 16px; }
+.fs-pad { flex-direction: row; flex-wrap: wrap; width: 480px; }
+.fs-padkey { width: 144px; height: 88px; margin: 0 14px 14px 0; border-radius: 14px; background-color: white; border-width: 2px; border-color: rgb(200, 208, 220); font-size: 40px; color: rgb(18, 26, 42); -unity-font-style: bold; }
+.fs-keys { flex-direction: row; align-items: center; justify-content: space-between; height: 140px; padding: 0 40px; flex-shrink: 0; }
+.fs-key { flex-grow: 1; flex-basis: 0; height: 96px; margin: 0 10px; border-radius: 48px; background-color: white; border-width: 3px; border-color: rgb(200, 208, 220); font-size: 32px; color: rgb(24, 32, 48); -unity-font-style: bold; }
+.fs-key-mark { background-color: rgb(255, 238, 206); border-color: rgb(245, 166, 35); }
+.fs-key-next { background-color: rgb(28, 126, 74); border-color: rgb(28, 126, 74); color: white; }
+.fs-over { flex-grow: 1; padding: 40px 70px 0 70px; }
+.fs-grid { flex-direction: row; flex-wrap: wrap; }
+.fs-cell { width: 112px; height: 112px; margin: 9px; border-radius: 20px; background-color: white; border-width: 3px; border-color: rgb(200, 208, 220); font-size: 38px; color: rgb(24, 32, 48); -unity-font-style: bold; }
+.fs-cell-done { background-color: rgb(210, 230, 252); border-color: rgb(60, 145, 230); }
+.fs-cell-mark { background-color: rgb(255, 238, 206); border-color: rgb(245, 166, 35); }
+.fs-legend { flex-direction: row; align-items: center; margin: 26px 9px 0 9px; }
+.fs-dot { width: 34px; height: 34px; border-radius: 9px; border-width: 3px; border-color: rgb(200, 208, 220); background-color: white; margin-right: 12px; }
+.fs-legtext { font-size: 27px; color: rgb(60, 72, 94); margin-right: 44px; }
+.fs-welcome { flex-grow: 1; padding: 44px 110px; }
+.fs-w-title { font-size: 46px; color: rgb(18, 26, 42); -unity-font-style: bold; margin-bottom: 22px; }
+.fs-w-text { font-size: 31px; color: rgb(38, 48, 68); white-space: normal; margin-bottom: 6px; margin-top: 12px; }
+.fs-start { width: 560px; height: 112px; align-self: center; border-radius: 56px; background-color: rgb(28, 126, 74); border-width: 0; font-size: 40px; color: white; -unity-font-style: bold; }
+.lesson-card { padding: 30px; margin-bottom: 26px; }
+.lesson-tip { margin-top: 12px; padding: 20px 26px; border-radius: 18px; border-width: 2px; border-color: rgb(242, 201, 76); background-color: rgba(242, 201, 76, 0.12); }
+.way-tile { border-width: 3px; border-color: rgb(242, 201, 76); }

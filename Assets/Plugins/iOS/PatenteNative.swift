@@ -57,14 +57,21 @@ private final class Speech: NSObject, AVSpeechSynthesizerDelegate {
 
 @_cdecl("pa_speak")
 public func pa_speak(_ text: UnsafePointer<CChar>?, _ rate: Float, _ id: Int32) {
-    let t = str(text)
+    var t = str(text), lang = "de-DE"
+    // "\u{1}ar\u{1}text" = read in that language; plain text = German
+    if t.hasPrefix("\u{1}"), let e = t.dropFirst().firstIndex(of: "\u{1}") {
+        lang = String(t[t.index(after: t.startIndex)..<e]); t = String(t[t.index(after: e)...])
+    }
+    let say = t, tag = lang
     DispatchQueue.main.async {
+        let voices = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix(tag.prefix(2)) }
+        guard !voices.isEmpty else { send(id, "novoice"); return }
         let sp = Speech.shared
         if sp.synth.isSpeaking { sp.synth.stopSpeaking(at: .immediate) }
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
-        let u = AVSpeechUtterance(string: t)
-        u.voice = AVSpeechSynthesisVoice(language: "fr-FR")
+        let u = AVSpeechUtterance(string: say)
+        u.voice = AVSpeechSynthesisVoice(language: tag) ?? voices.max(by: { $0.quality.rawValue < $1.quality.rawValue })
         // Android rate 1.0 = normal; AVSpeech default is 0.5
         u.rate = max(AVSpeechUtteranceMinimumSpeechRate, min(AVSpeechUtteranceMaximumSpeechRate, AVSpeechUtteranceDefaultSpeechRate * rate))
         sp.pending = id
@@ -79,7 +86,7 @@ public func pa_stop() {
 
 @_cdecl("pa_voice_available")
 public func pa_voice_available() -> Bool {
-    AVSpeechSynthesisVoice.speechVoices().contains { $0.language.hasPrefix("fr") }
+    AVSpeechSynthesisVoice.speechVoices().contains { $0.language.hasPrefix("de") }
 }
 
 // ------------------------------------------------------------------ on-device translation (Google ML Kit, free, offline after the model download)

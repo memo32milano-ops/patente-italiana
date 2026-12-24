@@ -109,7 +109,7 @@ namespace PatenteArabo
                     c.Rect(m - 82, m - 20, m + 82, m + 20, White);
                     break;
                 case "limite_50": SpeedLimit(c, "50"); break;
-                case "limite_90": SpeedLimit(c, "90"); break;
+                case "limite_90": SpeedLimit(c, "100"); break;
                 case "limite_130": SpeedLimit(c, "130"); break;
                 case "divieto_sorpasso":
                     c.Circle(m, m, 124, Red);

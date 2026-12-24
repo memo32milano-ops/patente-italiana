@@ -227,90 +227,125 @@ namespace PatenteArabo
         }
     }
 
-    /// <summary>Chapter theory card: the key rules of the chapter, then straight into its questions.</summary>
+    /// <summary>The lessons, written by hand in German, Arabic and English (data: i18n/lessons_xx.json).</summary>
+    public static class Lessons
+    {
+        [Serializable] public class Lesson { public int id; public int c; public string f; public string t; public string[] b; public string m; }
+        [Serializable] class LessonFile { public Lesson[] l; }
+
+        static readonly Dictionary<string, Lesson[]> Cache = new Dictionary<string, Lesson[]>();
+
+        /// <summary>All lessons in one language, null when that language has no hand-made version.</summary>
+        public static Lesson[] In(string code)
+        {
+            if (Cache.TryGetValue(code, out var l)) return l;
+            var ta = Resources.Load<TextAsset>("PatenteArabo/i18n/lessons_" + code);
+            l = ta == null ? null : JsonUtility.FromJson<LessonFile>(ta.text)?.l;
+            Cache[code] = l;
+            return l;
+        }
+
+        /// <summary>Free plan: the whole way to the licence, topic 1 and the first lesson of every other topic.</summary>
+        public static bool Open(Lesson x) => Premium.Unlocked || x.c <= Premium.FreeChapters || In(Lang.Base).First(y => y.c == x.c).id == x.id;
+    }
+
+    /// <summary>The lessons of a topic (0 = the way to the licence), read aloud in German or in the learner's language, then its questions.</summary>
     public class TheoryPage : Page
     {
         readonly int _ch;
+        static bool _german;   // show the German original instead of the translation
         public TheoryPage(int chapter) { _ch = chapter; }
 
-        static Dictionary<string, List<string>> _cache;
-        static string _cacheLang;
-
-        /// <summary>Bullets for a chapter in the user's language (Italian when not available) and whether they are Italian.</summary>
-        public static List<string> Bullets(int ch, out bool italian)
-        {
-            italian = false;
-            if (_cacheLang != Lang.Code)
-            {
-                _cacheLang = Lang.Code;
-                _cache = Load(Lang.Code);
-            }
-            if (_cache != null && _cache.TryGetValue(ch.ToString(), out var l)) return l;
-            italian = true;
-            var it = Load(Lang.Base);
-            return it != null && it.TryGetValue(ch.ToString(), out l) ? l : new List<string>();
-        }
-
-        static Dictionary<string, List<string>> Load(string code)
-        {
-            var ta = Resources.Load<TextAsset>("PatenteArabo/i18n/theory_" + code);
-            if (ta == null) return null;
-            var f = JsonUtility.FromJson<TheoryFile>(ta.text);
-            var d = new Dictionary<string, List<string>>();
-            if (f?.ch == null) return d;
-            foreach (var c in f.ch) d[c.n.ToString()] = new List<string>(c.b ?? new string[0]);
-            return d;
-        }
-
-        [Serializable] class TheoryChapter { public int n; public string[] b; }
-        [Serializable] class TheoryFile { public TheoryChapter[] ch; }
+        public override void OnHide() { GermanTts.Stop(); }
 
         public override void Build(VisualElement root)
         {
-            Chrome.TopBar(root, _ch + ". " + QuestionText.ChapterTitle(_ch));
+            Chrome.TopBar(root, _ch == 0 ? Lang.T("ch0") : _ch + ". " + QuestionText.ChapterTitle(_ch));
             var sc = U.Scroll(root);
             var c = sc.contentContainer;
             c.style.paddingLeft = 70; c.style.paddingRight = 70; c.style.paddingBottom = 40;
 
-            var go = U.Row(c, "daily-hero");
-            U.Icon(go, "study", 64, U.Hex("F2C94C"));
-            var gcol = U.Col(go);
-            gcol.style.flexGrow = 1; gcol.style.flexShrink = 1; gcol.style.marginLeft = 18; gcol.style.marginRight = 18;
             var info = Listato.Chapters.FirstOrDefault(x => x.n == _ch);
-            U.T(gcol, Lang.T("chapter_info", info != null ? info.count : 0, Mathf.RoundToInt(Srs.SeenShare(_ch) * 100)), "bold");
-            U.Bar(gcol, Srs.Readiness(_ch));
-            U.IB(go, "play", Lang.T("start_questions"), () => App.I.Go(() => new StudyPage(StudyPage.Source.Chapter, _ch)), "btn-gold", "glow").style.flexShrink = 0;
-
-            var bullets = Bullets(_ch, out bool italian);
-            var card = U.Col(c, "card");
-            U.T(card, Lang.T("theory_title"), "h2");
-            for (int bi = 0; bi < bullets.Count; bi++)
+            if (info != null)
             {
-                var b = bullets[bi];
-                bool warn = b.StartsWith("Attenzione") || b.StartsWith("⚠") || b.StartsWith("تنبيه") || b.StartsWith("انتبه");
-                var r = U.Row(card);
-                r.style.marginBottom = 10; r.style.alignItems = Align.FlexStart;
-                U.Icon(r, warn ? "warning" : "check", 36, U.Hex(warn ? "FF8282" : "6EDC96"));
-                var l = italian ? U.It(r, b, "ex-text") : U.T(r, b, "ex-text");
-                l.style.flexShrink = 1; l.style.marginLeft = 14; l.style.marginRight = 14;
-                if (italian && !Lang.IsBase)
-                {
-                    var row = r; var lab = l;
-                    QuestionText.TranslateCached("th" + _ch + "_" + bi, b, res =>
-                    {
-                        if (lab.panel == null) return;
-                        var t = U.T(row, res, "ex-text");
-                        t.style.flexShrink = 1; t.style.marginLeft = 14; t.style.marginRight = 14;
-                        t.PlaceBehind(lab); lab.RemoveFromHierarchy();
-                    });
-                }
+                var go = U.Row(c, "daily-hero");
+                U.Icon(go, "study", 64, U.Hex("F2C94C"));
+                var gcol = U.Col(go);
+                gcol.style.flexGrow = 1; gcol.style.flexShrink = 1; gcol.style.marginLeft = 18; gcol.style.marginRight = 18;
+                U.T(gcol, Lang.T("chapter_info", info.count, Mathf.RoundToInt(Srs.SeenShare(_ch) * 100)), "bold");
+                U.Bar(gcol, Srs.Readiness(_ch));
+                U.IB(go, "play", Lang.T("start_questions"), () => App.I.Go(() => new StudyPage(StudyPage.Source.Chapter, _ch)), "btn-gold", "glow").style.flexShrink = 0;
             }
-            if (bullets.Count > 0)
-                U.IB(card, "speaker", Lang.T("listen_it"), () =>
-                {
-                    var it = Load(Lang.Base);
-                    if (it != null && it.TryGetValue(_ch.ToString(), out var lst)) FrenchTts.Speak(string.Join(". ", lst));
-                }, "btn-small").style.alignSelf = Align.FlexStart;
+
+            var bar = U.Row(c);
+            bar.style.justifyContent = Justify.SpaceBetween; bar.style.alignItems = Align.Center; bar.style.marginTop = 10;
+            U.T(bar, Lang.T("theory_title"), "h2").style.marginBottom = 0;
+            if (!Lang.IsBase)
+                U.IB(bar, "language", Lang.T(_german ? "in_mine" : "in_german"), () => { _german = !_german; GermanTts.Stop(); App.I.Rebuild(); }, "btn-ghost", "btn-small");
+
+            var de = Lessons.In(Lang.Base) ?? new Lessons.Lesson[0];
+            var mine = _german ? null : Lessons.In(Lang.Code);
+            for (int i = 0; i < de.Length; i++)
+                if (de[i].c == _ch) Card(c, de[i], mine != null && i < mine.Length ? mine[i] : null);
+        }
+
+        void Card(VisualElement parent, Lessons.Lesson de, Lessons.Lesson own)
+        {
+            var x = own ?? de;
+            bool german = own == null;
+            var card = U.Col(parent, "card", "lesson-card");
+            var head = U.Row(card);
+            head.style.alignItems = Align.FlexStart;
+            var fig = Listato.Figure(new Stmt { f = de.f });
+            if (fig != null) { var im = U.Img(head, fig, "figure"); im.style.width = 300; im.style.height = 225; im.style.flexShrink = 0; im.style.marginTop = 0; }
+            var ht = U.Col(head);
+            ht.style.flexGrow = 1; ht.style.flexShrink = 1; ht.style.marginLeft = 26; ht.style.marginRight = 26;
+            Text(ht, x.t, german, "lt" + de.id, "title", "wraptext").style.fontSize = 42;
+            if (!Lang.IsBase && !german) U.It(ht, de.t, "muted", "wraptext");
+
+            if (!Lessons.Open(de))
+            {
+                var lr = U.Row(card);
+                lr.style.alignItems = Align.Center; lr.style.marginTop = 14;
+                U.Icon(lr, "lock", 44, U.Hex("F2C94C"));
+                var lt = U.T(lr, Lang.T("lesson_locked"), "ex-text", "wraptext");
+                lt.style.flexGrow = 1; lt.style.flexShrink = 1; lt.style.marginLeft = 16; lt.style.marginRight = 16;
+                U.B(lr, Lang.T("see_plans"), () => App.I.Go(() => new PaywallPage(Lang.T("lesson_locked"))), "btn-gold", "btn-small").style.flexShrink = 0;
+                return;
+            }
+
+            U.IB(ht, "speaker", Lang.T("read_aloud"), () =>
+                GermanTts.SpeakIn(german ? Lang.Base : Lang.Code, x.t + ". " + string.Join(" ", x.b) + " " + x.m), "btn-small").style.alignSelf = Align.FlexStart;
+
+            var list = U.Col(card);
+            list.style.marginTop = 18;
+            for (int i = 0; i < x.b.Length; i++)
+            {
+                var r = U.Row(list);
+                r.style.marginBottom = 12; r.style.alignItems = Align.FlexStart;
+                U.Icon(r, "check", 34, U.Hex("6EDC96"));
+                var l = Text(r, x.b[i], german, "ls" + de.id + "_" + i, "ex-text");
+                l.style.flexShrink = 1; l.style.marginLeft = 16; l.style.marginRight = 16;
+            }
+            var tip = U.Col(card, "lesson-tip");
+            U.T(tip, Lang.T("remember"), "gold", "bold");
+            Text(tip, x.m, german, "lm" + de.id, "ex-text", "wraptext");
+        }
+
+        /// <summary>A hand-made text, or the German one replaced by the phone's translation as soon as it is ready.</summary>
+        static Label Text(VisualElement parent, string text, bool german, string key, params string[] cls)
+        {
+            if (!german) return U.T(parent, text, cls);
+            var l = U.It(parent, text, cls);
+            if (Lang.IsBase || _german) return l;
+            QuestionText.TranslateCached(key, text, res =>
+            {
+                if (l.panel == null) return;
+                var t = U.T(parent, res, cls);
+                t.style.flexShrink = l.style.flexShrink; t.style.marginLeft = l.style.marginLeft; t.style.marginRight = l.style.marginRight; t.style.fontSize = l.style.fontSize;
+                t.PlaceBehind(l); l.RemoveFromHierarchy();
+            });
+            return l;
         }
     }
 
@@ -420,7 +455,7 @@ namespace PatenteArabo
                 col.style.flexGrow = 1; col.style.flexShrink = 1; col.style.marginLeft = 10; col.style.marginRight = 10;
                 U.It(col, w, "h2").style.marginBottom = 0;
                 if (!string.IsNullOrEmpty(meaning)) U.T(col, meaning, "tr-text");
-                Chrome.IconButton(r, "speaker", () => FrenchTts.Speak(w));
+                Chrome.IconButton(r, "speaker", () => GermanTts.Speak(w));
                 Chrome.IconButton(r, "trash", () => { Vocab.Toggle(w, null); App.I.Rebuild(); });
             }
         }
@@ -465,11 +500,11 @@ namespace PatenteArabo
     {
         public static readonly (string title, string url)[] All =
         {
-            ("ANTS — Permis de conduire : inscription, NEPH, suivi des démarches", "https://permisdeconduire.ants.gouv.fr/"),
-            ("Service-Public.fr — Examen du code de la route (ETG)", "https://www.service-public.fr/particuliers/vosdroits/F2827"),
-            ("Service-Public.fr — Échange d'un permis de conduire étranger", "https://www.service-public.fr/particuliers/vosdroits/F1460"),
-            ("Sécurité routière — Le permis de conduire", "https://www.securite-routiere.gouv.fr/passer-son-permis-de-conduire"),
-            ("Légifrance — Code de la route (texte en vigueur)", "https://www.legifrance.gouv.fr/codes/texte_lc/LEGITEXT000006074228/"),
+            ("Bundesministerium für Verkehr", "https://www.bmv.de/"),
+            ("Fahrerlaubnis-Verordnung (FeV), Anlage 7: Prüfung", "https://www.gesetze-im-internet.de/fev_2010/anlage_7.html"),
+            ("Fahrerlaubnis-Verordnung (FeV), Anlage 11: ausländische Führerscheine", "https://www.gesetze-im-internet.de/fev_2010/anlage_11.html"),
+            ("Straßenverkehrs-Ordnung (StVO)", "https://www.gesetze-im-internet.de/stvo_2013/"),
+            ("ADAC: Theoretische Führerscheinprüfung", "https://www.adac.de/verkehr/rund-um-den-fuehrerschein/erwerb/theoretische-fuehrerscheinpruefung/"),
         };
 
         public static void Add(VisualElement c)

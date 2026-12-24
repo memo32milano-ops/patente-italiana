@@ -18,7 +18,7 @@ namespace PatenteArabo
     {
         public static readonly LangInfo[] All =
         {
-            new LangInfo("fr", "Français", "French", true, true),
+            new LangInfo("de", "Deutsch", "German", true, true),
             new LangInfo("ar", "العربية", "Arabic", true, true, true),
             new LangInfo("en", "English", "English", true, true),
             new LangInfo("it", "Italiano", "Italian", true, true),
@@ -32,7 +32,7 @@ namespace PatenteArabo
             new LangInfo("hi", "हिन्दी", "Hindi", true, true),
             new LangInfo("ca", "Català", "Catalan", true, true),
             new LangInfo("ru", "Русский", "Russian", true, true),
-            new LangInfo("de", "Deutsch", "German", true, true),
+            new LangInfo("fr", "Français", "French", true, true),
             new LangInfo("pt", "Português", "Portuguese", true, true),
             new LangInfo("pl", "Polski", "Polish", true, true),
             new LangInfo("tr", "Türkçe", "Turkish", true, true),
@@ -88,8 +88,8 @@ namespace PatenteArabo
         }
 
         /// <summary>The language of the exam itself (questions, official answers, voice).</summary>
-        public const string Base = "fr";
-        /// <summary>True when the learner reads the app in French: no translation under the questions.</summary>
+        public const string Base = "de";
+        /// <summary>True when the learner reads the app in German: no translation under the questions.</summary>
         public static bool IsBase => Code == Base;
         public static LangInfo Info => Get(Code);
         public static bool Rtl => Info.Rtl;
@@ -163,7 +163,7 @@ namespace PatenteArabo
                 case SystemLanguage.Dutch: return "nl";
                 case SystemLanguage.Greek: return "el";
                 case SystemLanguage.Italian: return "it";
-                default: return "fr";
+                default: return "de";
             }
         }
 

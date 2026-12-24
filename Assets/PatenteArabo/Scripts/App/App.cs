@@ -124,7 +124,7 @@ namespace PatenteArabo
         void Show(Func<Page> factory)
         {
             _page?.OnHide();
-            FrenchTts.Stop();
+            GermanTts.Stop();
             for (int i = _overlayHost.childCount - 1; i >= 0; i--) if (!(_overlayHost[i] is Label)) _overlayHost.RemoveAt(i);   // dialogs go, toasts stay
             _pageHost.Clear();
             _pageFactory = factory;

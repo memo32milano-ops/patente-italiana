@@ -1,0 +1,28 @@
+# Führerschein Deutschland on Google Play: runs the steps written in tools/fuehrerschein/play_go.txt
+# (status / upload / products) with the newest AAB built on this branch.
+name: Play setup (Führerschein Deutschland)
+on:
+  push:
+    branches: [ fuehrerschein ]
+    paths: [ 'tools/fuehrerschein/play_go.txt' ]
+permissions: { actions: read, contents: read }
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Newest successful Führerschein Deutschland build
+        id: run
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          RID=$(gh run list --repo "$GITHUB_REPOSITORY" --branch fuehrerschein --workflow android.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          echo "build run: $RID"; echo "id=$RID" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: Fuehrerschein-aab
+          path: aab
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+      - run: ls -laR aab | head -20 && pip install -q google-api-python-client google-auth
+      - env: { PLAY_JSON: '${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}' }
+        run: python3 tools/fuehrerschein/play_setup.py $(cat tools/fuehrerschein/play_go.txt)

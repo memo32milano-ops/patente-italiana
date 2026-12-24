@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 namespace PatenteArabo
 {
     /// <summary>
-    /// The answer options of a French code question (A, B, C, D, one or more right), shared by every mode:
+    /// The answer options of a German code question (A, B, C, D, one or more right), shared by every mode:
     /// study, quick games, drive mode and the exam result.
     /// </summary>
     public static class Mcq
@@ -21,12 +21,11 @@ namespace PatenteArabo
         public static string PartOption(string[] parts, int option) =>
             parts != null && option + 1 < parts.Length ? parts[option + 1].Trim() : null;
 
-        /// <summary>"1 réponse attendue" / "2 réponses attendues" and the same in the user's language.</summary>
+        /// <summary>Points of the question and the reminder that several answers can be right (the real exam does not say how many).</summary>
         public static string Expected(Stmt s)
         {
-            int n = s.NRight;
-            string fr = n == 1 ? "1 réponse attendue" : n + " réponses attendues";
-            return Lang.IsBase ? fr : fr + "  ·  " + Lang.T(n == 1 ? "one_answer" : "n_answers", n);
+            string de = s.p + " Punkte  ·  Eine oder mehrere Antworten können richtig sein";
+            return Lang.IsBase ? de : Lang.T("points_n", s.p) + "  ·  " + Lang.T("n_answers");
         }
 
         /// <summary>
@@ -87,7 +86,7 @@ namespace PatenteArabo
             QuestionText.RequestMachine(s, res => { if (res != null) ready?.Invoke(); });
         }
 
-        /// <summary>The French text sent to the voice and to the phone translator: question then options, one per line.</summary>
+        /// <summary>The German text sent to the voice and to the phone translator: question then options, one per line.</summary>
         public static string Full(Stmt s)
         {
             var sb = new System.Text.StringBuilder(s.it);
@@ -95,11 +94,11 @@ namespace PatenteArabo
             return sb.ToString();
         }
 
-        /// <summary>The text read aloud: question, then "réponse A: ...".</summary>
+        /// <summary>The text read aloud: question, then "Antwort A: ...".</summary>
         public static string Spoken(Stmt s)
         {
             var sb = new System.Text.StringBuilder(s.it);
-            if (s.o != null) for (int i = 0; i < s.o.Length; i++) sb.Append(". Réponse ").Append(Stmt.Letter(i)).Append(" : ").Append(s.o[i]);
+            if (s.o != null) for (int i = 0; i < s.o.Length; i++) sb.Append(". Antwort ").Append(Stmt.Letter(i)).Append(" : ").Append(s.o[i]);
             return sb.ToString();
         }
 

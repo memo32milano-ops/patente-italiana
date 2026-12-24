@@ -1,12 +1,12 @@
-# Builds Permis France (French edition, branch permis-france) in the cloud (GitHub Actions + GameCI) on every push to main,
+# Builds Führerschein Deutschland (French edition, branch fuehrerschein) in the cloud (GitHub Actions + GameCI) on every push to main,
 # or by hand from the Actions tab ("Run workflow"). Results: APK (to test) and AAB (for Google Play)
 # under the run's "Artifacts".
 # After an iOS export it waits for the single Unity licence (group unity-editor), then builds.
-name: Build Android (Permis France)
+name: Build Android (Führerschein Deutschland)
 
 on:
   push:
-    branches: [ permis-france ]
+    branches: [ fuehrerschein ]
     paths: [ 'Assets/**', 'ProjectSettings/**', 'Packages/**', '.github/workflows/android.yml' ]
   workflow_dispatch:
     inputs:
@@ -79,7 +79,7 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           targetPlatform: Android
-          buildName: PermisFrance-${{ matrix.kind }}
+          buildName: Fuehrerschein-${{ matrix.kind }}
           androidExportType: ${{ matrix.appBundle && 'androidAppBundle' || 'androidPackage' }}
           androidKeystoreName: upload.keystore
           androidKeystoreBase64: ${{ !inputs.test_apk && secrets.ANDROID_KEYSTORE_BASE64 || '' }}
@@ -93,15 +93,15 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: PermisFrance-${{ matrix.kind }}
+          name: Fuehrerschein-${{ matrix.kind }}
           path: build/Android
           retention-days: 30
 
       # test APK on its own branch, so it can be downloaded without signing in to GitHub
-      - name: Publish test APK to branch permis-france-apk
+      - name: Publish test APK to branch fuehrerschein-apk
         if: matrix.kind == 'apk'
         run: |
-          mkdir out && sudo cp build/Android/*.apk out/PermisFrance-test.apk && sudo chown -R $(id -u) out && ls -la out
-          cd out && git init -q -b permis-france-apk && git add . \
+          mkdir out && sudo cp build/Android/*.apk out/Fuehrerschein-test.apk && sudo chown -R $(id -u) out && ls -la out
+          cd out && git init -q -b fuehrerschein-apk && git add . \
             && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "test apk ${{ github.run_number }}" \
-            && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" permis-france-apk
+            && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" fuehrerschein-apk

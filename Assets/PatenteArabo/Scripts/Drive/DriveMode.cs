@@ -120,21 +120,21 @@ namespace PatenteArabo
             if (_pool.TryGetValue(type, out var l)) return l;
             switch (type)
             {
-                case "speed_urban": l = Listato.Find(new[] { "agglomération" }, null); break;
-                case "red_light": l = Listato.Find(new[] { "feu rouge", "feux rouges" }, null); break;
-                case "yellow_light": l = Listato.Find(new[] { "feu orange", "feu jaune" }, null); break;
-                case "pedestrian": l = Listato.Find(new[] { "piéton", "passage pour piétons" }, null); break;
-                case "stop_sign": l = Listato.Find(new[] { "stop" }, null); break;
-                case "give_way": l = Listato.Find(new[] { "cédez le passage", "céder le passage", "priorité" }, null); break;
-                case "railway": l = Listato.Find(new[] { "passage à niveau", "passages à niveau" }, null); break;
-                case "roundabout": l = Listato.Find(new[] { "giratoire", "rond-point" }, null); break;
-                case "speed_extra": l = Listato.Find(new[] { "hors agglomération", "route à double sens" }, null); break;
-                case "highway": l = Listato.Find(new[] { "autoroute" }, null); break;
-                case "bump": l = Listato.Find(new[] { "ralentisseur", "dos-d'âne", "zone 30" }, null); break;
-                case "curve": l = Listato.Find(new[] { "virage", "virages" }, null); break;
-                case "slippery": l = Listato.Find(new[] { "glissant", "aquaplaning", "pluie", "chaussée mouillée" }, null); break;
-                case "no_overtake": l = Listato.Find(new[] { "dépass" }, null); break;
-                case "descent": l = Listato.Find(new[] { "descente", "pente" }, null); break;
+                case "speed_urban": l = Listato.ByFigure("g_ort", "g_zone30", "g_zone30_ende", "k_brems50", "g_vb", "g_fahrradstr"); break;
+                case "red_light": l = Listato.ByFigure("l_gruenpfeil", "l_lichtpfeil", "f_vert", "d_agent"); break;
+                case "yellow_light": l = Listato.ByFigure("f_orange", "f_orange_cli"); break;
+                case "pedestrian": l = Listato.ByFigure("k_zebra", "k_rechts_fuss", "d_pieton_age", "b_kind", "k_ball", "s_enfants"); break;
+                case "stop_sign": l = Listato.ByFigure("s_stop"); break;
+                case "give_way": l = Listato.ByFigure("s_cedez", "s_prio_droite", "d_prio_droite", "k_dreier", "s_prio_route", "k_feldweg", "k_links_gegen"); break;
+                case "railway": l = Listato.ByFigure("l_bue", "g_andreas", "g_bue"); break;
+                case "roundabout": l = Listato.ByFigure("k_kreis"); break;
+                case "speed_extra": l = Listato.ByFigure("g_ort_ende", "s_v50", "k_brems100"); break;
+                case "highway": l = Listato.ByFigure("s_autoroute", "k_rettung", "k_auffahrt", "d_autoroute_voies", "k_stauende", "g_130", "k_falsch", "d_autoroute_panne", "k_abstand"); break;
+                case "bump": l = Listato.ByFigure("g_zone30", "g_vb", "s_enfants", "k_ball"); break;
+                case "curve": l = Listato.ByFigure("d_virage", "k_uebhol_verbot"); break;
+                case "slippery": l = Listato.ByFigure("s_glissant", "d_aquaplaning", "d_pluie", "d_verglas", "b_schnee", "b_herbst"); break;
+                case "no_overtake": l = Listato.ByFigure("s_depass_interdit", "g_277", "d_depassement", "k_uebhol_verbot", "k_gegen_rad"); break;
+                case "descent": l = Listato.ByFigure("d_quitter", "d_abs", "k_brems30"); break;
                 default: l = new List<Stmt>(); break;
             }
             if (l.Count == 0) l = Listato.Chapter(1);
@@ -725,7 +725,7 @@ namespace PatenteArabo
                 trl = U.T(col, parts != null && parts.Length > 0 ? parts[0] : "...", "tr-text");
                 trl.style.fontSize = 28;
             }
-            var spk = Chrome.IconButton(top, "speaker", () => FrenchTts.Speak(Mcq.Spoken(q)));
+            var spk = Chrome.IconButton(top, "speaker", () => GermanTts.Speak(Mcq.Spoken(q)));
             spk.style.flexShrink = 0;
 
             int sel = 0;
@@ -774,7 +774,7 @@ namespace PatenteArabo
                 go.style.alignSelf = Align.Center;
                 go.style.width = 600;
             }
-            vb = U.B(answers, Lang.IsBase ? "Valider" : "Valider · " + Lang.T("validate"), () => Choose(sel), "btn-green", "mcq-validate");
+            vb = U.B(answers, Lang.T("validate"), () => Choose(sel), "btn-green", "mcq-validate");
             vb.style.width = 600;
             vb.SetEnabled(false);
         }

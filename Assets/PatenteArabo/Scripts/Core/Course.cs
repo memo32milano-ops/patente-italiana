@@ -15,7 +15,7 @@ namespace PatenteArabo
         public string Badge;        // "PATENTE B", "PATENTE C", "CQC MERCI"...
         public string Abil;         // "B", "C", "CQC merci"...
         public Func<ChapterInfo, int> Quota;   // statements per chapter (null = chapter.exam)
-        public int PerQuestion = 20;  // seconds for each question (French ETG)
+        public int TotalPoints;     // the sheet is worth exactly this many points (0 = not used)
     }
 
     /// <summary>
@@ -28,7 +28,7 @@ namespace PatenteArabo
     public static class Course
     {
         public const string B = "b", C = "c", CqcM = "cqcm", CqcP = "cqcp";
-        // France: only the code of licence B (ETG). The other ids stay so old code paths compile.
+        // Germany: only the theory of class B. The other ids stay so old code paths compile.
         public static readonly string[] All = { B };
 
         static string _id;
@@ -114,8 +114,8 @@ namespace PatenteArabo
                                 Quota = ch => ch.sec == 0 ? 4 : 0 },
                         };
                     default:
-                        // ETG: 40 questions, 20 seconds each, at least 35 right (5 errors at most)
-                        return new List<ExamMode> { new ExamMode { Key = "mode_b", Questions = 40, Minutes = 14, MaxErrors = 5, Badge = "CODE DE LA ROUTE", Abil = "B", PerQuestion = 20 } };
+                        // FeV Anlage 7 (valid until the 2027 reform starts): 30 questions, 110 points, at most 10 error points, no time limit
+                        return new List<ExamMode> { new ExamMode { Key = "mode_b", Questions = 30, Minutes = 0, MaxErrors = 10, Badge = "KLASSE B", Abil = "B", TotalPoints = 110 } };
                 }
             }
         }

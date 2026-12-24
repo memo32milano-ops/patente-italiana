@@ -112,7 +112,7 @@ namespace PatenteArabo
         void Render()
         {
             _body.Clear();
-            FrenchTts.Stop();
+            GermanTts.Stop();
             var s = _list[_idx];
             _counter.text = (_idx + 1) + " / " + _list.Count;
             if (!Premium.StmtOpen(s))
@@ -130,7 +130,7 @@ namespace PatenteArabo
                 if (_idx < _list.Count - 1) U.IB(lockNav, "forward", Lang.T("next"), () => { _idx++; Render(); }, "btn-ghost");
                 return;
             }
-            if (AutoRead && _spokenIdx != _idx) FrenchTts.Speak(Mcq.Spoken(s));
+            if (AutoRead && _spokenIdx != _idx) GermanTts.Speak(Mcq.Spoken(s));
             if (_spokenIdx != _idx) _sel = 0;
             _spokenIdx = _idx;
             _showTr = !ItalianOnly;
@@ -153,8 +153,8 @@ namespace PatenteArabo
                 var l = new Label("—"); l.style.fontSize = 80; l.style.color = U.Hex("3A4C6A");
                 ph.Add(l);
             }
-            U.IB(side, "speaker", Lang.T("listen_it"), () => FrenchTts.Speak(Mcq.Spoken(s)), "btn-small").style.width = 380;
-            var meta = U.It(side, "Question n° " + s.id + " · thème " + s.c, "small", "muted");
+            U.IB(side, "speaker", Lang.T("listen_it"), () => GermanTts.Speak(Mcq.Spoken(s)), "btn-small").style.width = 380;
+            var meta = U.It(side, "Frage " + s.id + " · Thema " + s.c, "small", "muted");
             meta.style.marginTop = 6;
             bool fav = Bookmarks.Has(s.id);
             Button favB = null;
@@ -197,7 +197,7 @@ namespace PatenteArabo
             {
                 var ans = U.Row(col);
                 ans.style.justifyContent = Justify.Center;
-                var vb = U.B(ans, Lang.IsBase ? "Valider" : "Valider · " + Lang.T("validate"), () => Answer(s, _sel), "btn-green", "mcq-validate");
+                var vb = U.B(ans, Lang.T("validate"), () => Answer(s, _sel), "btn-green", "mcq-validate");
                 vb.style.width = 600;
                 vb.SetEnabled(_sel != 0);
             }
@@ -300,7 +300,7 @@ namespace PatenteArabo
                     mean.text = res; mean.RemoveFromClassList("muted"); mean.AddToClassList("tr-text");
                 });
             var row = U.Row(d, "wrap");
-            U.IB(row, "speaker", Lang.T("listen_it"), () => FrenchTts.Speak(clean), "btn-small");
+            U.IB(row, "speaker", Lang.T("listen_it"), () => GermanTts.Speak(clean), "btn-small");
             bool saved = Vocab.Has(clean);
             Button sb = null;
             sb = U.IB(row, "star", saved ? Lang.T("word_saved") : Lang.T("save_word"), () =>

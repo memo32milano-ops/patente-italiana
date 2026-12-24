@@ -1,0 +1,50 @@
+{
+ "sections": [
+  {
+   "t": "Wichtige Zahlen",
+   "b": [
+    "Innerorts 50 km/h, außerorts 100 km/h, Autobahn Richtgeschwindigkeit 130 km/h.",
+    "Alkohol: 0,5 Promille; in der Probezeit und unter 21 Jahren 0,0.",
+    "Cannabis: 3,5 ng/ml THC im Blutserum; in der Probezeit und unter 21 Jahren verboten.",
+    "Handy in der Hand: mindestens 100 Euro und ein Punkt."
+   ]
+  },
+  {
+   "t": "Probezeit und Punkte",
+   "b": [
+    "Probezeit zwei Jahre, bei Verstößen Verlängerung auf vier Jahre und Aufbauseminar.",
+    "8 Punkte: Die Fahrerlaubnis wird entzogen."
+   ]
+  },
+  {
+   "t": "Reform 2027",
+   "b": [
+    "Der Bundesrat hat der Verordnung am 18. Dezember 2026 mit Änderungen zugestimmt. Der Start ist für den 1. Juli 2027 vorgesehen, die endgültige Fassung muss noch verkündet werden.",
+    "Geplant: Jede der 30 Fragen zählt einen Punkt, höchstens drei Fehler sind erlaubt. Bei besonders gekennzeichneten Fragen führt schon ein Fehler zum Nichtbestehen.",
+    "Der Fragenkatalog soll um rund ein Drittel kleiner werden, das Datum ist noch offen.",
+    "Bis dahin gelten die bisherigen Regeln. Diese App wird angepasst, sobald der Text feststeht."
+   ]
+  },
+  {
+   "t": "Ausländischer Führerschein",
+   "b": [
+    "EU und EWR: anerkannt.",
+    "Andere Länder: in der Regel sechs Monate ab Wohnsitznahme gültig, danach umschreiben."
+   ]
+  }
+ ],
+ "src": [
+  {
+   "t": "Fahrerlaubnis-Verordnung, Anlage 7",
+   "u": "https://www.gesetze-im-internet.de/fev_2010/anlage_7.html"
+  },
+  {
+   "t": "Straßenverkehrs-Ordnung (StVO)",
+   "u": "https://www.gesetze-im-internet.de/stvo_2013/"
+  },
+  {
+   "t": "Bundesministerium für Verkehr",
+   "u": "https://www.bmv.de/"
+  }
+ ]
+}

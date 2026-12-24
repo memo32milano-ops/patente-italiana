@@ -331,7 +331,7 @@ namespace PatenteArabo
                 var col = U.Col(card);
                 col.style.flexShrink = 1; col.style.marginLeft = 16;
                 U.It(col, s.it, "ex-text");
-                U.It(col, "Réponse " + s.Letters + " · thème " + s.c, "small", "green");
+                U.It(col, "Antwort " + s.Letters + " · Thema " + s.c, "small", "green");
             }
         }
     }
@@ -349,15 +349,15 @@ namespace PatenteArabo
             foreach (var e in ExamHistory.All)
             {
                 var entry = e;
-                bool pass = e.errors <= ExamHistory.MaxOf(e);
+                bool pass = !e.failed && e.errors <= ExamHistory.MaxOf(e);
                 var row = U.Raw(c, "", () =>
                 {
                     var sheet = entry.ids.Select(Listato.Get).Where(x => x != null).ToList();
                     var ans = entry.ans.Select(a => Mathf.Max(0, a)).ToArray();
-                    App.I.Go(() => new ExamResultPage(sheet, ans, false, entry.seconds, ExamHistory.MaxOf(entry)));
+                    App.I.Go(() => new ExamResultPage(sheet, ans, false, entry.seconds, ExamHistory.MaxOf(entry), entry.num));
                 }, "card", pass ? "verdict-ok" : "verdict-ko");
                 row.style.flexDirection = FlexDirection.Row; row.style.alignItems = Align.Center;
-                U.It(row, (pass ? "FAVORABLE" : "DÉFAVORABLE") + "  " + (entry.ids.Length - e.errors) + "/" + entry.ids.Length, "h2").style.flexGrow = 1;
+                U.It(row, pass ? "BESTANDEN" : "NICHT BESTANDEN", "h2").style.flexGrow = 1;
                 var when = DateTimeOffset.FromUnixTimeSeconds(e.time).LocalDateTime;
                 U.It(row, when.ToString("dd/MM/yyyy HH:mm") + "  ·  " + Lang.T("errors_time", e.errors, (e.seconds / 60) + ":" + (e.seconds % 60).ToString("00")), "muted");
             }

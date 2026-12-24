@@ -21,7 +21,7 @@ namespace PatenteArabo
             string[] lines =
             {
                 "PanelSettings: " + (ps != null) + "  USS: " + (uss != null),
-                "Français : Ce panneau interdit le stationnement àâçéèêëîïôûù",
+                "Deutsch: Vorfahrt gewähren, Straße, Überholverbot äöüß",
                 "العربية: الإشارة دي معناها ممنوع الوقوف — لا تتجاوز ٥٠ كم/س",
                 "اردو: یہ نشان پارکنگ کی ممانعت کرتا ہے",
                 "فارسی: این تابلو توقف را ممنوع می‌کند",

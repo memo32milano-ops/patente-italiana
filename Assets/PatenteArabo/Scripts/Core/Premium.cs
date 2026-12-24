@@ -12,8 +12,8 @@ namespace PatenteArabo
     {
 #if UNITY_IOS
         // App Store product ids are unique in the whole developer account and Patente Italiana already uses the plain ones:
-        // on the App Store every Permis France product has the prefix pf_ (Google Play keeps the plain ids)
-        const string P = "pf_";
+        // on the App Store every product of this app has the prefix fs_ (Google Play keeps the plain ids)
+        const string P = "fs_";
 #else
         const string P = "";
 #endif
@@ -32,19 +32,19 @@ namespace PatenteArabo
         public const string AddExams = P + "addon_exams";          // unlimited exam simulations
         public const string AddGold = P + "addon_gold";            // gold profile in the challenge + streak shield
 
-        /// <summary>Add-ons on sale. The gold profile is part of the online challenge, so it is sold only where the challenge works.</summary>
-        public static string[] AddOns => Challenge.Available ? new[] { AddExams, AddDrive, AddListen, AddGold } : new[] { AddExams, AddDrive, AddListen };
-        public static readonly string[] InApp = { Lifetime, Pass3M, AddDrive, AddListen, AddExams, AddGold, PackAM, PackPro };
+        /// <summary>No single add-ons in the German edition: only "pay once" and the monthly plan.</summary>
+        public static string[] AddOns => new string[0];
+        public static readonly string[] InApp = { Lifetime };
         // professional licences (C/CE, CQC goods, CQC passengers): separate subscription, not included in the B premium
         // same ids on Google Play and the App Store (these two are free in the Apple account)
         public const string ProMonthly = "pro_monthly";        // monthly with 3-day free trial
         public const string ProYearly = "pro_yearly";          // yearly
-        public static readonly string[] Subs = { Monthly, ProMonthly, ProYearly };
+        public static readonly string[] Subs = { Monthly };
 
         // free plan
         public const int FreeChapters = 1;          // theme 1 fully open
-        public const int FreePerChapter = 10;       // first questions of every other theme
-        public const int FreeExamsPerDay = 2;
+        public const int FreePerChapter = 5;        // first questions of every other theme
+        public const int FreeExamsPerDay = 1;
         public const int FreeDriveQuestionsPerDay = 5;
 
         static readonly Dictionary<string, string> Prices = new Dictionary<string, string>();
@@ -522,13 +522,13 @@ namespace PatenteArabo
 #if UNITY_IOS
         // App Store id: filled in when the app is created in App Store Connect (until then the search link works)
         public const string AppStoreId = "";
-        public static string StoreUrl => string.IsNullOrEmpty(AppStoreId) ? "https://apps.apple.com/search?term=Permis%20France" : "https://apps.apple.com/app/id" + AppStoreId;
+        public static string StoreUrl => string.IsNullOrEmpty(AppStoreId) ? "https://apps.apple.com/search?term=F%C3%BChrerschein%20Deutschland" : "https://apps.apple.com/app/id" + AppStoreId;
         public const string TermsUrl = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
 #else
-        public const string StoreUrl = "https://play.google.com/store/apps/details?id=com.memo.permisfrance";
-        public const string TermsUrl = "https://memo32milano-ops.github.io/patente-italiana/permis-france-privacy.html";
+        public const string StoreUrl = "https://play.google.com/store/apps/details?id=com.memo.fuehrerschein";
+        public const string TermsUrl = "https://memo32milano-ops.github.io/patente-italiana/fuehrerschein-privacy.html";
 #endif
-        public const string PrivacyUrl = "https://memo32milano-ops.github.io/patente-italiana/permis-france-privacy.html"; // GitHub Pages (docs/privacy.html)
+        public const string PrivacyUrl = "https://memo32milano-ops.github.io/patente-italiana/fuehrerschein-privacy.html"; // GitHub Pages (docs/privacy.html)
         public const string SupportMail = "memo32milano@gmail.com"; // public contact e-mail (same as Play listing)
     }
 }

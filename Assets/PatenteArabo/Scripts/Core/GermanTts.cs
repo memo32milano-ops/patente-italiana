@@ -40,14 +40,17 @@ namespace PatenteArabo
     }
 #endif
 
-    /// <summary>Reads French text aloud with the phone's text-to-speech.</summary>
-    public static class FrenchTts
+    /// <summary>Reads German text aloud with the phone's text-to-speech.</summary>
+    public static class GermanTts
     {
         public static float Rate
         {
             get => PlayerPrefs.GetFloat("pa_tts_rate", 0.9f);
             set { PlayerPrefs.SetFloat("pa_tts_rate", value); PlayerPrefs.Save(); }
         }
+
+        /// <summary>Reads a text in the learner's own language (lessons).</summary>
+        public static void SpeakIn(string lang, string text, Action onDone = null) => Speak(lang == Lang.Base ? text : "\u0001" + lang + "\u0001" + text, onDone);
 
         /// <summary>Speaks the text; onDone is called when reading ends (or immediately where speech is unavailable).</summary>
         public static void Speak(string text, Action onDone = null)
@@ -65,8 +68,7 @@ namespace PatenteArabo
             }
             catch (Exception e) { Debug.LogWarning("TTS: " + e.Message); onDone?.Invoke(); }
 #elif UNITY_IOS && !UNITY_EDITOR
-            if (!IosNative.VoiceAvailable()) { NoVoice(); onDone?.Invoke(); return; }
-            IosNative.Speak(text, Rate, _ => onDone?.Invoke());
+            IosNative.Speak(text, Rate, r => { if (r == "novoice") NoVoice(); onDone?.Invoke(); });
 #else
             Debug.Log("[TTS] " + text);
             Toast.Show(Lang.T("tts_phone_only"));
@@ -75,7 +77,7 @@ namespace PatenteArabo
         }
 
         static bool _noVoiceShown;
-        /// <summary>No French voice on the phone: explain once per session how to install it (instead of silence).</summary>
+        /// <summary>No voice on the phone: explain once per session how to install it (instead of silence).</summary>
         static void NoVoice()
         {
             if (_noVoiceShown || App.I == null) return;
@@ -98,7 +100,7 @@ namespace PatenteArabo
         }
     }
 
-    /// <summary>On-device machine translation French → user's language (Google ML Kit, free, works offline after a one-time model download).</summary>
+    /// <summary>On-device machine translation German → user's language (Google ML Kit, free, works offline after a one-time model download).</summary>
     public static class Translator
     {
         public static void Translate(string italian, string target, Action<string> done) => TranslateFrom(Lang.Base, italian, target, done);
