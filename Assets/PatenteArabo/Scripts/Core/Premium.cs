@@ -93,6 +93,17 @@ namespace PatenteArabo
             Changed?.Invoke();
         }
 
+#if UNITY_ANDROID
+        /// <summary>24 hours of Premium for the Google Play reviewers (settings page, seven taps on the version line).</summary>
+        public static void ReviewPass()
+        {
+            long.TryParse(PlayerPrefs.GetString("pa_pass_until", "0"), out long until);
+            PlayerPrefs.SetString("pa_pass_until", Math.Max(until, DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 86400L).ToString());
+            PlayerPrefs.Save();
+            Changed?.Invoke();
+        }
+#endif
+
         /// <summary>Store price of a product. On a phone, before the store answered, "…" (never a made-up price in the wrong currency);
         /// once Google Play answered without this product, "not available" instead of dots that look like a broken page.</summary>
         public static string Price(string id, string fallback)

@@ -383,6 +383,13 @@ namespace PatenteArabo
             var ver = U.It(_c, Brand.Name + " v" + Application.version + " · " + Listato.All.Count + " · " + Listato.Version, "small", "muted");
             ver.style.marginTop = 30;
             ver.style.unityTextAlign = TextAnchor.MiddleCenter;
+#if UNITY_ANDROID
+            // Google Play review: the reviewers cannot buy, so seven taps on this line open Premium for 24 hours
+            // (declared in Play Console > App content > Sign-in details)
+            int taps = 0;
+            ver.pickingMode = PickingMode.Position;
+            ver.RegisterCallback<ClickEvent>(_ => { if (++taps == 7) { taps = 0; Premium.ReviewPass(); ver.text += " · Premium 24h"; } });
+#endif
         }
 
         void PickDate()
