@@ -43,7 +43,7 @@ public class Native {
             }
             final Translator tr = t;
             tr.downloadModelIfNeeded(new DownloadConditions.Builder().build())
-                    .addOnSuccessListener(v -> run(tr, text, cb))
+                    .addOnSuccessListener(v -> lines(tr, text.split("\n", -1), 0, new StringBuilder(), cb))
                     .addOnFailureListener(e -> cb.done(null));
         } catch (Throwable e) {
             cb.done(null);
@@ -71,6 +71,19 @@ public class Native {
             finished(false);
             cb.done(null);
         }
+    }
+
+    // ML Kit drops the line breaks, so the question and its answers came back as one sentence: line by line instead
+    private static void lines(final Translator tr, final String[] parts, final int i, final StringBuilder out, final Callback cb) {
+        if (i == parts.length) { cb.done(out.toString()); return; }
+        Callback next = r -> {
+            if (r == null) { cb.done(null); return; }
+            if (i > 0) out.append('\n');
+            out.append(r.replace('\n', ' '));
+            lines(tr, parts, i + 1, out, cb);
+        };
+        if (parts[i].trim().isEmpty()) next.done("");
+        else run(tr, parts[i], next);
     }
 
     private static void finished(boolean ok) {
