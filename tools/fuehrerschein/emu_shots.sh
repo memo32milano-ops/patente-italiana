@@ -9,6 +9,10 @@ adb install -r app.apk 2>&1
 ACT=$(adb shell cmd package resolve-activity --brief $PKG | tail -1 | tr -d '\r'); echo "activity $ACT" | tee -a raw/install.txt
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS </dev/null
 adb logcat -c
+# first start: Unity warns about the emulator hardware, press CONTINUE once
+adb shell am start -W -n "$ACT" -e PA_SHOT home </dev/null; sleep 25; adb shell uiautomator dump /sdcard/u.xml </dev/null
+B=$(adb shell cat /sdcard/u.xml </dev/null | grep -oiE 'text="continue"[^>]*bounds="[^"]*"' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr '][,' '   '); set -- $B; echo "continue $B" | tee -a raw/install.txt
+adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)) </dev/null; sleep 40
 while read -r page lang <&3; do
   [ -z "$page" ] && continue
   adb shell am force-stop $PKG </dev/null
