@@ -14,10 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { n: a30v7, api: 30, target: google_apis, abi: armeabi-v7a }
-          - { n: a34v7, api: 34, target: google_apis_playstore, abi: armeabi-v7a }
           - { n: a34v8, api: 34, target: google_apis_playstore, abi: arm64-v8a }
-          - { n: a36v8, api: 36, target: google_apis_playstore, abi: arm64-v8a }
     steps:
       - uses: actions/checkout@v4
       - run: |

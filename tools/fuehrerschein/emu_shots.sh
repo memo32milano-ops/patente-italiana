@@ -9,6 +9,8 @@ adb install --abi ${ABI:-arm64-v8a} -r app.apk 2>&1
 ACT=$(adb shell cmd package resolve-activity --brief $PKG | tail -1 | tr -d '\r'); echo "activity $ACT" | tee -a raw/install.txt
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS </dev/null
 adb logcat -c
+adb shell settings put secure immersive_mode_confirmations confirmed
+adb shell cmd statusbar disable-for-setup true
 adb shell getprop ro.opengles.version | tee -a raw/install.txt
 # first start: Unity warns about the emulator hardware, press CONTINUE once
 adb shell am start -W -n "$ACT" -e PA_SHOT home </dev/null; sleep 25; adb shell uiautomator dump /sdcard/u.xml </dev/null
@@ -18,7 +20,7 @@ while read -r page lang <&3; do
   [ -z "$page" ] && continue
   adb shell am force-stop $PKG </dev/null
   adb shell am start -W -n "$ACT" -e PA_SHOT "$page" -e PA_LANG "$lang" -e PA_COURSE b $UNITY_ARGS </dev/null
-  sleep 40
+  sleep 30
   adb exec-out screencap -p </dev/null > "raw/${page}_${lang}.png"
 done 3< tools/fuehrerschein/emu_go.txt
 adb logcat -d -b crash > raw/crash.txt; adb logcat -d -b main,system,events | grep -v "Access denied" | tail -6000 > raw/log.txt; adb shell dumpsys activity exit-info $PKG > raw/exit.txt
