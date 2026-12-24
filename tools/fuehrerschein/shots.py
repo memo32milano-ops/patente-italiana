@@ -53,7 +53,13 @@ def main():
         for i, n in enumerate(names, 1):
             im = Image.open(os.path.join(raw, n + '.png')).convert('RGB')
             if im.height > im.width: im = im.rotate(rotate, expand=True)
-            im.resize((2160, round(2160 * im.height / im.width)), Image.LANCZOS).save(os.path.join(po, f'{i}_{n}.jpg'), quality=92)
+            im = im.resize((2160, round(2160 * im.height / im.width)), Image.LANCZOS)
+            if im.height < 1080:   # Play accepts at most 2:1: continue the picture's own edge colours above and below
+                pad = Image.new('RGB', (2160, 1080)); t = (1080 - im.height) // 2
+                pad.paste(im.crop((0, 0, 2160, 1)).resize((2160, t)), (0, 0))
+                pad.paste(im.crop((0, im.height - 1, 2160, im.height)).resize((2160, 1080 - t - im.height)), (0, t + im.height))
+                pad.paste(im, (0, t)); im = pad
+            im.save(os.path.join(po, f'{i}_{n}.jpg'), quality=92)
     os.makedirs(os.path.join(STORE, 'review'), exist_ok=True)
     load(raw, 'paywall_de', rotate).save(os.path.join(STORE, 'review', 'paywall.png'))
     print('review paywall')
