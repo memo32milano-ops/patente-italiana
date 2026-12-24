@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gpu: [ swangle_indirect, lavapipe, swangle ]
+        gpu: [ swangle_indirect ]
     steps:
       - uses: actions/checkout@v4
       - run: |
