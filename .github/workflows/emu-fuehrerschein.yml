@@ -10,6 +10,10 @@ jobs:
   shots:
     runs-on: ubuntu-latest
     timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        gpu: [ swangle_indirect, lavapipe, swangle ]
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -25,10 +29,10 @@ jobs:
           ram-size: 8192M
           heap-size: 1024M
           cores: 4
-          emulator-options: -no-window -gpu swiftshader_indirect -feature GLESDynamicVersion,Vulkan -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -feature GLESDynamicVersion,Vulkan -noaudio -no-boot-anim -camera-back none
           script: bash tools/fuehrerschein/emu_shots.sh
       - if: always()
         run: |
           mkdir -p out && cp -r raw out/ || true
-          cd out && git init -q -b fuehrerschein-shots && git add -A && git -c user.name=ci -c user.email=ci@local commit -qm "emulator shots ${{ github.run_number }}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" fuehrerschein-shots
+          cd out && git init -q -b fuehrerschein-shots-${{ matrix.gpu }} && git add -A && git -c user.name=ci -c user.email=ci@local commit -qm "emulator shots ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" fuehrerschein-shots-${{ matrix.gpu }}
