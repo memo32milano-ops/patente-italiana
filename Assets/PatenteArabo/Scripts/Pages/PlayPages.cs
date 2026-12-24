@@ -132,7 +132,7 @@ namespace PatenteArabo
             ans.style.justifyContent = Justify.Center;
             ans.style.flexShrink = 0;
             ans.style.paddingBottom = 16;
-            var vb = U.B(ans, Lang.IsBase ? "Valider" : "Valider · " + Lang.T("validate"), () => Answer(s, _sel), "btn-green", "mcq-validate");
+            var vb = U.B(ans, Lang.IsBase ? "Prüfen" : "Prüfen · " + Lang.T("validate"), () => Answer(s, _sel), "btn-green", "mcq-validate");
             vb.style.width = 600;
             vb.SetEnabled(_sel != 0);
         }
