@@ -1,0 +1,3 @@
+--------- beginning of crash
+12-24 20:25:53.780   168   168 F libc    : crash_dump helper failed to exec, or was killed
+12-24 20:25:53.856   177   177 F libc    : crash_dump helper failed to exec, or was killed
