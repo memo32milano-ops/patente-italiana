@@ -1,0 +1,33 @@
+# Screenshots of the latest test APK on an Android emulator (pages: tools/fuehrerschein/emu_go.txt). Nothing is uploaded to a store.
+name: Emulator screenshots (Führerschein Deutschland)
+on:
+  push:
+    branches: [ fuehrerschein ]
+    paths: [ 'tools/fuehrerschein/emu_go.txt' ]
+permissions: { contents: write }
+concurrency: { group: emu-fuehrerschein, cancel-in-progress: true }
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          curl -fL --retry 3 -o app.apk https://github.com/${{ github.repository }}/raw/fuehrerschein-apk/Fuehrerschein-test.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 6144M
+          cores: 4
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tools/fuehrerschein/emu_shots.sh
+      - if: always()
+        run: |
+          mkdir -p out && cp -r raw out/ || true
+          cd out && git init -q -b fuehrerschein-shots && git add -A && git -c user.name=ci -c user.email=ci@local commit -qm "emulator shots ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" fuehrerschein-shots
