@@ -18,10 +18,10 @@ jobs:
           curl -fL --retry 3 -o app.apk https://github.com/${{ github.repository }}/raw/fuehrerschein-apk/Fuehrerschein-test.apk
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 33
+          api-level: 30
           target: google_apis
           arch: x86_64
-          profile: pixel_6
+          profile: pixel_4_xl
           ram-size: 6144M
           cores: 4
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
