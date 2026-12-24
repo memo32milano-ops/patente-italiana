@@ -119,7 +119,7 @@ def bundle():
     for b in have.get('data', []):
         if b['attributes']['identifier'] == BUNDLE:
             print('bundle id exists', b['id']); return
-    r = call('POST', '/v1/bundleIds', {'data': {'type': 'bundleIds', 'attributes': {'identifier': BUNDLE, 'name': 'Führerschein Deutschland', 'platform': 'IOS'}}})
+    r = call('POST', '/v1/bundleIds', {'data': {'type': 'bundleIds', 'attributes': {'identifier': BUNDLE, 'name': 'Fuehrerschein Deutschland', 'platform': 'IOS'}}})
     print('bundle id registered' if r else 'BUNDLE ID NOT REGISTERED (see error)', (r or {}).get('data', {}).get('id'))
 
 
