@@ -306,8 +306,7 @@ namespace PatenteArabo.EditorTools
                 string path = Arg("-customBuildPath") ?? "build/Android/PatenteItaliana.apk";
                 bool aab = path.EndsWith(".aab");
                 PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
-                // the Play bundle is ARM only; the test APK also carries x86_64 so it runs natively on the cloud emulator
-                PlayerSettings.Android.targetArchitectures = aab ? AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7 : AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64;
+                PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
                 PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel23;
                 PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;   // Google Play: API 36 required for updates from 31 Aug 2026
                 var ks = Arg("-androidKeystoreName");

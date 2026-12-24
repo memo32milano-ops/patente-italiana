@@ -4,7 +4,7 @@ PKG=com.memo.fuehrerschein
 mkdir -p raw
 {
 adb shell getprop ro.product.cpu.abilist
-adb install -r app.apk 2>&1
+adb install --abi ${ABI:-arm64-v8a} -r app.apk 2>&1
 } | tee raw/install.txt
 ACT=$(adb shell cmd package resolve-activity --brief $PKG | tail -1 | tr -d '\r'); echo "activity $ACT" | tee -a raw/install.txt
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS </dev/null

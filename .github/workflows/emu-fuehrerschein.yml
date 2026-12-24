@@ -4,7 +4,7 @@ on:
   push:
     branches: [ fuehrerschein ]
     paths: [ 'tools/fuehrerschein/emu_go.txt' ]
-permissions: { contents: write }
+permissions: { contents: write, actions: read }
 concurrency: { group: emu-fuehrerschein, cancel-in-progress: true }
 jobs:
   shots:
@@ -13,26 +13,31 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gpu: [ swangle_indirect ]
+        include:
+          - { n: a30v7, api: 30, target: google_apis, abi: armeabi-v7a }
+          - { n: a34v7, api: 34, target: google_apis_playstore, abi: armeabi-v7a }
+          - { n: a34v8, api: 34, target: google_apis_playstore, abi: arm64-v8a }
+          - { n: a36v8, api: 36, target: google_apis_playstore, abi: arm64-v8a }
     steps:
       - uses: actions/checkout@v4
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-          curl -fL --retry 3 -o app.apk https://github.com/${{ github.repository }}/raw/fuehrerschein-apk/Fuehrerschein-test.apk
+          gh run download 51637048094 -R ${{ github.repository }} -n Fuehrerschein-apk -D dl && cp $(find dl -name '*.apk' | head -1) app.apk
+        env: { GH_TOKEN: '${{ github.token }}' }
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
-          target: google_apis
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
           arch: x86_64
           profile: pixel_4_xl
           ram-size: 8192M
           heap-size: 1024M
           cores: 4
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -feature GLESDynamicVersion,Vulkan -noaudio -no-boot-anim -camera-back none
-          script: bash tools/fuehrerschein/emu_shots.sh
+          emulator-options: -no-window -gpu swangle_indirect -feature GLESDynamicVersion,Vulkan -noaudio -no-boot-anim -camera-back none
+          script: ABI=${{ matrix.abi }} bash tools/fuehrerschein/emu_shots.sh
       - if: always()
         run: |
           mkdir -p out && cp -r raw out/ || true
-          cd out && git init -q -b fuehrerschein-shots-${{ matrix.gpu }} && git add -A && git -c user.name=ci -c user.email=ci@local commit -qm "emulator shots ${{ github.run_number }}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" fuehrerschein-shots-${{ matrix.gpu }}
+          cd out && git init -q -b fuehrerschein-shots-${{ matrix.n }} && git add -A && git -c user.name=ci -c user.email=ci@local commit -qm "emulator shots ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" fuehrerschein-shots-${{ matrix.n }}
