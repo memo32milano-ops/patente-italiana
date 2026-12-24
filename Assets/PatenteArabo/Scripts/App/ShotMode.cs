@@ -14,14 +14,31 @@ namespace PatenteArabo
         public static bool Active { get; private set; }
         public static string Name { get; private set; }
 
+        /// <summary>From the environment (iOS simulator) or, on Android, from the start command: am start -e PA_SHOT exam -e PA_LANG de.</summary>
+        static string Param(string key)
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                using (var up = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                using (var act = up.GetStatic<AndroidJavaObject>("currentActivity"))
+                using (var intent = act.Call<AndroidJavaObject>("getIntent"))
+                    return intent.Call<string>("getStringExtra", key);
+            }
+            catch (Exception) { return null; }
+#else
+            return Environment.GetEnvironmentVariable(key);
+#endif
+        }
+
         public static void Run()
         {
-            string shot = Environment.GetEnvironmentVariable("PA_SHOT");
+            string shot = Param("PA_SHOT");
             if (string.IsNullOrEmpty(shot)) return;
             Active = true; Name = shot;
             PlayerPrefs.SetInt("pa_trial_shown", 1);
-            Lang.Set(Environment.GetEnvironmentVariable("PA_LANG") ?? "de");
-            var course = Environment.GetEnvironmentVariable("PA_COURSE");
+            Lang.Set(Param("PA_LANG") ?? "de");
+            var course = Param("PA_COURSE");
             if (!string.IsNullOrEmpty(course)) Course.Id = course;
             switch (shot)
             {
@@ -29,6 +46,12 @@ namespace PatenteArabo
                 case "exam":
                     App.I.Go(() => { var p = new ExamPage(new ExamOptions { Translation = !Lang.IsBase, Name = "MUSTER, ALEX", Mode = Course.DefaultMode }); p.ShotQuestions(); return p; });
                     break;
+                case "number": case "overview":
+                    string what = shot;
+                    App.I.Go(() => { var p = new ExamPage(new ExamOptions { Translation = !Lang.IsBase, Name = "MUSTER, ALEX", Mode = Course.DefaultMode }); p.ShotQuestions(what); return p; });
+                    break;
+                case "way": App.I.Go(() => new TheoryPage(0)); break;
+                case "lessons": App.I.Go(() => new TheoryPage(1)); break;
                 case "langs": App.I.Go(() => new LanguagePage(false)); break;
                 case "langs2":   // same list scrolled to the end (font check for the last scripts)
                     App.I.Go(() => new LanguagePage(false));

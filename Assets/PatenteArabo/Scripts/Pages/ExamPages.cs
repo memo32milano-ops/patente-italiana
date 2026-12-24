@@ -154,12 +154,14 @@ namespace PatenteArabo
         }
 
         /// <summary>Store screenshots: open directly on a question with one answer chosen.</summary>
-        public void ShotQuestions()
+        public void ShotQuestions(string what = "exam")
         {
             _view = View.Questions; _running = true;
             _cur = Mathf.Max(0, _sheet.FindIndex(s => !s.IsNumber && !string.IsNullOrEmpty(s.f)));
             for (int i = 0; i < _cur; i++) _ans[i] = _sheet[i].k;
             if (_cur < _sheet.Count) _ans[_cur] = 1;
+            if (what == "number") { int n = _sheet.FindIndex(s => s.IsNumber); if (n >= 0) { _cur = n; _num[n] = "1"; } }
+            if (what == "overview") { for (int i = 0; i < 21; i++) _ans[i] = _sheet[i].k; _mark[3] = _mark[12] = true; _view = View.Overview; }
         }
 
         public override bool OnBack()
