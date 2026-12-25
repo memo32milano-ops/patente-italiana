@@ -1,0 +1,7 @@
+x86_64,arm64-v8a
+Performing Streamed Install
+Success
+activity com.memo.permisfrance/com.unity3d.player.UnityPlayerActivity
+196609
+continue 
+home fr: app gone, again

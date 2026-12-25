@@ -1,0 +1,68 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.memo.permisfrance
+    Historical Process Exit for uid=10190
+        ApplicationExitInfo #0:
+          timestamp=2026-12-25 02:05:08.041 pid=8491 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.permisfrance reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.memo.permisfrance due to from pid 8581 state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-25 02:04:32.940 pid=8389 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.permisfrance reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.memo.permisfrance due to from pid 8482 state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-25 02:03:56.456 pid=8289 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.permisfrance reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.memo.permisfrance due to from pid 8380 state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-12-25 02:03:22.466 pid=8192 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.permisfrance reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.memo.permisfrance due to from pid 8280 state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-12-25 02:02:49.325 pid=8060 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.permisfrance reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=417MB rss=637MB description=stop com.memo.permisfrance due to from pid 8182 state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-12-25 02:02:14.436 pid=7942 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.permisfrance reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=409MB rss=629MB description=stop com.memo.permisfrance due to from pid 8051 state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-12-25 02:01:39.445 pid=7822 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.permisfrance reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=412MB rss=633MB description=stop com.memo.permisfrance due to from pid 7933 state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-12-25 02:01:05.477 pid=7696 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.permisfrance reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=412MB rss=631MB description=stop com.memo.permisfrance due to from pid 7814 state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-12-25 02:00:31.753 pid=7545 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.permisfrance reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=409MB rss=630MB description=stop com.memo.permisfrance due to from pid 7687 state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-12-25 01:59:57.671 pid=7442 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.permisfrance reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=532MB rss=773MB description=stop com.memo.permisfrance due to from pid 7536 state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-12-25 01:59:20.438 pid=7312 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.permisfrance reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=591MB rss=839MB description=stop com.memo.permisfrance due to from pid 7429 state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2026-12-25 01:58:41.745 pid=7193 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.permisfrance reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=564MB rss=804MB description=stop com.memo.permisfrance due to from pid 7299 state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2026-12-25 01:58:05.835 pid=7048 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.permisfrance reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=523MB rss=764MB description=stop com.memo.permisfrance due to from pid 7184 state=empty trace=null
+        ApplicationExitInfo #13:
+          timestamp=2026-12-25 01:57:26.584 pid=6574 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.permisfrance reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=593MB rss=841MB description=stop com.memo.permisfrance due to from pid 7038 state=empty trace=null
+        ApplicationExitInfo #14:
+          timestamp=2026-12-25 01:56:48.983 pid=6220 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.permisfrance reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=419MB rss=640MB description=stop com.memo.permisfrance due to from pid 6565 state=empty trace=null
+        ApplicationExitInfo #15:
+          timestamp=2026-12-25 01:55:49.512 pid=5263 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.permisfrance reason=5 (APP CRASH(NATIVE)) subreason=0 (UNKNOWN) status=4
+          importance=100 pss=0.00 rss=0.00 description=crash state=empty trace=null
