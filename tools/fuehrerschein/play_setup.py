@@ -255,5 +255,5 @@ def products():
 steps = sys.argv[1:] or ['status']
 for s in steps:
     print('=====', s)
-    {'status': status, 'upload': upload, 'products': products, 'listing': listing}[s]()
+    {'status': status, 'upload': upload, 'products': products, 'listing': listing, 'production': production}[s]()
 print('===== done')
