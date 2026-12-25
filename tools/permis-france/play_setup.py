@@ -224,8 +224,32 @@ def products():
             print('subscription', pid, 'failed:', short(e))
 
 
+def production():
+    """Replaces the production release by the newest internal version, with the same release notes (Google reviews it first)."""
+    eid = E.insert(packageName=PKG, body={}).execute()['id']
+    t = E.tracks().get(packageName=PKG, editId=eid, track='internal').execute()
+    vc = max(int(v) for r in t['releases'] for v in r.get('versionCodes', []))
+    old = E.tracks().get(packageName=PKG, editId=eid, track='production').execute()
+    notes = next((r['releaseNotes'] for r in old.get('releases', []) if r.get('releaseNotes')), [])
+    print('production now', [(r.get('name'), r.get('versionCodes'), r.get('status')) for r in old.get('releases', [])], '-> ', vc)
+    for st in ('completed', 'draft'):
+        try:
+            E.tracks().update(packageName=PKG, editId=eid, track='production', body={'track': 'production', 'releases': [
+                {'name': f'1.0.0 ({vc})', 'versionCodes': [str(vc)], 'status': st, 'releaseNotes': notes}]}).execute()
+            E.validate(packageName=PKG, editId=eid).execute()
+            break
+        except HttpError as e:
+            print('production', st, 'failed:', short(e))
+            if st == 'draft': raise
+    try:
+        E.commit(packageName=PKG, editId=eid, changesNotSentForReview=True).execute(); print('production', st, vc, 'ready, not sent yet')
+    except HttpError as e:
+        if 'must not be set' not in str(e): raise
+        E.commit(packageName=PKG, editId=eid).execute(); print('production', st, vc, 'committed')
+
+
 steps = sys.argv[1:] or ['status']
 for s in steps:
     print('=====', s)
-    {'status': status, 'upload': upload, 'products': products, 'listing': listing}[s]()
+    {'status': status, 'upload': upload, 'products': products, 'listing': listing, 'production': production}[s]()
 print('===== done')
