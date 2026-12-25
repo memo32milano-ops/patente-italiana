@@ -22,6 +22,7 @@ while read -r page lang <&3; do
     adb shell am force-stop $PKG </dev/null
     adb shell am start -W -n "$ACT" -e PA_SHOT "$page" -e PA_LANG "$lang" -e PA_COURSE b </dev/null
     sleep 28
+    adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS </dev/null >/dev/null; adb shell settings put global hide_error_dialogs 1 </dev/null
     [ -n "$(adb shell pidof $PKG </dev/null)" ] && break
     echo "$page $lang: app gone, again" | tee -a raw/install.txt
   done

@@ -1,8 +1,7 @@
 study tr
-daily tr
+study tr
 study ru
 daily uk
 study fa
-study tr
-study ro
 drive de
+study ro
