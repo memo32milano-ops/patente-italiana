@@ -1,3 +1,2 @@
-upload
-listing
+production
 status

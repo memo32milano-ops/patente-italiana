@@ -134,6 +134,31 @@ def upload():
     print('COMMITTED edit', r.get('id'))
 
 
+def production():
+    """Puts the newest internal version on the production track (Google reviews it before anyone sees it)."""
+    eid = E.insert(packageName=PKG, body={}).execute()['id']
+    t = E.tracks().get(packageName=PKG, editId=eid, track='internal').execute()
+    vc = max(int(v) for r in t['releases'] for v in r['versionCodes'])
+    notes = [{'language': 'de-DE', 'text': 'Erste Version: Prüfungssimulation, 180 Übungsfragen, 26 Lektionen, Übersetzung und 3D-Fahrmodus.'},
+             {'language': 'en-US', 'text': 'First version: exam simulation, 180 practice questions, 26 lessons, translation and 3D driving.'},
+             {'language': 'ar', 'text': 'أول نسخة: امتحان تجريبي و180 سؤال تدريب و26 درس وترجمة وقيادة 3D.'}]
+    for st in ('completed', 'draft'):
+        try:
+            E.tracks().update(packageName=PKG, editId=eid, track='production', body={'track': 'production', 'releases': [
+                {'name': f'1.0.0 ({vc})', 'versionCodes': [str(vc)], 'status': st, 'releaseNotes': notes}]}).execute()
+            E.validate(packageName=PKG, editId=eid).execute()
+            break
+        except HttpError as e:
+            print('production', st, 'failed:', short(e))
+            if st == 'draft': raise
+    # stays in "Publishing overview" until it is sent for review there
+    try:
+        E.commit(packageName=PKG, editId=eid, changesNotSentForReview=True).execute(); print('production', st, vc, 'ready, not sent yet')
+    except HttpError as e:
+        if 'must not be set' not in str(e): raise
+        E.commit(packageName=PKG, editId=eid).execute(); print('production', st, vc, 'committed')
+
+
 def listings_legacy(pid):
     return {lang: {'title': t, 'description': d} for lang, (t, d) in TEXT[pid].items()}
 
