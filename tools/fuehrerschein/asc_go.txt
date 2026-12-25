@@ -1,2 +1,4 @@
-bundle
+status
+products
+store --no-build
 status
