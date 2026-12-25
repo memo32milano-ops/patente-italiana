@@ -288,8 +288,8 @@ def store():
             'included': [{'type': 'appPrices', 'id': '${p0}', 'attributes': {'startDate': None},
                           'relationships': {'appPricePoint': rel('appPricePoints', free)}}]}, quiet=True)
     # China mainland needs a security assessment and an AIGC filing before App Review accepts the app: left out
-    terr = [t['id'] for t in pages('/v1/territories') if t['id'] != 'CHN']
-    inc = [{'type': 'territoryAvailabilities', 'id': f'${{t{i}}}', 'attributes': {'available': True},
+    terr = [t['id'] for t in pages('/v1/territories')]   # Apple wants every territory listed; China is listed as not available
+    inc = [{'type': 'territoryAvailabilities', 'id': f'${{t{i}}}', 'attributes': {'available': t != 'CHN'},
             'relationships': {'territory': rel('territories', t)}} for i, t in enumerate(terr)]
     call('POST', '/v2/appAvailabilities', {'data': {'type': 'appAvailabilities', 'attributes': {'availableInNewTerritories': True},
          'relationships': {'app': rel('apps', app), 'territoryAvailabilities': {'data': [{'type': 'territoryAvailabilities', 'id': x['id']} for x in inc]}}},
