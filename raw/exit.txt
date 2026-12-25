@@ -1,0 +1,32 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.memo.fuehrerschein
+    Historical Process Exit for uid=10190
+        ApplicationExitInfo #0:
+          timestamp=2026-12-25 00:13:04.618 pid=8876 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.fuehrerschein reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=558MB rss=800MB description=stop com.memo.fuehrerschein due to from pid 9055 state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-25 00:12:32.489 pid=7771 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.fuehrerschein reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=625MB rss=866MB description=stop com.memo.fuehrerschein due to from pid 8867 state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-25 00:12:00.174 pid=7561 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.fuehrerschein reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=603MB rss=845MB description=stop com.memo.fuehrerschein due to from pid 7762 state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-12-25 00:11:27.213 pid=7082 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.fuehrerschein reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=532MB rss=775MB description=stop com.memo.fuehrerschein due to from pid 7551 state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-12-25 00:10:51.831 pid=6031 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.fuehrerschein reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=589MB rss=809MB description=stop com.memo.fuehrerschein due to from pid 7051 state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-12-25 00:10:18.449 pid=4938 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.fuehrerschein reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=430MB rss=653MB description=stop com.memo.fuehrerschein due to from pid 6021 state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-12-25 00:09:46.345 pid=4190 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.fuehrerschein reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=419MB rss=641MB description=stop com.memo.fuehrerschein due to from pid 4908 state=empty trace=null
