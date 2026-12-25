@@ -37,14 +37,15 @@ namespace PatenteArabo
             col.style.marginTop = StyleKeyword.Auto;
             col.pickingMode = PickingMode.Ignore;
             var t = U.T(col, title, "gcard-title"); t.pickingMode = PickingMode.Ignore;
-            if (!string.IsNullOrEmpty(sub)) { var st = U.T(col, sub, "gcard-sub"); st.pickingMode = PickingMode.Ignore; }
+            if (w < 500) t.style.fontSize = 34;   // small cards of the "more" page
+            if (!string.IsNullOrEmpty(sub)) { var st = U.T(col, sub, "gcard-sub"); st.pickingMode = PickingMode.Ignore; if (w < 500) st.style.fontSize = 22; }
 
             if (!string.IsNullOrEmpty(badge))
             {
                 var bd = new Label(badge) { pickingMode = PickingMode.Ignore };
                 bd.AddToClassList("gcard-badge");
                 bd.style.position = Position.Absolute;
-                if (Lang.Rtl) bd.style.left = 30; else bd.style.right = 30;
+                bd.style.right = 30;   // the icon bubble stays on the left in both directions
                 bd.style.top = 30;
                 inner.Add(bd);
             }
@@ -224,15 +225,15 @@ namespace PatenteArabo
             var sc = U.Scroll(root);
             var grid = U.Row(sc.contentContainer, "wrap");
             grid.style.justifyContent = Justify.Center;
-            GlossCard.Make(grid, "study", "eye", Lang.T("search"), Lang.T("search_sub"), () => App.I.Go(() => new SearchPage()), 440, 300);
-            GlossCard.Make(grid, "challenge", "star", Lang.T("bookmarks"), Lang.T("bookmarks_sub", Bookmarks.Count), () => App.I.Go(() => new StudyPage(StudyPage.Source.Bookmarks, 0)), 440, 300);
-            GlossCard.Make(grid, "exam", "clock", Lang.T("history"), Lang.T("history_sub", ExamHistory.All.Count), () => App.I.Go(() => new HistoryPage()), 440, 300);
-            GlossCard.Make(grid, "premium", "premium", Lang.T("badges"), Lang.T("badges_sub", Gamify.Badges.Count, Gamify.AllBadges.Length), () => App.I.Go(() => new BadgesPage()), 440, 300);
-            GlossCard.Make(grid, "profile", "info", Lang.T("profile"), Lang.T("profile_sub"), () => App.I.Go(() => new ProfilePage()), 440, 300);
-            GlossCard.Make(grid, "signs", "calendar", Lang.T("exam_day"), Lang.T("exam_day_sub"), () => App.I.Go(() => new ExamDayPage()), 440, 300);
-            GlossCard.Make(grid, "review", "warning", Lang.T("safety"), Lang.T("safety_sub"), () => App.I.Go(() => new SafetyPage()), 440, 300);
-            GlossCard.Make(grid, "listen", "language", Lang.T("my_words"), Lang.T("my_words_sub", Vocab.Count), () => App.I.Go(() => new VocabPage()), 440, 300);
-            GlossCard.Make(grid, "drive", "settings", Lang.T("settings"), "", () => App.I.Go(() => new SettingsPage()), 440, 300);
+            GlossCard.Make(grid, "study", "eye", Lang.T("search"), Lang.T("search_sub"), () => App.I.Go(() => new SearchPage()), 440, 340);
+            GlossCard.Make(grid, "challenge", "star", Lang.T("bookmarks"), Lang.T("bookmarks_sub", Bookmarks.Count), () => App.I.Go(() => new StudyPage(StudyPage.Source.Bookmarks, 0)), 440, 340);
+            GlossCard.Make(grid, "exam", "clock", Lang.T("history"), Lang.T("history_sub", ExamHistory.All.Count), () => App.I.Go(() => new HistoryPage()), 440, 340);
+            GlossCard.Make(grid, "premium", "premium", Lang.T("badges"), Lang.T("badges_sub", Gamify.Badges.Count, Gamify.AllBadges.Length), () => App.I.Go(() => new BadgesPage()), 440, 340);
+            GlossCard.Make(grid, "profile", "info", Lang.T("profile"), Lang.T("profile_sub"), () => App.I.Go(() => new ProfilePage()), 440, 340);
+            GlossCard.Make(grid, "signs", "calendar", Lang.T("exam_day"), Lang.T("exam_day_sub"), () => App.I.Go(() => new ExamDayPage()), 440, 340);
+            GlossCard.Make(grid, "review", "warning", Lang.T("safety"), Lang.T("safety_sub"), () => App.I.Go(() => new SafetyPage()), 440, 340);
+            GlossCard.Make(grid, "listen", "language", Lang.T("my_words"), Lang.T("my_words_sub", Vocab.Count), () => App.I.Go(() => new VocabPage()), 440, 340);
+            GlossCard.Make(grid, "drive", "settings", Lang.T("settings"), "", () => App.I.Go(() => new SettingsPage()), 440, 340);
         }
     }
 }

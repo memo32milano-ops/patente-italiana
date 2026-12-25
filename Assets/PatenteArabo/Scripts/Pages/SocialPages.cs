@@ -46,7 +46,7 @@ namespace PatenteArabo
 
             U.T(c, Lang.T("country"), "h2").style.marginTop = 20;
             var cr = U.Row(c, "wrap");
-            foreach (var code in new[] { "IT", "EG", "MA", "TN", "DZ", "AL", "RO", "UA", "IN", "BD", "PK", "CN", "PH", "NG", "SN", "PE", "EC", "BR", "LK", "MD", "OTHER" })
+            foreach (var code in new[] { "FR", "BE", "CH", "DZ", "MA", "TN", "EG", "SN", "CI", "CM", "ML", "TR", "PT", "RO", "UA", "RU", "AL", "IN", "PK", "CN", "VN", "OTHER" })
             {
                 var cc = code;
                 var b = U.B(cr, code == "OTHER" ? Lang.T("other") : code, () => { Profile.Country = cc; App.I.Rebuild(); }, "btn-small", Profile.Country == code ? "btn-primary" : "");
@@ -247,14 +247,13 @@ namespace PatenteArabo
                 var first = list[0];
                 var tile = U.Raw(grid, "", () => { Sfx.Click(); App.I.Go(() => new SignDetailPage(list)); }, "sign-tile");
                 U.Img(tile, Listato.Figure(first), "sign-img");
+                // caption: the right answer when there is exactly one, otherwise the question
                 var right = list.FirstOrDefault(s => s.NRight == 1 && s.o != null);
-                if (right != null)
-                {
-                    int ri = 0; while (ri < right.o.Length && !right.IsRight(ri)) ri++;
-                    var l = U.It(tile, ri < right.o.Length ? right.o[ri] : right.it, "small", "wraptext");
-                    l.style.color = U.Hex("1F2937");
-                    l.style.maxHeight = 90; l.style.overflow = Overflow.Hidden;
-                }
+                int ri = 0; if (right != null) while (ri < right.o.Length && !right.IsRight(ri)) ri++;
+                var l = U.It(tile, right != null && ri < right.o.Length ? right.o[ri] : first.it, "small", "wraptext");
+                l.style.color = U.Hex("1F2937"); l.style.fontSize = 21;
+                l.style.unityTextAlign = TextAnchor.UpperCenter;
+                l.style.flexShrink = 0;
             }
         }
     }

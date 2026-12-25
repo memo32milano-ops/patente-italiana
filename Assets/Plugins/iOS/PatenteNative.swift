@@ -86,6 +86,41 @@ public func pa_voice_available() -> Bool {
 #if canImport(MLKitTranslate)
 private var translators: [String: Translator] = [:]
 
+// One translation at a time (two translators starting together stopped the Android app), and line by line:
+// ML Kit drops the line breaks, so the question and its answers came back as one sentence.
+private var translationJobs: [() -> Void] = []
+private var translationBusy = false
+
+private func enqueueTranslation(_ tr: Translator, _ text: String, _ done: @escaping (String?) -> Void) {
+    DispatchQueue.main.async {
+        translationJobs.append {
+            translateLines(tr, text.components(separatedBy: "\n"), 0, []) { res in
+                done(res)
+                translationBusy = false
+                nextTranslation()
+            }
+        }
+        nextTranslation()
+    }
+}
+
+private func nextTranslation() {
+    guard !translationBusy, !translationJobs.isEmpty else { return }
+    translationBusy = true
+    translationJobs.removeFirst()()
+}
+
+private func translateLines(_ tr: Translator, _ parts: [String], _ i: Int, _ out: [String], _ done: @escaping (String?) -> Void) {
+    if i == parts.count { done(out.joined(separator: "\n")); return }
+    if parts[i].trimmingCharacters(in: .whitespaces).isEmpty { translateLines(tr, parts, i + 1, out + [""], done); return }
+    tr.translate(parts[i]) { res, e in
+        DispatchQueue.main.async {
+            guard e == nil, let r = res else { done(nil); return }
+            translateLines(tr, parts, i + 1, out + [r.replacingOccurrences(of: "\n", with: " ")], done)
+        }
+    }
+}
+
 @_cdecl("pa_translate")
 public func pa_translate(_ source: UnsafePointer<CChar>?, _ text: UnsafePointer<CChar>?, _ target: UnsafePointer<CChar>?, _ id: Int32) {
     let s = str(source), t = str(text), g = str(target)
@@ -97,7 +132,7 @@ public func pa_translate(_ source: UnsafePointer<CChar>?, _ text: UnsafePointer<
         translators[key] = tr
         tr.downloadModelIfNeeded(with: ModelDownloadConditions(allowsCellularAccess: true, allowsBackgroundDownloading: true)) { err in
             if err != nil { send(id, nil); return }
-            tr.translate(t) { res, e in send(id, e == nil ? res : nil) }
+            enqueueTranslation(tr, t) { send(id, $0) }
         }
     }
 }

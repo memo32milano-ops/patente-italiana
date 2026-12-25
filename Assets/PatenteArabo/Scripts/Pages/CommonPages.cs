@@ -300,8 +300,6 @@ namespace PatenteArabo
 
             // ---- account
             Section("sec_account");
-            if (Premium.HasPro) Row("drive", Lang.T("pro_active"), null, null);
-            else Row("drive", Lang.T("pro_title"), Lang.T("pro_headline"), () => App.I.Go(() => new ProPaywallPage()));
             if (Premium.Has) Row("premium", Lang.T("premium_active"), null, null);
             else Row("premium", Lang.T("go_premium"), Lang.T("premium_headline"), () => App.I.Go(() => new PaywallPage()));
             Row("download", Lang.T("restore"), null, Premium.Restore);
