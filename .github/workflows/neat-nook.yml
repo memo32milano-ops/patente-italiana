@@ -1,0 +1,62 @@
+# Builds a private Unity project. The source travels encrypted: the runner makes a one-time key, nothing readable is stored here.
+name: Neat Nook build
+on: { push: { branches: [ neat-nook-ci ] } }
+permissions: { contents: write }
+concurrency: { group: unity-editor, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jlumbroso/free-disk-space@v1.3.1
+        with: { android: true, dotnet: true, haskell: true, large-packages: false }
+      - name: Receive the encrypted project
+        run: |
+          openssl genrsa -out /tmp/run.pem 3072; mkdir /tmp/k; openssl rsa -in /tmp/run.pem -pubout -out /tmp/k/run.pub
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          cd /tmp/k && git init -q -b k && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm key && git push -qf "$URL" k:nn-key-${{ github.run_id }}
+          cd /tmp; for i in $(seq 90); do git clone -q --depth 1 -b nn-in-${{ github.run_id }} "$URL" in 2>/dev/null && break; sleep 10; done
+          openssl pkeyutl -decrypt -inkey run.pem -pkeyopt rsa_padding_mode:oaep -in in/key.bin -out pass.txt; rm run.pem
+          mkdir $GITHUB_WORKSPACE/project; cat in/data.* | openssl enc -d -aes-256-cbc -pbkdf2 -pass file:pass.txt | tar xz -C $GITHUB_WORKSPACE/project; cp $GITHUB_WORKSPACE/project/want.txt . ; cat want.txt
+          echo "WANT=$(cat want.txt)" >> $GITHUB_ENV
+          git push -q "$URL" --delete nn-key-${{ github.run_id }} nn-in-${{ github.run_id }} || true
+        shell: bash
+      - name: Web
+        if: contains(env.WANT, 'web')
+        uses: game-ci/unity-builder@v4
+        env: { UNITY_LICENSE: '${{ secrets.UNITY_LICENSE }}', UNITY_EMAIL: '${{ secrets.UNITY_EMAIL }}', UNITY_PASSWORD: '${{ secrets.UNITY_PASSWORD }}' }
+        with: { projectPath: project, targetPlatform: WebGL, buildMethod: ProjectBuilder.Web, versioning: None, allowDirtyBuild: true }
+      - name: Android
+        if: contains(env.WANT, 'apk')
+        uses: game-ci/unity-builder@v4
+        env: { UNITY_LICENSE: '${{ secrets.UNITY_LICENSE }}', UNITY_EMAIL: '${{ secrets.UNITY_EMAIL }}', UNITY_PASSWORD: '${{ secrets.UNITY_PASSWORD }}' }
+        with: { projectPath: project, targetPlatform: Android, buildMethod: ProjectBuilder.Apk, versioning: None, allowDirtyBuild: true }
+      - name: Prepare plugin check
+        if: contains(env.WANT, 'plugins')
+        run: |
+          mkdir p2 && sudo cp -r project/Assets project/Packages project/ProjectSettings p2/ && sudo chown -R $(id -u) p2
+          python3 - <<'P'
+          import json,re
+          p='p2/Packages/manifest.json'; m=json.load(open(p)); m['scopedRegistries']=[{"name":"o","url":"https://package.openupm.com","scopes":["com.google"]}]
+          m['dependencies'].update({"com.google.ads.mobile":"10.4.2","com.unity.purchasing":"4.12.2"}); json.dump(m,open(p,'w'))
+          p='p2/ProjectSettings/ProjectSettings.asset'; t=open(p).read(); t=re.sub(r'scriptingDefineSymbols:.*?\n(?=  \w)','scriptingDefineSymbols:\n    Android: NEATNOOK_ADMOB\n',t,flags=re.S); open(p,'w').write(t)
+          P
+      - name: Plugin check
+        if: contains(env.WANT, 'plugins')
+        continue-on-error: true
+        uses: game-ci/unity-builder@v4
+        env: { UNITY_LICENSE: '${{ secrets.UNITY_LICENSE }}', UNITY_EMAIL: '${{ secrets.UNITY_EMAIL }}', UNITY_PASSWORD: '${{ secrets.UNITY_PASSWORD }}' }
+        with: { projectPath: p2, targetPlatform: Android, buildMethod: ProjectBuilder.CompileOnly, versioning: None, allowDirtyBuild: true }
+      - name: Send the encrypted result
+        if: always()
+        run: |
+          cd project 2>/dev/null || exit 0
+          sudo chown -R $(id -u) . ../build 2>/dev/null || true
+          mkdir -p ../o/build; cp -r build/* ../build/* ../o/build/ 2>/dev/null || true
+          tar czf ../o/project.tgz Assets Packages ProjectSettings; cd ../o
+          openssl rand -hex 32 > /tmp/p2.txt; mkdir ../enc; tar c . | openssl enc -aes-256-cbc -pbkdf2 -pass file:/tmp/p2.txt -out ../enc/out.bin
+          openssl pkeyutl -encrypt -pubin -inkey ../me.pub -pkeyopt rsa_padding_mode:oaep -in /tmp/p2.txt -out ../enc/key.bin; ls -la ../enc; find build -maxdepth 3 | head -20
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: result, path: enc, retention-days: 3 }
