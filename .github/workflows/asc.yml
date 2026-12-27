@@ -1,0 +1,12 @@
+name: Glow Gates App Store page
+on: { push: { branches: [ neat-nook-ci ], paths: [ asc_go.txt ] } }
+permissions: { contents: read }
+jobs:
+  asc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pyjwt cryptography requests
+      - env: { ASC_KEY_P8: '${{ secrets.ASC_KEY_P8 }}', ASC_ISSUER_ID: f006bddd-6898-407b-9bea-5ec64d732a1e, ASC_KEY_ID: 85Z32QPP5D }
+        run: |
+          while IFS= read -r l || [ -n "$l" ]; do [ -z "$l" ] && continue; echo "######## $l"; python3 store/asc.py $l || true; done < asc_go.txt

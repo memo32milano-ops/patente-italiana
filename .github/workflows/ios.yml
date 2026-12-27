@@ -15,7 +15,7 @@ jobs:
       - name: Xcode project and certificate key
         env: { K: '${{ secrets.ASC_KEY_P8 }}', GH_TOKEN: '${{ github.token }}' }
         run: |
-          read -r RUN UP < ios_go.txt; echo "UP=$UP" >> $GITHUB_ENV
+          read -r RUN UP _ < ios_go.txt; echo "UP=$UP" >> $GITHUB_ENV
           printf '%s' "$K" | shasum -a 256 | cut -d' ' -f1 > $RUNNER_TEMP/kx
           gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n GlowGates-xcode -D dl; mkdir xc
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass file:$RUNNER_TEMP/kx -in dl/xcode.bin | tar xz -C xc
@@ -35,6 +35,18 @@ jobs:
           F=$(find . -path "*UnityRuntime.framework/Info.plist" | head -1); [ -n "$F" ] && { /usr/libexec/PlistBuddy -c "Set :MinimumOSVersion 15.0" "$F" || /usr/libexec/PlistBuddy -c "Add :MinimumOSVersion string 15.0" "$F"; }
           sed -i '' -E "s/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+/IPHONEOS_DEPLOYMENT_TARGET = 15.0/g" Unity-iPhone.xcodeproj/project.pbxproj
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.0.0" -c "Set :CFBundleVersion $BN" Info.plist; echo "build $BN"
+      - name: Swift support for the ad library
+        run: |
+          cd "$PROJ"; echo 'import Foundation' > Classes/SwiftSupport.swift
+          cat > $RUNNER_TEMP/sw.rb <<'RB'
+          require 'xcodeproj'
+          pr = Xcodeproj::Project.open('Unity-iPhone.xcodeproj'); t = pr.targets.find { |x| x.name == 'UnityFramework' }
+          f = pr.new_file('Classes/SwiftSupport.swift'); t.source_build_phase.add_file_reference(f)
+          t.build_configurations.each { |c| c.build_settings['LIBRARY_SEARCH_PATHS'] = [*(c.build_settings['LIBRARY_SEARCH_PATHS'] || '$(inherited)'), '$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)', '$(SDKROOT)/usr/lib/swift'] }
+          pr.save
+          RB
+          G=$(dirname "$(readlink -f "$(which pod)")"); ruby $RUNNER_TEMP/sw.rb || GEM_HOME=$(brew --prefix cocoapods 2>/dev/null)/libexec $(brew --prefix ruby 2>/dev/null)/bin/ruby $RUNNER_TEMP/sw.rb
+          grep -c SwiftSupport.swift Unity-iPhone.xcodeproj/project.pbxproj
       - name: Archive
         run: |
           cd "$PROJ" && pod install --repo-update && xcode-project build-ipa --workspace Unity-iPhone.xcworkspace --scheme Unity-iPhone --config Release --archive-xcargs "ARCHS=arm64 DEVELOPMENT_TEAM=$TEAM_ID"
