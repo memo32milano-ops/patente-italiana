@@ -40,7 +40,7 @@ jobs:
           import json,re
           p='p2/Packages/manifest.json'; m=json.load(open(p)); m['scopedRegistries']=[{"name":"o","url":"https://package.openupm.com","scopes":["com.google"]}]
           m['dependencies'].update({"com.google.ads.mobile":"10.4.2","com.unity.purchasing":"4.12.2"}); json.dump(m,open(p,'w'))
-          p='p2/ProjectSettings/ProjectSettings.asset'; t=open(p).read(); t=re.sub(r'scriptingDefineSymbols:.*?\n(?=  \w)','scriptingDefineSymbols:\n    Android: NEATNOOK_ADMOB\n',t,flags=re.S); open(p,'w').write(t)
+          p='p2/ProjectSettings/ProjectSettings.asset'; t=open(p).read(); t=re.sub(r'scriptingDefineSymbols:.*?\n(?=  \w)','scriptingDefineSymbols:\n    Android: GLOWGATES_ADMOB\n',t,flags=re.S); open(p,'w').write(t)
           P
       - name: Plugin check
         if: contains(env.WANT, 'plugins')
