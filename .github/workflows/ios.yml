@@ -4,7 +4,7 @@ permissions: { actions: read, contents: read }
 env: { BUNDLE_ID: com.memo.glowgates, TEAM_ID: 2LVABXTZQN, APP_STORE_CONNECT_ISSUER_ID: f006bddd-6898-407b-9bea-5ec64d732a1e, APP_STORE_CONNECT_KEY_IDENTIFIER: 85Z32QPP5D }
 jobs:
   ipa:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
