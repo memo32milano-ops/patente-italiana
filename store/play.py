@@ -33,7 +33,7 @@ def money(x,cur):
     u=int(x); return {'currencyCode':cur,'units':str(u),'nanos':round((x-u)*1e9)}
 def products():
     have={p['productId'] for p in M.onetimeproducts().list(packageName=PKG).execute().get('oneTimeProducts',[])}
-    for pid,(eur,usd,kind,names,desc) in PRODUCTS.items():
+    for pid,(eur,kind,names,desc) in PRODUCTS.items():
         if pid in have: print(pid,'exists'); continue
         try:
             conv=M.convertRegionPrices(packageName=PKG,body={'price':money(eur,'EUR')}).execute(); rv=conv['regionVersion']['version']; o=conv['convertedOtherRegionsPrice']
