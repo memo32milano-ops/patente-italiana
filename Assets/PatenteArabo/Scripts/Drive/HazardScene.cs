@@ -125,7 +125,7 @@ namespace PatenteArabo
             }
             _cam = new GameObject("DashCam").AddComponent<Camera>();
             _cam.transform.SetParent(transform);
-            _cam.farClipPlane = 400f; _cam.nearClipPlane = 0.15f; _cam.fieldOfView = 48f; _cam.clearFlags = CameraClearFlags.Skybox;
+            _cam.farClipPlane = 400f; _cam.nearClipPlane = 0.15f; _cam.fieldOfView = 34f; _cam.clearFlags = CameraClearFlags.Skybox;
             _rt = MirrorView.Attach(_cam, view);
 
             _road = new RoadBuilder(_world, _ => _biome, (a, b) => _keep.Any(k => a < k.b && b > k.a), seed);

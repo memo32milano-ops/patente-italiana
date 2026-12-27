@@ -144,7 +144,7 @@ namespace PatenteArabo
                 return;
             }
             _bar.style.width = Length.Percent(100f * _scene.Now / _scene.Length);
-            if (ShotMode.Active && _scene.Now > _scene.Windows[0].T0 + 2.1f) _scene.Playing = false;
+            if (ShotMode.Active && _scene.Now > _scene.Windows[0].T0 + 2.9f) _scene.Playing = false;
             if (_scene.Finished && _scene.Playing) { _scene.Playing = false; if (_replay) Panel(null); else End(); }
         }
 
