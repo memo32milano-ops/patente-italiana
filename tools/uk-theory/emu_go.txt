@@ -18,4 +18,3 @@ drive ar
 paywall en
 hzresult en
 way en
-langs en
