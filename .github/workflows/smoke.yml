@@ -1,0 +1,27 @@
+name: Glow Gates smoke test
+on: { push: { branches: [ neat-nook-ci ], paths: [ smoke_go.txt ] } }
+permissions: { actions: read, contents: read }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          read -r RUN _ < smoke_go.txt; gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n GlowGates-aab -D aab
+          curl -sL -o bt.jar https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          java -jar bt.jar build-apks --bundle="$(find aab -name '*.aab')" --output=a.apks --mode=universal; unzip -q a.apks universal.apk; mkdir s
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash store/smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: smoke, path: s }
