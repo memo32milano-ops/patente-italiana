@@ -4,13 +4,13 @@ permissions: { actions: read, contents: read }
 env: { BUNDLE_ID: com.memo.glowgates, TEAM_ID: 2LVABXTZQN, APP_STORE_CONNECT_ISSUER_ID: f006bddd-6898-407b-9bea-5ec64d732a1e, APP_STORE_CONNECT_KEY_IDENTIFIER: 85Z32QPP5D }
 jobs:
   ipa:
-    runs-on: macos-15-intel
+    runs-on: xcode-27
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: Tools
         run: |
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer"; xcodebuild -version
+          ls -d /Applications/Xcode*.app; sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | grep -v -i beta | sort -V | tail -1)/Contents/Developer"; xcodebuild -version; xcrun --sdk iphoneos --show-sdk-version
           pip3 install --break-system-packages codemagic-cli-tools >/dev/null
       - name: Xcode project and certificate key
         env: { K: '${{ secrets.ASC_KEY_P8 }}', GH_TOKEN: '${{ github.token }}' }
@@ -51,7 +51,7 @@ jobs:
         run: |
           cd "$PROJ" && pod install --repo-update && xcode-project build-ipa --workspace Unity-iPhone.xcworkspace --scheme Unity-iPhone --config Release --archive-xcargs "ARCHS=arm64 DEVELOPMENT_TEAM=$TEAM_ID"
           cp build/ios/ipa/*.ipa $GITHUB_WORKSPACE/GlowGates.ipa; cd $GITHUB_WORKSPACE; ls -la *.ipa; mkdir u; unzip -q GlowGates.ipa -d u
-          P=$(ls -d u/Payload/*.app); plutil -extract GADApplicationIdentifier raw $P/Info.plist; plutil -extract CFBundleIdentifier raw $P/Info.plist; plutil -extract MinimumOSVersion raw $P/Info.plist; codesign -dv $P 2>&1 | grep -i team; find $P -name PrivacyInfo.xcprivacy | head; ls $P/Frameworks
+          P=$(ls -d u/Payload/*.app); plutil -extract GADApplicationIdentifier raw $P/Info.plist; plutil -extract CFBundleIdentifier raw $P/Info.plist; plutil -extract MinimumOSVersion raw $P/Info.plist; SDK=$(plutil -extract DTSDKName raw $P/Info.plist); echo "DTSDKName $SDK DTXcode $(plutil -extract DTXcode raw $P/Info.plist)"; case $SDK in iphoneos27*) ;; *) echo 'not the iOS 27 SDK'; exit 1;; esac; plutil -p $P/Info.plist | grep -A12 UIApplicationSceneManifest || echo 'NO SCENE MANIFEST'; grep -rl 'UIWindowSceneDelegate\|configurationForConnectingSceneSession' "$PROJ/Classes" | head; codesign -dv $P 2>&1 | grep -i team; find $P -name PrivacyInfo.xcprivacy | head; ls $P/Frameworks
       - uses: actions/upload-artifact@v4
         with: { name: GlowGates-ipa, path: GlowGates.ipa, retention-days: 30 }
       - name: Upload to App Store Connect

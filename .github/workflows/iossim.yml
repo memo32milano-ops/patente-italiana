@@ -1,0 +1,42 @@
+name: Glow Gates iPhone simulator
+on: { push: { branches: [ neat-nook-ci ], paths: [ iossim_go.txt ] } }
+permissions: { actions: read, contents: read }
+jobs:
+  sim:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode project
+        env: { K: '${{ secrets.ASC_KEY_P8 }}', GH_TOKEN: '${{ github.token }}' }
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | grep -v -i beta | sort -V | tail -1)/Contents/Developer"; xcodebuild -version; xcrun simctl list runtimes
+          read -r RUN _ < iossim_go.txt; printf '%s' "$K" | shasum -a 256 | cut -d' ' -f1 > $RUNNER_TEMP/kx
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n GlowGates-xcode -D dl; mkdir xc
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass file:$RUNNER_TEMP/kx -in dl/xcode.bin | tar xz -C xc; rm $RUNNER_TEMP/kx
+          echo "PROJ=$(dirname "$(find "$PWD/xc" -maxdepth 4 -type d -name Unity-iPhone.xcodeproj | head -1)")" >> $GITHUB_ENV
+      - name: Build
+        run: |
+          cd "$PROJ"; pip3 install --break-system-packages pbxproj >/dev/null 2>&1 || true
+          echo 'import Foundation' > Classes/SwiftSupport.swift
+          cat > $RUNNER_TEMP/sw.rb <<'RB'
+          require 'xcodeproj'
+          pr = Xcodeproj::Project.open('Unity-iPhone.xcodeproj'); t = pr.targets.find { |x| x.name == 'UnityFramework' }
+          t.source_build_phase.add_file_reference(pr.new_file('Classes/SwiftSupport.swift'))
+          t.build_configurations.each { |c| c.build_settings['LIBRARY_SEARCH_PATHS'] = [*(c.build_settings['LIBRARY_SEARCH_PATHS'] || '$(inherited)'), '$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)', '$(SDKROOT)/usr/lib/swift'] }
+          pr.save
+          RB
+          ruby $RUNNER_TEMP/sw.rb || GEM_HOME=$(brew --prefix cocoapods)/libexec $(brew --prefix ruby)/bin/ruby $RUNNER_TEMP/sw.rb
+          pod install --repo-update | tail -3; set -o pipefail
+          xcodebuild -workspace Unity-iPhone.xcworkspace -scheme Unity-iPhone -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath $RUNNER_TEMP/dd ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build 2>&1 | tee $RUNNER_TEMP/b.log | grep -E "error:|BUILD" | tail -30
+      - name: Start on iOS 27
+        run: |
+          APP=$(find $RUNNER_TEMP/dd/Build/Products -maxdepth 2 -name '*.app' | head -1); plutil -extract DTSDKName raw $APP/Info.plist
+          RT=$(xcrun simctl list runtimes | grep -Eo 'com.apple.CoreSimulator.SimRuntime.iOS-27[0-9-]*' | sort -V | tail -1); DT=$(xcrun simctl list devicetypes | grep -Eo 'com.apple.CoreSimulator.SimDeviceType.iPhone-1[78]-Pro ?$|com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro' | sort | tail -1); echo "$RT $DT"
+          U=$(xcrun simctl create t "$DT" "$RT"); xcrun simctl boot $U; xcrun simctl bootstatus $U -b >/dev/null; xcrun simctl install $U "$APP"; mkdir s
+          xcrun simctl launch $U com.memo.glowgates; for i in 1 2 3 4; do sleep 15; xcrun simctl io $U screenshot s/$i.png; done
+          xcrun simctl spawn $U launchctl list | grep -i glowgates && echo "STILL RUNNING" || echo "NOT RUNNING"
+          xcrun simctl spawn $U log show --last 3m --predicate 'process CONTAINS "Glow" OR process CONTAINS "Unity"' --style compact 2>/dev/null | grep -iE "scene|fail|exception|crash" | head -20; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | head
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: sim, path: s, if-no-files-found: ignore }
