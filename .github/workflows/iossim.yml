@@ -27,6 +27,9 @@ jobs:
           pr.save
           RB
           ruby $RUNNER_TEMP/sw.rb || GEM_HOME=$(brew --prefix cocoapods)/libexec $(brew --prefix ruby)/bin/ruby $RUNNER_TEMP/sw.rb
+          # the ad plugin ships device code only: mark its arm64 objects as simulator code (test build only)
+          A=$(find "$PWD/Libraries" -name 'unity-plugin-library.a' | head -1); T=$RUNNER_TEMP/o; mkdir $T; lipo -thin arm64 "$A" -output $T/t.a 2>/dev/null || cp "$A" $T/t.a
+          (cd $T && ar x t.a && chmod 644 *.o && for f in *.o; do xcrun vtool -set-build-version 7 15.0 27.0 -replace -output $f $f; done && libtool -static -o new.a *.o) && cp $T/new.a "$A"; ls $T/*.o | wc -l; ar t $T/t.a | wc -l
           pod install --repo-update | tail -3; set -o pipefail
           xcodebuild -workspace Unity-iPhone.xcworkspace -scheme Unity-iPhone -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath $RUNNER_TEMP/dd ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build 2>&1 | tee $RUNNER_TEMP/b.log | grep -E "error:|BUILD" | tail -30 || { grep -nE -A30 "Undefined symbols|^ld: |building for" $RUNNER_TEMP/b.log | cut -c1-300 | head -90; exit 1; }
       - name: Start on iOS 27
