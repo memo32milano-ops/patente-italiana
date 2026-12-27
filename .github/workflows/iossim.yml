@@ -28,7 +28,7 @@ jobs:
           RB
           ruby $RUNNER_TEMP/sw.rb || GEM_HOME=$(brew --prefix cocoapods)/libexec $(brew --prefix ruby)/bin/ruby $RUNNER_TEMP/sw.rb
           pod install --repo-update | tail -3; set -o pipefail
-          xcodebuild -workspace Unity-iPhone.xcworkspace -scheme Unity-iPhone -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath $RUNNER_TEMP/dd ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build 2>&1 | tee $RUNNER_TEMP/b.log | grep -E "error:|BUILD" | tail -30
+          xcodebuild -workspace Unity-iPhone.xcworkspace -scheme Unity-iPhone -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath $RUNNER_TEMP/dd ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build 2>&1 | tee $RUNNER_TEMP/b.log | grep -E "error:|BUILD" | tail -30 || { grep -nE -A30 "Undefined symbols|^ld: |building for" $RUNNER_TEMP/b.log | cut -c1-300 | head -90; exit 1; }
       - name: Start on iOS 27
         run: |
           APP=$(find $RUNNER_TEMP/dd/Build/Products -maxdepth 2 -name '*.app' | head -1); plutil -extract DTSDKName raw $APP/Info.plist
