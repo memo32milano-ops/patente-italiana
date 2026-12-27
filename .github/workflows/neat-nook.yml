@@ -1,5 +1,5 @@
 # Builds a private Unity project. The source travels encrypted: the runner makes a one-time key, nothing readable is stored here.
-name: Neat Nook build
+name: Glow Gates build
 on: { push: { branches: [ neat-nook-ci ] } }
 permissions: { contents: write }
 concurrency: { group: unity-editor, cancel-in-progress: false }
