@@ -1,0 +1,14 @@
+name: Glow Gates on Google Play
+on: { push: { branches: [ neat-nook-ci ], paths: [ store_go.txt ] } }
+permissions: { actions: read, contents: read }
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          read -r RUN STEPS < store_go.txt; echo "STEPS=$STEPS" >> $GITHUB_ENV
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n GlowGates-aab -D aab; pip install -q google-api-python-client google-auth
+      - env: { PLAY_JSON: '${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}' }
+        run: python3 store/play.py $STEPS
