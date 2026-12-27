@@ -1,12 +1,12 @@
 # Builds a private Unity project. The source travels encrypted: the runner makes a one-time key, nothing readable is stored here.
 name: Glow Gates build
-on: { push: { branches: [ neat-nook-ci ] } }
+on: { push: { branches: [ neat-nook-ci ], paths: [ stamp.txt ] } }
 permissions: { contents: write }
 concurrency: { group: unity-editor, cancel-in-progress: false }
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 110
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
       - uses: jlumbroso/free-disk-space@v1.3.1
@@ -32,22 +32,53 @@ jobs:
         uses: game-ci/unity-builder@v4
         env: { UNITY_LICENSE: '${{ secrets.UNITY_LICENSE }}', UNITY_EMAIL: '${{ secrets.UNITY_EMAIL }}', UNITY_PASSWORD: '${{ secrets.UNITY_PASSWORD }}' }
         with: { projectPath: project, targetPlatform: Android, buildMethod: ProjectBuilder.Apk, versioning: None, allowDirtyBuild: true }
-      - name: Prepare plugin check
-        if: contains(env.WANT, 'plugins')
+      - name: Store edition with the ad and purchase plugins
+        if: contains(env.WANT, 'aab') || contains(env.WANT, 'ios')
         run: |
-          mkdir p2 && sudo cp -r project/Assets project/Packages project/ProjectSettings p2/ && sudo chown -R $(id -u) p2
+          mkdir p2 && sudo cp -r project/Assets project/Packages project/ProjectSettings project/version.txt p2/ && sudo chown -R $(id -u) p2
+          rm -rf p2/Assets/GlowGates/Scenes p2/Assets/GlowGates/Data p2/Assets/GlowGates/Prefabs
           python3 - <<'P'
-          import json,re
+          import json
           p='p2/Packages/manifest.json'; m=json.load(open(p)); m['scopedRegistries']=[{"name":"o","url":"https://package.openupm.com","scopes":["com.google"]}]
-          m['dependencies'].update({"com.google.ads.mobile":"10.4.2","com.unity.purchasing":"4.12.2"}); json.dump(m,open(p,'w'))
-          p='p2/ProjectSettings/ProjectSettings.asset'; t=open(p).read(); t=re.sub(r'scriptingDefineSymbols:.*?\n(?=  \w)','scriptingDefineSymbols:\n    Android: GLOWGATES_ADMOB\n',t,flags=re.S); open(p,'w').write(t)
+          m['dependencies'].update({"com.google.ads.mobile":"10.4.2","com.unity.purchasing":"4.15.1"}); json.dump(m,open(p,'w'))
+          open('p2/ProjectSettings/GvhProjectSettings.xml','w').write('<?xml version="1.0" encoding="utf-8"?>\n<projectSettings>\n'+''.join(f'  <projectSetting name="{n}" value="{v}" />\n' for n,v in [("Google.IOSResolver.AutoPodToolInstallInEditorEnabled","False"),("Google.IOSResolver.CocoapodsIntegrationMethod","0"),("Google.IOSResolver.PodfileEnabled","False"),("GooglePlayServices.AutoResolutionEnabled","False"),("GooglePlayServices.AutoResolveOnBuild","False"),("GooglePlayServices.AutoResolverEnabled","False"),("GooglePlayServices.PromptBeforeAutoResolution","False")])+'</projectSettings>\n')
           P
-      - name: Plugin check
-        if: contains(env.WANT, 'plugins')
-        continue-on-error: true
+      - name: Store AAB
+        if: contains(env.WANT, 'aab')
         uses: game-ci/unity-builder@v4
         env: { UNITY_LICENSE: '${{ secrets.UNITY_LICENSE }}', UNITY_EMAIL: '${{ secrets.UNITY_EMAIL }}', UNITY_PASSWORD: '${{ secrets.UNITY_PASSWORD }}' }
-        with: { projectPath: p2, targetPlatform: Android, buildMethod: ProjectBuilder.CompileOnly, versioning: None, allowDirtyBuild: true }
+        with:
+          projectPath: p2
+          targetPlatform: Android
+          buildName: GlowGates
+          buildsPath: store
+          androidExportType: androidAppBundle
+          androidKeystoreName: upload.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+          androidTargetSdkVersion: AndroidApiLevel36
+          buildMethod: ProjectBuilder.StoreAndroid
+          versioning: None
+          allowDirtyBuild: true
+      - uses: actions/upload-artifact@v4
+        if: contains(env.WANT, 'aab')
+        with: { name: GlowGates-aab, path: store/Android/*.aab, retention-days: 30 }
+      - name: Store Xcode project
+        if: contains(env.WANT, 'ios')
+        uses: game-ci/unity-builder@v4
+        env: { UNITY_LICENSE: '${{ secrets.UNITY_LICENSE }}', UNITY_EMAIL: '${{ secrets.UNITY_EMAIL }}', UNITY_PASSWORD: '${{ secrets.UNITY_PASSWORD }}' }
+        with: { projectPath: p2, targetPlatform: iOS, buildName: GlowGates, buildsPath: store, buildMethod: ProjectBuilder.StoreIos, versioning: None, allowDirtyBuild: true }
+      - name: Encrypt the Xcode project
+        if: contains(env.WANT, 'ios')
+        env: { K: '${{ secrets.ASC_KEY_P8 }}' }
+        run: |
+          printf '%s' "$K" | shasum -a 256 | cut -d' ' -f1 > /tmp/kx; sudo chown -R $(id -u) store
+          tar cz -C store/iOS . | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass file:/tmp/kx -out xcode.bin; ls -la xcode.bin
+      - uses: actions/upload-artifact@v4
+        if: contains(env.WANT, 'ios')
+        with: { name: GlowGates-xcode, path: xcode.bin, retention-days: 30 }
       - name: Send the encrypted result
         if: always()
         run: |
