@@ -218,13 +218,13 @@ def store():
             'included': [{'type': 'appPrices', 'id': '${p0}', 'attributes': {'startDate': None},
                           'relationships': {'appPricePoint': rel('appPricePoints', free)}}]}, quiet=True)
     # Games need a local licence number in mainland China and Vietnam: left out
-    terr = [t['id'] for t in pages('/v1/territories') if t['id'] not in ('CHN', 'VNM')]
-    inc = [{'type': 'territoryAvailabilities', 'id': f'${{t{i}}}', 'attributes': {'available': True},
+    OUT = ('CHN', 'VNM'); terr = [t['id'] for t in pages('/v1/territories')]
+    inc = [{'type': 'territoryAvailabilities', 'id': f'${{t{i}}}', 'attributes': {'available': t not in OUT},
             'relationships': {'territory': rel('territories', t)}} for i, t in enumerate(terr)]
     call('POST', '/v2/appAvailabilities', {'data': {'type': 'appAvailabilities', 'attributes': {'availableInNewTerritories': True},
          'relationships': {'app': rel('apps', app), 'territoryAvailabilities': {'data': [{'type': 'territoryAvailabilities', 'id': x['id']} for x in inc]}}},
          'included': inc}, quiet=True)
-    print('price free, territories', len(terr))
+    print('price free, territories', len(terr) - 2)
 
     vers = pages(f'/v1/apps/{app}/appStoreVersions', {'filter[platform]': 'IOS'})
     ver = next((v for v in vers if v['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION', 'READY_FOR_REVIEW', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')), None)
