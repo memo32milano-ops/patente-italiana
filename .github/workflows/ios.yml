@@ -1,0 +1,51 @@
+name: Glow Gates iPhone
+on: { push: { branches: [ neat-nook-ci ], paths: [ ios_go.txt ] } }
+permissions: { actions: read, contents: read }
+env: { BUNDLE_ID: com.memo.glowgates, TEAM_ID: 2LVABXTZQN, APP_STORE_CONNECT_ISSUER_ID: f006bddd-6898-407b-9bea-5ec64d732a1e, APP_STORE_CONNECT_KEY_IDENTIFIER: 85Z32QPP5D }
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer"; xcodebuild -version
+          pip3 install --break-system-packages codemagic-cli-tools >/dev/null
+      - name: Xcode project and certificate key
+        env: { K: '${{ secrets.ASC_KEY_P8 }}', GH_TOKEN: '${{ github.token }}' }
+        run: |
+          read -r RUN UP < ios_go.txt; echo "UP=$UP" >> $GITHUB_ENV
+          printf '%s' "$K" | shasum -a 256 | cut -d' ' -f1 > $RUNNER_TEMP/kx
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n GlowGates-xcode -D dl; mkdir xc
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass file:$RUNNER_TEMP/kx -in dl/xcode.bin | tar xz -C xc
+          echo "PROJ=$(dirname "$(find "$PWD/xc" -maxdepth 4 -type d -name Unity-iPhone.xcodeproj | head -1)")" >> $GITHUB_ENV
+          git fetch -q --depth 1 origin permis-france; git show FETCH_HEAD:store/ios/signing/cert_key.pem.enc > c.enc
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in c.enc -out $RUNNER_TEMP/cert_key.pem -pass file:$RUNNER_TEMP/kx
+      - name: Signing
+        env: { APP_STORE_CONNECT_PRIVATE_KEY: '${{ secrets.ASC_KEY_P8 }}' }
+        run: |
+          app-store-connect bundle-ids list --bundle-id-identifier "$BUNDLE_ID" --strict-match-identifier 2>/dev/null | grep -q "$BUNDLE_ID" || app-store-connect bundle-ids create "$BUNDLE_ID" --name "Glow Gates" --platform IOS
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --certificate-key=@file:$RUNNER_TEMP/cert_key.pem --create
+          keychain add-certificates; cd "$PROJ" && xcode-project use-profiles --project Unity-iPhone.xcodeproj
+      - name: Version
+        run: |
+          cd "$PROJ"; BN=$(date -u +%y%m%d%H%M)
+          F=$(find . -path "*UnityRuntime.framework/Info.plist" | head -1); [ -n "$F" ] && { /usr/libexec/PlistBuddy -c "Set :MinimumOSVersion 15.0" "$F" || /usr/libexec/PlistBuddy -c "Add :MinimumOSVersion string 15.0" "$F"; }
+          sed -i '' -E "s/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+/IPHONEOS_DEPLOYMENT_TARGET = 15.0/g" Unity-iPhone.xcodeproj/project.pbxproj
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.0.0" -c "Set :CFBundleVersion $BN" Info.plist; echo "build $BN"
+      - name: Archive
+        run: |
+          cd "$PROJ" && pod install --repo-update && xcode-project build-ipa --workspace Unity-iPhone.xcworkspace --scheme Unity-iPhone --config Release --archive-xcargs "ARCHS=arm64 DEVELOPMENT_TEAM=$TEAM_ID"
+          cp build/ios/ipa/*.ipa $GITHUB_WORKSPACE/GlowGates.ipa; cd $GITHUB_WORKSPACE; ls -la *.ipa; mkdir u; unzip -q GlowGates.ipa -d u
+          P=$(ls -d u/Payload/*.app); plutil -extract GADApplicationIdentifier raw $P/Info.plist; plutil -extract CFBundleIdentifier raw $P/Info.plist; plutil -extract MinimumOSVersion raw $P/Info.plist; codesign -dv $P 2>&1 | grep -i team; find $P -name PrivacyInfo.xcprivacy | head; ls $P/Frameworks
+      - uses: actions/upload-artifact@v4
+        with: { name: GlowGates-ipa, path: GlowGates.ipa, retention-days: 30 }
+      - name: Upload to App Store Connect
+        if: env.UP == 'upload'
+        env: { APP_STORE_CONNECT_PRIVATE_KEY: '${{ secrets.ASC_KEY_P8 }}' }
+        run: app-store-connect publish --path GlowGates.ipa
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: xcodebuild-logs, path: /tmp/xcodebuild_logs, if-no-files-found: ignore }
