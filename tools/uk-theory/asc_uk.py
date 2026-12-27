@@ -2,7 +2,7 @@
 
   python3 tools/uk-theory/asc_uk.py status            what exists (bundle id, app, products, versions, builds)
   python3 tools/uk-theory/asc_uk.py bundle            registers the bundle id (the app record itself is made in App Store Connect)
-  python3 tools/uk-theory/asc_uk.py products          in-app purchases + monthly subscription (ids with prefix fs_, pay once 14.99 EUR and monthly 6.99 EUR)
+  python3 tools/uk-theory/asc_uk.py products          in-app purchases + monthly subscription (ids with prefix uk_, pay once 14.99 EUR and monthly 6.99 EUR)
   python3 tools/uk-theory/asc_uk.py store --build=N [--no-submit]
                                                            store page, screenshots, review details, build, submission
   python3 tools/uk-theory/asc_uk.py store --no-build  only the store page (texts, prices, age rating, review details)
@@ -119,21 +119,21 @@ def bundle():
     for b in have.get('data', []):
         if b['attributes']['identifier'] == BUNDLE:
             print('bundle id exists', b['id']); return
-    r = call('POST', '/v1/bundleIds', {'data': {'type': 'bundleIds', 'attributes': {'identifier': BUNDLE, 'name': 'UkTheory Deutschland', 'platform': 'IOS'}}})
+    r = call('POST', '/v1/bundleIds', {'data': {'type': 'bundleIds', 'attributes': {'identifier': BUNDLE, 'name': 'Theory Ready UK', 'platform': 'IOS'}}})
     print('bundle id registered' if r else 'BUNDLE ID NOT REGISTERED (see error)', (r or {}).get('data', {}).get('id'))
 
 
 # ------------------------------------------------------------------ products
-LOCALES = ('de-DE', 'en-US', 'ar-SA')
-L = {  # product id: (de, en, ar) display names (max 30) and descriptions (max 45)
-    'fs_premium_lifetime': (('Premium, einmal zahlen', 'Premium, pay once', 'Premium دفعة واحدة'),
-                            ('Alle Themen, Prüfungen und 3D. Kein Abo', 'All topics, exams and 3D. No subscription', 'كل المواضيع والامتحانات و3D دون اشتراك')),
-    'fs_premium_monthly': (('Premium monatlich', 'Premium monthly', 'Premium شهري'),
-                           ('Alle Themen, Prüfungen und 3D-Fahren', 'All topics, exams and 3D driving', 'كل المواضيع والامتحانات والقيادة 3D')),
+LOCALES = ('en-GB', 'en-US', 'ar-SA', 'pl', 'ro')
+D = ('All topics, tests and 3D hazard clips', 'All topics, tests and 3D hazard clips', 'كل المواضيع والامتحانات ومشاهد 3D', 'Wszystkie tematy, testy i klipy 3D', 'Toate temele, testele și clipurile 3D')
+L = {  # product id: display names (max 30) and descriptions (max 45), one per locale
+    'uk_premium_lifetime': (('Premium, pay once', 'Premium, pay once', 'Premium دفعة واحدة', 'Premium, płatność raz', 'Premium, plată unică'), D),
+    'uk_premium_monthly': (('Premium monthly', 'Premium monthly', 'Premium شهري', 'Premium miesięcznie', 'Premium lunar'), D),
+    'uk_premium_yearly': (('Premium yearly', 'Premium yearly', 'Premium سنوي', 'Premium rocznie', 'Premium anual'), D),
 }
-ONE_TIME = [('fs_premium_lifetime', 'NON_CONSUMABLE', '14.99')]
-GROUP = ('Premium Führerschein', [('fs_premium_monthly', 'ONE_MONTH', '6.99', True)])
-BASE = 'DEU'
+ONE_TIME = [('uk_premium_lifetime', 'NON_CONSUMABLE', '9.99')]
+GROUP = ('Premium UK Theory', [('uk_premium_yearly', 'ONE_YEAR', '7.99', True), ('uk_premium_monthly', 'ONE_MONTH', '3.99', True)])
+BASE = 'GBR'
 
 
 def products():
@@ -217,13 +217,14 @@ def products():
 
 # ------------------------------------------------------------------ store page + submission
 META = json.load(open(os.path.join(STORE, 'appstore.json'), encoding='utf-8'))
-MAIN = 'de-DE'
-NOTES = """Theory Ready UK is a study app for the German class B theory exam, for people who prefer to study in their own language.
-No account or login is needed: open the app, choose a language, then use Study, Exam, Review and the other tiles.
-All questions, pictures, lessons and explanations were written for this app from the German road traffic laws (StVO, FeV, StVZO, StVG). They are not the official question catalogue. The app says so on the store page, on the home screen and in Settings > Information, and the exam is labelled "Übung, keine amtliche Prüfung".
-What is specific to this app: the German exam rules (30 questions, 110 points, at most 10 error points, two wrong 5-point questions fail, typed number answers, marking and overview), 180 original questions and 26 lessons on German law.
-Translations: German and Arabic questions and German, English and Arabic lessons are bundled; other languages are machine-translated on the device with Google ML Kit (the language model downloads once, then it works offline).
-In-app purchases: Premium pay-once (non-consumable) and a monthly subscription with a 3-day free trial for new subscribers. Restore purchases is on the purchase screen, which also shows price, length, renewal terms and links to the Terms of Use (Apple standard EULA) and the Privacy Policy.
+MAIN = 'en-GB'
+NOTES = """Theory Ready UK is a study app for the UK car theory test.
+No account or login is needed: open the app, choose a language, then use Study, Theory test simulator, Hazard perception and the other tiles.
+All questions, pictures, lessons, explanations and 3D clips were made for this app. They are not DVSA questions or clips, and the app says on the store page, on the home screen and in Settings > About that it is independent and not made, approved or endorsed by the DVSA or the UK Government.
+What is specific to this app: a hazard perception trainer that builds every clip live in 3D (14 kinds of hazard, scored 5 to 1, replay with the scoring window, 14-clip mock test with a pass mark of 44/75), the 50-question / 57-minute test with three questions about a silent video, 280 own questions, 19 lessons and a 3D driving mode on the left side of the road.
+Hazard perception: tap the picture when a hazard starts to develop.
+Translations: English and Arabic interface texts are bundled; other languages are machine-translated on the device with Google ML Kit (the language model downloads once, then it works offline).
+In-app purchases: Premium pay-once (non-consumable), a monthly and a yearly subscription with a 3-day free trial for new subscribers. Restore purchases is on the purchase screen, which also shows price, length, renewal terms and links to the Terms of Use (Apple standard EULA) and the Privacy Policy.
 The app has no ads and no tracking.
 Contact: memo32milano@gmail.com"""
 
@@ -289,7 +290,7 @@ def store():
                           'relationships': {'appPricePoint': rel('appPricePoints', free)}}]}, quiet=True)
     # China mainland needs a security assessment and an AIGC filing before App Review accepts the app: left out
     terr = [t['id'] for t in pages('/v1/territories')]   # Apple wants every territory listed; China is listed as not available
-    inc = [{'type': 'territoryAvailabilities', 'id': f'${{t{i}}}', 'attributes': {'available': t != 'CHN'},
+    inc = [{'type': 'territoryAvailabilities', 'id': f'${{t{i}}}', 'attributes': {'available': t not in ('CHN', 'VNM')},
             'relationships': {'territory': rel('territories', t)}} for i, t in enumerate(terr)]
     call('POST', '/v2/appAvailabilities', {'data': {'type': 'appAvailabilities', 'attributes': {'availableInNewTerritories': True},
          'relationships': {'app': rel('apps', app), 'territoryAvailabilities': {'data': [{'type': 'territoryAvailabilities', 'id': x['id']} for x in inc]}}},
@@ -315,7 +316,7 @@ def store():
     print('version texts', list(vlocs))
 
     # screenshots: one set per language (de: German screens, ar: Arabic screens, the others: German)
-    for loc, folder in ((MAIN, 'de'), ('en-US', 'de'), ('ar-SA', 'ar')):
+    for loc, folder in ((MAIN, 'en'), ('en-US', 'en'), ('pl', 'en'), ('ro', 'en'), ('ar-SA', 'ar')):
         shots = sorted(glob.glob(os.path.join(STORE, 'shots', folder, '*.png')))
         if not shots or loc not in vlocs: continue
         lid = vlocs[loc]['id']
@@ -352,7 +353,7 @@ def store():
     print('review details', 'contact copied' if contact else 'NO CONTACT FOUND')
 
     pay = os.path.join(STORE, 'review', 'paywall.png')
-    iaps = [i for i in pages(f'/v1/apps/{app}/inAppPurchasesV2') if i['attributes']['productId'].startswith('fs_')]
+    iaps = [i for i in pages(f'/v1/apps/{app}/inAppPurchasesV2') if i['attributes']['productId'].startswith('uk_')]
     for i in iaps:
         iid = i['id']
         call('PATCH', f'/v2/inAppPurchases/{iid}', {'data': {'type': 'inAppPurchases', 'id': iid, 'attributes': {
@@ -377,7 +378,7 @@ def store():
 
     # a fresh review screenshot needs a moment before the purchases leave MISSING_METADATA
     def fresh():
-        a = [i for i in pages(f'/v1/apps/{app}/inAppPurchasesV2') if i['attributes']['productId'].startswith('fs_')]
+        a = [i for i in pages(f'/v1/apps/{app}/inAppPurchasesV2') if i['attributes']['productId'].startswith('uk_')]
         b = [s for g in pages(f'/v1/apps/{app}/subscriptionGroups') for s in pages(f"/v1/subscriptionGroups/{g['id']}/subscriptions")]
         return a, b
     for t in range(20):

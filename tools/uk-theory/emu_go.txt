@@ -16,5 +16,5 @@ study en
 driveview en
 drive ar
 paywall en
-way en
 hzresult en
+way en

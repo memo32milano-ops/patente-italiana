@@ -92,7 +92,7 @@ jobs:
   shots:
     needs: [plan, export]
     if: always() && needs.plan.outputs.shots == 'true' && needs.export.result != 'failure' && needs.export.result != 'cancelled'
-    runs-on: macos-15
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -120,7 +120,7 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
           xcrun simctl install "$UDID" "$APP"
           mkdir -p raw
-          for s in home:de exam:de study:de chapters:de drive:de paywall:de home:ar exam:ar study:ar paywall:ar langs:de; do
+          for s in hz_zebra:en hz_sideroad:en exam:en study:en driveview:en home:en overview:en hzresult:en paywall:en home:ar hazard:ar study:ar; do
             IFS=: read -r page lang <<< "$s"
             xcrun simctl terminate "$UDID" $BUNDLE_ID || true
             SIMCTL_CHILD_PA_SHOT=$page SIMCTL_CHILD_PA_LANG=$lang SIMCTL_CHILD_PA_COURSE=b xcrun simctl launch "$UDID" $BUNDLE_ID
@@ -139,13 +139,13 @@ jobs:
   release:
     needs: [plan, export, asc]
     if: always() && needs.plan.outputs.release == 'true' && needs.export.result != 'failure' && needs.export.result != 'cancelled'
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - name: Xcode 26
+      - name: Xcode 27
         run: |
-          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          X=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
           [ -z "$X" ] && X=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
           sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
       - name: Tools

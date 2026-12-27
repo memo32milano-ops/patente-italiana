@@ -3,9 +3,9 @@ listed in tools/uk-theory/play_go.txt:
   status   - what is on Play now (tracks, products)
   upload   - uploads the newest AAB (folder aab/) to the internal testing track
              (a never-published app only accepts draft releases: then it is rolled out from Play Console)
-  products - two products: pay once (14.99 EUR) and monthly (6.99 EUR, with the free-trial offer copied from Patente Italiana)
-  listing  - store listing from store/uk-theory/listing.json (de-DE default, en-US, ar): texts, icon, feature graphic,
-             phone screenshots from store/uk-theory/play/<de|ar>/*.jpg
+  products - pay once 9.99 GBP, monthly 3.99 GBP, yearly 7.99 GBP
+  listing  - store listing from store/uk-theory/listing.json (en-GB default, en-US, ar, pl, ro): texts, icon, feature graphic,
+             phone screenshots from store/uk-theory/play/<en|ar>/*.jpg
 """
 import os, sys, json, copy, glob
 from google.oauth2 import service_account
@@ -20,23 +20,23 @@ AP = build('androidpublisher', 'v3', credentials=creds, cache_discovery=False)
 E = AP.edits()
 M = AP.monetization()
 
-# store texts of the products (de-DE = default language of the app)
+# store texts of the products (en-GB = default language of the app)
+def tx(en, ar, pl, ro): return {'en-GB': en, 'en-US': en, 'ar': ar, 'pl-PL': pl, 'ro': ro}
 TEXT = {
- 'premium_lifetime': {'de-DE': ('Premium, einmal zahlen', 'Alle Themen und Lektionen, unbegrenzte Prüfungen, 3D-Fahren und Audio. Kein Abo.'),
-                      'en-US': ('Premium, pay once', 'All topics and lessons, unlimited exams, 3D driving and audio. No subscription.'),
-                      'ar': ('Premium دفعة واحدة', 'كل المواضيع والدروس وامتحانات بلا حدود وقيادة 3D وصوت. دون اشتراك.')},
- 'premium_monthly': {'de-DE': ('Premium monatlich', 'Alle Themen, unbegrenzte Prüfungen, 3D-Fahren und Audio.'),
-                     'en-US': ('Premium monthly', 'All topics, unlimited exams, 3D driving and audio.'),
-                     'ar': ('Premium شهري', 'كل المواضيع وامتحانات بلا حدود وقيادة 3D وصوت.')},
+ 'premium_lifetime': tx(('Premium, pay once', 'All topics, unlimited tests and 3D hazard clips. No subscription.'), ('Premium دفعة واحدة', 'كل المواضيع وامتحانات ومشاهد 3D بلا حدود. دون اشتراك.'), ('Premium, płatność raz', 'Wszystkie tematy, testy i klipy 3D bez limitu. Bez subskrypcji.'), ('Premium, plată unică', 'Toate temele, teste și clipuri 3D nelimitate. Fără abonament.')),
+ 'premium_monthly': tx(('Premium monthly', 'All topics, unlimited tests and 3D hazard clips.'), ('Premium شهري', 'كل المواضيع وامتحانات ومشاهد 3D بلا حدود.'), ('Premium miesięcznie', 'Wszystkie tematy, testy i klipy 3D bez limitu.'), ('Premium lunar', 'Toate temele, teste și clipuri 3D nelimitate.')),
+ 'premium_yearly': tx(('Premium yearly', 'All topics, unlimited tests and 3D hazard clips.'), ('Premium سنوي', 'كل المواضيع وامتحانات ومشاهد 3D بلا حدود.'), ('Premium rocznie', 'Wszystkie tematy, testy i klipy 3D bez limitu.'), ('Premium anual', 'Toate temele, teste și clipuri 3D nelimitate.')),
 }
 ONE_TIME = ['premium_lifetime']
-SUBS = ['premium_monthly']
-EUR = {'premium_lifetime': (14, 990000000), 'premium_monthly': (6, 990000000)}   # German prices; other countries are converted by Google
+SUBS = ['premium_monthly', 'premium_yearly']
+TPL = {'premium_monthly': 'premium_monthly', 'premium_yearly': 'pro_yearly'}   # which product of Patente Italiana is the template
+CUR = 'GBP'
+EUR = {'premium_lifetime': (9, 990000000), 'premium_monthly': (3, 990000000), 'premium_yearly': (7, 990000000)}   # British prices; Google converts the others
 
 
 def regional(pid):
     u, n = EUR[pid]
-    return M.convertRegionPrices(packageName=PKG, body={'price': {'currencyCode': 'EUR', 'units': str(u), 'nanos': n}}).execute()
+    return M.convertRegionPrices(packageName=PKG, body={'price': {'currencyCode': CUR, 'units': str(u), 'nanos': n}}).execute()
 
 
 def set_prices(configs, conv):
@@ -68,9 +68,9 @@ def listing():
                               media_body=MediaFileUpload(f, mimetype=mime)).execute()
         print('images', lang, kind, len(files))
 
-    put('de-DE', 'icon', [os.path.join(STORE, 'icon512.png')], 'image/png')
-    put('de-DE', 'featureGraphic', [os.path.join(STORE, 'feature.jpg')], 'image/jpeg')
-    for folder, lang in (('de', 'de-DE'), ('ar', 'ar')):
+    put('en-GB', 'icon', [os.path.join(STORE, 'icon512.png')], 'image/png')
+    put('en-GB', 'featureGraphic', [os.path.join(STORE, 'feature.jpg')], 'image/jpeg')
+    for folder, lang in (('en', 'en-GB'), ('en', 'en-US'), ('en', 'pl-PL'), ('en', 'ro'), ('ar', 'ar')):
         shots = sorted(glob.glob(os.path.join(STORE, 'play', folder, '*.jpg')))
         if shots:
             put(lang, 'phoneScreenshots', shots, 'image/jpeg')
@@ -119,7 +119,7 @@ def upload():
     b = E.bundles().upload(packageName=PKG, editId=eid, media_body=MediaFileUpload(aabs[0], mimetype='application/octet-stream', resumable=True)).execute()
     vc = str(b['versionCode'])
     print('bundle uploaded, versionCode', vc)
-    notes = [{'language': 'de-DE', 'text': "Erste Testversion."}]
+    notes = [{'language': 'en-GB', 'text': "First test version."}]
     release = {'name': '1.0.0 (' + vc + ')', 'versionCodes': [vc], 'releaseNotes': notes}
     for st in ('completed', 'draft'):
         try:
@@ -139,9 +139,8 @@ def production():
     eid = E.insert(packageName=PKG, body={}).execute()['id']
     t = E.tracks().get(packageName=PKG, editId=eid, track='internal').execute()
     vc = max(int(v) for r in t['releases'] for v in r['versionCodes'])
-    notes = [{'language': 'de-DE', 'text': 'Erste Version: Prüfungssimulation, 180 Übungsfragen, 26 Lektionen, Übersetzung und 3D-Fahrmodus.'},
-             {'language': 'en-US', 'text': 'First version: exam simulation, 180 practice questions, 26 lessons, translation and 3D driving.'},
-             {'language': 'ar', 'text': 'أول نسخة: امتحان تجريبي و180 سؤال تدريب و26 درس وترجمة وقيادة 3D.'}]
+    n = 'First version: 50-question mock tests, 280 own questions, 19 lessons and new 3D hazard perception clips every time.'
+    notes = [{'language': l, 'text': n} for l in ('en-GB', 'en-US')] + [{'language': 'ar', 'text': 'أول نسخة: امتحانات من 50 سؤال و280 سؤال تدريب و19 درس ومشاهد مخاطر 3D جديدة كل مرة.'}]
     for st in ('completed', 'draft'):
         try:
             E.tracks().update(packageName=PKG, editId=eid, track='production', body={'track': 'production', 'releases': [
@@ -176,8 +175,8 @@ def products():
             if pid in have:
                 print(pid, 'already exists'); done.add(pid); continue
             u, n = EUR[pid]
-            body = {'packageName': PKG, 'sku': pid, 'status': 'active', 'purchaseType': 'managedUser', 'defaultPrice': {'currency': 'EUR', 'priceMicros': str(u * 1000000 + n // 1000)},
-                    'defaultLanguage': 'de-DE', 'listings': listings_legacy(pid)}
+            body = {'packageName': PKG, 'sku': pid, 'status': 'active', 'purchaseType': 'managedUser', 'defaultPrice': {'currency': CUR, 'priceMicros': str(u * 1000000 + n // 1000)},
+                    'defaultLanguage': 'en-GB', 'listings': listings_legacy(pid)}
             AP.inappproducts().insert(packageName=PKG, body=body, autoConvertMissingPrices=True).execute()
             print('created', pid, body['defaultPrice']); done.add(pid)
     except HttpError as e:
@@ -216,7 +215,7 @@ def products():
             if e.resp.status != 404:
                 print(pid, short(e)); continue
         try:
-            tpl = S.get(packageName=SRC, productId=pid).execute()
+            tpl = S.get(packageName=SRC, productId=TPL[pid]).execute()
             bps = []
             for bp in tpl['basePlans']:
                 n = {k: copy.deepcopy(v) for k, v in bp.items() if k not in ('state',)}
@@ -237,10 +236,10 @@ def products():
             for bp in bps:
                 S.basePlans().activate(packageName=PKG, productId=pid, basePlanId=bp['basePlanId'], body={}).execute()
                 print('activated base plan', bp['basePlanId'])
-                offers = S.basePlans().offers().list(packageName=SRC, productId=pid, basePlanId=bp['basePlanId']).execute().get('subscriptionOffers', [])
+                offers = S.basePlans().offers().list(packageName=SRC, productId=TPL[pid], basePlanId=bp['basePlanId']).execute().get('subscriptionOffers', [])
                 for o in offers:
                     ob = {k: copy.deepcopy(v) for k, v in o.items() if k not in ('state',)}
-                    ob['packageName'] = PKG
+                    ob['packageName'] = PKG; ob['productId'] = pid
                     try:
                         S.basePlans().offers().create(packageName=PKG, productId=pid, basePlanId=bp['basePlanId'], offerId=o['offerId'], body=ob, regionsVersion_version=rv).execute()
                         if o.get('state') == 'ACTIVE':
