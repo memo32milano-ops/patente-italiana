@@ -154,7 +154,8 @@ namespace PatenteArabo
             m = new Material(Template(ref _sign, "PatenteArabo/Mat_Sign", "Universal Render Pipeline/Unlit"));
             var tex = SignFactory.GetTexture(id);
             m.mainTexture = tex;
-            if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex);
+            if (m.HasProperty("_BaseMap")) { m.SetTexture("_BaseMap", tex); m.SetTextureScale("_BaseMap", new Vector2(-1, 1)); m.SetTextureOffset("_BaseMap", new Vector2(1, 0)); }
+            m.mainTextureScale = new Vector2(-1, 1); m.mainTextureOffset = new Vector2(1, 0);   // the world is shown as a mirror image
             m.color = Color.white;
             Cache[key] = m;
             return m;
@@ -452,15 +453,16 @@ namespace PatenteArabo
         readonly LinkedList<(float z, GameObject go)> _chunks = new LinkedList<(float, GameObject)>();
         float _nextZ = -80f;
         public float BuiltTo => _nextZ;
-        readonly System.Random _rnd = new System.Random(7);
+        readonly System.Random _rnd;
 
         static readonly Color[] Facades =
         {
-            Theme.Hex("E7A3A8"), Theme.Hex("F1B98F"), Theme.Hex("F4D06F"), Theme.Hex("C9B3DD"), Theme.Hex("E9C79A"), Theme.Hex("F2DFC2"), Theme.Hex("DDA77B"), Theme.Hex("F3C6A5")
+            Theme.Hex("A4553F"), Theme.Hex("B5684C"), Theme.Hex("8F4A3A"), Theme.Hex("D9CDB8"), Theme.Hex("C07A58"), Theme.Hex("E6DECF"), Theme.Hex("9C5B49"), Theme.Hex("C9B79A")
         };
 
-        public RoadBuilder(Transform root, System.Func<float, Biome> biomeAt, System.Func<float, float, bool> reserved)
+        public RoadBuilder(Transform root, System.Func<float, Biome> biomeAt, System.Func<float, float, bool> reserved, int seed = 7)
         {
+            _rnd = new System.Random(seed);
             _root = root;
             _biomeAt = biomeAt;
             _reserved = reserved;
@@ -484,6 +486,14 @@ namespace PatenteArabo
                 Object.Destroy(_chunks.First.Value.go);
                 _chunks.RemoveFirst();
             }
+        }
+
+        /// <summary>Removes the road and starts again at z (a clip watched a second time).</summary>
+        public void Restart(float z)
+        {
+            foreach (var c in _chunks) Object.Destroy(c.go);
+            _chunks.Clear();
+            _nextZ = Mathf.Floor(z / ChunkLen) * ChunkLen;
         }
 
         GameObject BuildChunk(float z0, Biome b)
@@ -546,7 +556,7 @@ namespace PatenteArabo
                     if (w < 4f) break;
                     if (!_reserved(z0 + z1 - 2f, z0 + z1 + w + 2f))
                     {
-                        int floors = _rnd.Next(4, 7);
+                        int floors = _rnd.Next(2, 4);
                         float fh = 3.3f, gh = 4.2f;
                         float h = gh + floors * fh - fh + 2.6f;
                         float d = R(10f, 14f);

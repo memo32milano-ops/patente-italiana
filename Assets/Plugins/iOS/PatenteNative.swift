@@ -57,7 +57,7 @@ private final class Speech: NSObject, AVSpeechSynthesizerDelegate {
 
 @_cdecl("pa_speak")
 public func pa_speak(_ text: UnsafePointer<CChar>?, _ rate: Float, _ id: Int32) {
-    var t = str(text), lang = "de-DE"
+    var t = str(text), lang = "en-GB"
     // "\u{1}ar\u{1}text" = read in that language; plain text = German
     if t.hasPrefix("\u{1}"), let e = t.dropFirst().firstIndex(of: "\u{1}") {
         lang = String(t[t.index(after: t.startIndex)..<e]); t = String(t[t.index(after: e)...])
@@ -86,7 +86,7 @@ public func pa_stop() {
 
 @_cdecl("pa_voice_available")
 public func pa_voice_available() -> Bool {
-    AVSpeechSynthesisVoice.speechVoices().contains { $0.language.hasPrefix("de") }
+    AVSpeechSynthesisVoice.speechVoices().contains { $0.language.hasPrefix("en") }
 }
 
 // ------------------------------------------------------------------ on-device translation (Google ML Kit, free, offline after the model download)

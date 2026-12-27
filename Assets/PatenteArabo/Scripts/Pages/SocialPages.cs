@@ -330,7 +330,7 @@ namespace PatenteArabo
                 var col = U.Col(card);
                 col.style.flexShrink = 1; col.style.marginLeft = 16;
                 U.It(col, s.it, "ex-text");
-                U.It(col, "Antwort " + s.Letters + " · Thema " + s.c, "small", "green");
+                U.It(col, "Answer " + s.Letters + " · Topic " + s.c, "small", "green");
             }
         }
     }
@@ -353,7 +353,7 @@ namespace PatenteArabo
                 {
                     var sheet = entry.ids.Select(Listato.Get).Where(x => x != null).ToList();
                     var ans = entry.ans.Select(a => Mathf.Max(0, a)).ToArray();
-                    App.I.Go(() => new ExamResultPage(sheet, ans, false, entry.seconds, ExamHistory.MaxOf(entry), entry.num));
+                    App.I.Go(() => new ExamResultPage(sheet, ans, false, entry.seconds, ExamHistory.MaxOf(entry)));
                 }, "card", pass ? "verdict-ok" : "verdict-ko");
                 row.style.flexDirection = FlexDirection.Row; row.style.alignItems = Align.Center;
                 U.It(row, pass ? "BESTANDEN" : "NICHT BESTANDEN", "h2").style.flexGrow = 1;

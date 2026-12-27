@@ -22,6 +22,8 @@ namespace PatenteArabo
         public bool IsNumber => !string.IsNullOrEmpty(z);
         public string f;    // figure id ("" = none)
         public string[] t;  // trap words found in the text
+        public string v;    // 3D video the question is about ("" = none), see HazardScene
+        public bool HasVideo => !string.IsNullOrEmpty(v);
         /// <summary>How many options are right (shown on the question like at the real exam since 2023).</summary>
         public int NRight { get { int n = 0; for (int x = k; x != 0; x >>= 1) n += x & 1; return n; } }
         public bool Right(int mask) => mask != 0 && mask == k;
@@ -134,6 +136,12 @@ namespace PatenteArabo
                 int want = mode.Quota != null ? mode.Quota(ch) : ch.exam;
                 if (want <= 0) continue;
                 var pool = Chapter(ch.n);
+                if (pool.Count > 0 && pool[0].HasVideo)   // three questions about one video
+                {
+                    var one = pool.GroupBy(s => s.v).OrderBy(g => g.All(s => Srs.Seen(s.id)) ? 1 : 0).ThenBy(_ => rnd.Next()).First();
+                    res.AddRange(one.Take(want));
+                    continue;
+                }
                 var usedQ = new HashSet<int>();
                 // prefer statements the learner has not seen yet
                 var ordered = pool.OrderBy(s => Srs.Seen(s.id) ? 1 : 0).ThenBy(_ => rnd.Next()).ToList();
@@ -179,11 +187,11 @@ namespace PatenteArabo
                 if (!sheet[i].Right(ans[i])) { pts += sheet[i].p; if (sheet[i].p == 5) fives++; }
             return pts;
         }
-        /// <summary>FeV Anlage 7, class B: at most 10 error points, and not two wrong 5-point questions.</summary>
+        /// <summary>43 right answers of 50.</summary>
         public static bool Passed(int points, int fives, int max) => points <= max && fives < 2;
 
         /// <summary>Questions shown with one of these pictures.</summary>
-        public static List<Stmt> ByFigure(params string[] figs) { Ensure(); return _all.Where(s => figs.Contains(s.f)).ToList(); }
+        public static List<Stmt> ByFigure(params string[] figs) { Ensure(); return _all.Where(s => !s.HasVideo && figs.Contains(s.f)).ToList(); }
 
         /// <summary>Questions matching any of the keywords (lower-case substrings of the French text and options), optionally within chapters.</summary>
         public static List<Stmt> Find(string[] keywords, int[] chapters = null, bool needFigure = false)
@@ -583,7 +591,7 @@ namespace PatenteArabo
     {
         [Serializable] public class Entry { public long time; public int errors; public int seconds; public int[] ids; public int[] ans; public int max; public bool failed; public string[] num; }
         /// <summary>Errors allowed in that exam (old entries of licence B have 0 = 3).</summary>
-        public static int MaxOf(Entry e) => e.max > 0 ? e.max : 10;
+        public static int MaxOf(Entry e) => e.max > 0 ? e.max : 7;
         [Serializable] class Store { public List<Entry> list = new List<Entry>(); }
         static Store _s;
         static string PathFile => Path.Combine(Application.persistentDataPath, "exams" + Course.StoreSuffix + ".json");

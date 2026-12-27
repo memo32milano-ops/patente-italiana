@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 namespace PatenteArabo
 {
     /// <summary>
-    /// The answer options of a German code question (A, B, C, D, one or more right), shared by every mode:
+    /// The answer options of a English code question (A, B, C, D, one right), shared by every mode:
     /// study, quick games, drive mode and the exam result.
     /// </summary>
     public static class Mcq
@@ -24,8 +24,7 @@ namespace PatenteArabo
         /// <summary>Points of the question and the reminder that several answers can be right (the real exam does not say how many).</summary>
         public static string Expected(Stmt s)
         {
-            string de = s.p + " Punkte  ·  Eine oder mehrere Antworten können richtig sein";
-            return Lang.IsBase ? de : Lang.T("points_n", s.p) + "  ·  " + Lang.T("n_answers");
+            return Lang.T("one_answer");
         }
 
         /// <summary>
@@ -35,6 +34,7 @@ namespace PatenteArabo
         public static VisualElement Options(VisualElement parent, Stmt s, int sel, bool reveal, Action<int> toggle, bool showTr, float fontSize = 34)
         {
             var box = U.Col(parent, "mcq");
+            if (s.HasVideo && !reveal) VideoOverlay.Button(box, s);
             string[] parts = showTr && !Lang.IsBase ? Parts(s, out _) : null;
             int n = s.o != null ? s.o.Length : 0;
             for (int i = 0; i < n; i++)
@@ -86,7 +86,7 @@ namespace PatenteArabo
             QuestionText.RequestMachine(s, res => { if (res != null) ready?.Invoke(); });
         }
 
-        /// <summary>The German text sent to the voice and to the phone translator: question then options, one per line.</summary>
+        /// <summary>The English text sent to the voice and to the phone translator: question then options, one per line.</summary>
         public static string Full(Stmt s)
         {
             var sb = new System.Text.StringBuilder(s.it);
@@ -98,7 +98,7 @@ namespace PatenteArabo
         public static string Spoken(Stmt s)
         {
             var sb = new System.Text.StringBuilder(s.it);
-            if (s.o != null) for (int i = 0; i < s.o.Length; i++) sb.Append(". Antwort ").Append(Stmt.Letter(i)).Append(" : ").Append(s.o[i]);
+            if (s.o != null) for (int i = 0; i < s.o.Length; i++) sb.Append(". Answer ").Append(Stmt.Letter(i)).Append(" : ").Append(s.o[i]);
             return sb.ToString();
         }
 

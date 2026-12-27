@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -37,18 +38,18 @@ namespace PatenteArabo
             if (string.IsNullOrEmpty(shot)) return;
             Active = true; Name = shot;
             PlayerPrefs.SetInt("pa_trial_shown", 1);
-            Lang.Set(Param("PA_LANG") ?? "de");
+            Lang.Set(Param("PA_LANG") ?? "en");
             var course = Param("PA_COURSE");
             if (!string.IsNullOrEmpty(course)) Course.Id = course;
             switch (shot)
             {
                 case "study": App.I.Go(() => new StudyPage(StudyPage.Source.Chapter, Listato.Chapters.Length > 4 ? Listato.Chapters[4].n : Listato.Chapters[0].n)); break;
                 case "exam":
-                    App.I.Go(() => { var p = new ExamPage(new ExamOptions { Translation = !Lang.IsBase, Name = "MUSTER, ALEX", Mode = Course.DefaultMode }); p.ShotQuestions(); return p; });
+                    App.I.Go(() => { var p = new ExamPage(new ExamOptions { Translation = !Lang.IsBase, Name = "SAM TAYLOR", Mode = Course.DefaultMode }); p.ShotQuestions(); return p; });
                     break;
                 case "number": case "overview":
                     string what = shot;
-                    App.I.Go(() => { var p = new ExamPage(new ExamOptions { Translation = !Lang.IsBase, Name = "MUSTER, ALEX", Mode = Course.DefaultMode }); p.ShotQuestions(what); return p; });
+                    App.I.Go(() => { var p = new ExamPage(new ExamOptions { Translation = !Lang.IsBase, Name = "SAM TAYLOR", Mode = Course.DefaultMode }); p.ShotQuestions(what); return p; });
                     break;
                 case "way": App.I.Go(() => new TheoryPage(0)); break;
                 case "lessons": App.I.Go(() => new TheoryPage(1)); break;
@@ -76,11 +77,15 @@ namespace PatenteArabo
                 case "search": App.I.Go(() => new SearchPage()); break;
                 case "vocab": App.I.Go(() => new VocabPage()); break;
                 case "badges": App.I.Go(() => new BadgesPage()); break;
+                case "hazard": App.I.Go(() => new HazardMenuPage()); break;
+                case "hzresult": App.I.Go(() => new HazardResultPage(HazardScene.MockClips(new System.Random(3)).Select((x, i) => (x, x.Select((_, k) => new[] { 5, 4, 3, 5, 4, 2, 5 }[(i + k) % 7]).ToArray())).ToList(), 47)); break;
                 case "examday": App.I.Go(() => new ExamDayPage()); break;
                 case "safety": App.I.Go(() => new SafetyPage()); break;
                 case "info": App.I.Go(() => new InfoPage()); break;
                 case "more": App.I.Go(() => new MorePage()); break;
-                default: App.I.GoHome(); break;
+                default:
+                    if (shot.StartsWith("hz_")) { var ty = shot.Substring(3); App.I.Go(() => new HazardPlayPage(new System.Collections.Generic.List<string[]> { new[] { ty } }, false, -1)); break; }
+                    App.I.GoHome(); break;
             }
         }
     }

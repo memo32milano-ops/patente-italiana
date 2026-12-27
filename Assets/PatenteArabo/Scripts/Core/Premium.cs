@@ -12,8 +12,8 @@ namespace PatenteArabo
     {
 #if UNITY_IOS
         // App Store product ids are unique in the whole developer account and Patente Italiana already uses the plain ones:
-        // on the App Store every product of this app has the prefix fs_ (Google Play keeps the plain ids)
-        const string P = "fs_";
+        // on the App Store every product of this app has the prefix uk_ (Google Play keeps the plain ids)
+        const string P = "uk_";
 #else
         const string P = "";
 #endif
@@ -22,6 +22,7 @@ namespace PatenteArabo
         public const string Pass3M = P + "pass_3_months";          // everything for 90 days (one-time, not renewing)
         // subscription
         public const string Monthly = P + "premium_monthly";       // monthly with free trial
+        public const string Yearly = P + "premium_yearly";         // yearly
         // future add-on packs (other official lists)
         public const string PackAM = "pack_am_a";              // licences AM / A1 / A2 / A
         public const string PackPro = "pack_superiori_cqc";    // C / D / CQC
@@ -32,14 +33,14 @@ namespace PatenteArabo
         public const string AddExams = P + "addon_exams";          // unlimited exam simulations
         public const string AddGold = P + "addon_gold";            // gold profile in the challenge + streak shield
 
-        /// <summary>No single add-ons in the German edition: only "pay once" and the monthly plan.</summary>
+        /// <summary>No single add-ons in the British edition: only "pay once" and the monthly plan.</summary>
         public static string[] AddOns => new string[0];
         public static readonly string[] InApp = { Lifetime };
         // professional licences (C/CE, CQC goods, CQC passengers): separate subscription, not included in the B premium
         // same ids on Google Play and the App Store (these two are free in the Apple account)
         public const string ProMonthly = "pro_monthly";        // monthly with 3-day free trial
         public const string ProYearly = "pro_yearly";          // yearly
-        public static readonly string[] Subs = { Monthly };
+        public static readonly string[] Subs = { Monthly, Yearly };
 
         // free plan
         public const int FreeChapters = 1;          // theme 1 fully open
@@ -56,7 +57,7 @@ namespace PatenteArabo
             get
             {
                 if (PlayerPrefs.GetInt("pa_own_" + Lifetime, 0) == 1) return true;
-                if (PlayerPrefs.GetInt("pa_own_" + Monthly, 0) == 1) return true;
+                if (PlayerPrefs.GetInt("pa_own_" + Monthly, 0) == 1 || PlayerPrefs.GetInt("pa_own_" + Yearly, 0) == 1) return true;
                 long.TryParse(PlayerPrefs.GetString("pa_pass_until", "0"), out long until);
                 return DateTimeOffset.UtcNow.ToUnixTimeSeconds() < until;
             }
@@ -533,13 +534,13 @@ namespace PatenteArabo
 #if UNITY_IOS
         // App Store id: filled in when the app is created in App Store Connect (until then the search link works)
         public const string AppStoreId = "";
-        public static string StoreUrl => string.IsNullOrEmpty(AppStoreId) ? "https://apps.apple.com/search?term=F%C3%BChrerschein%20Deutschland" : "https://apps.apple.com/app/id" + AppStoreId;
+        public static string StoreUrl => string.IsNullOrEmpty(AppStoreId) ? "https://apps.apple.com/search?term=Theory%20Ready%20UK" : "https://apps.apple.com/app/id" + AppStoreId;
         public const string TermsUrl = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
 #else
-        public const string StoreUrl = "https://play.google.com/store/apps/details?id=com.memo.fuehrerschein";
-        public const string TermsUrl = "https://memo32milano-ops.github.io/patente-italiana/fuehrerschein-privacy.html";
+        public const string StoreUrl = "https://play.google.com/store/apps/details?id=com.memo.uktheory";
+        public const string TermsUrl = "https://memo32milano-ops.github.io/patente-italiana/uk-theory-privacy.html";
 #endif
-        public const string PrivacyUrl = "https://memo32milano-ops.github.io/patente-italiana/fuehrerschein-privacy.html"; // GitHub Pages (docs/privacy.html)
+        public const string PrivacyUrl = "https://memo32milano-ops.github.io/patente-italiana/uk-theory-privacy.html"; // GitHub Pages (docs/privacy.html)
         public const string SupportMail = "memo32milano@gmail.com"; // public contact e-mail (same as Play listing)
     }
 }

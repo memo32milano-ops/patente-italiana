@@ -21,7 +21,7 @@ namespace PatenteArabo
             string[] lines =
             {
                 "PanelSettings: " + (ps != null) + "  USS: " + (uss != null),
-                "Deutsch: Vorfahrt gewähren, Straße, Überholverbot äöüß",
+                "English: give way, roundabout, no overtaking £",
                 "العربية: الإشارة دي معناها ممنوع الوقوف — لا تتجاوز ٥٠ كم/س",
                 "اردو: یہ نشان پارکنگ کی ممانعت کرتا ہے",
                 "فارسی: این تابلو توقف را ممنوع می‌کند",

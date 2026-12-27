@@ -8,10 +8,10 @@ namespace PatenteArabo
 {
     public static class Brand
     {
-        public const string Name = "Führerschein Deutschland";
-        /// <summary>"Führerschein Deutschland · <translated name>".</summary>
+        public const string Name = "Theory Ready UK";
+        /// <summary>"Theory Ready UK · <translated name>".</summary>
         public static string Full => Name + " · " + Lang.T("app_sub");
-        public const string Tagline = "Code de la route 2026";
+        public const string Tagline = "Theory test and hazard perception";
     }
 
     public static class Chrome
@@ -56,8 +56,8 @@ namespace PatenteArabo
                 var logo = U.Img(head, Resources.Load<Texture2D>("PatenteArabo/Icons/logo"), "");
                 logo.style.width = 150; logo.style.height = 150;
                 U.It(head, Brand.Name, "title");
-                U.It(head, "Theorie Klasse B · German Driving Licence · الرخصة الألمانية", "small", "muted");
-                U.It(head, "Wähle deine Sprache · Choose your language · اختر لغتك · 选择语言 · भाषा चुनें", "subtitle");
+                U.It(head, "Theory test for cars · Hazard perception in 3D", "small", "muted");
+                U.It(head, "Choose your language · Wybierz język · Alege limba · اختر لغتك · 选择语言 · भाषा चुनें", "subtitle");
             }
             var sc = U.Scroll(root);
             var grid = U.El(sc.contentContainer, "row", "wrap");
@@ -201,7 +201,7 @@ namespace PatenteArabo
 
             // Google Play answered but sells nothing to this phone (app not installed from the Play Store, products not on sale yet):
             // say it plainly instead of empty price cards
-            bool noPrices = Premium.PricesAnswered && !Premium.HasPrice(Premium.Monthly) && !Premium.HasPrice(Premium.Lifetime);
+            bool noPrices = Premium.PricesAnswered && !Premium.HasPrice(Premium.Monthly) && !Premium.HasPrice(Premium.Yearly) && !Premium.HasPrice(Premium.Lifetime);
             if (noPrices)
             {
                 var warn = U.Row(c, "card", "card-hl");
@@ -213,14 +213,15 @@ namespace PatenteArabo
 
             var plans = U.Row(c, "wrap");
             plans.style.justifyContent = Justify.Center;
-            // two clear choices: pay once (recommended) or month by month
-            Plan(plans, Lang.T("plan_lifetime"), Premium.Price(Premium.Lifetime, "14,99 €"), Lang.T("plan_lifetime_sub"), Premium.Lifetime, true);
-            Plan(plans, Lang.T("plan_monthly"), Premium.Price(Premium.Monthly, "6,99 €") + (Premium.HasPrice(Premium.Monthly) || !Premium.PricesAnswered ? Lang.T("per_month") : ""), Premium.HasPrice(Premium.Monthly) || !Premium.PricesAnswered ? Premium.SubLine(Premium.Monthly, false, "6,99 €") : Lang.T("sub_monthly_plain"), Premium.Monthly, false);
+            // three clear choices: pay once (recommended), month by month, year by year
+            Plan(plans, Lang.T("plan_lifetime"), Premium.Price(Premium.Lifetime, "£14.99"), Lang.T("plan_lifetime_sub"), Premium.Lifetime, true);
+            Plan(plans, Lang.T("plan_monthly"), Premium.Price(Premium.Monthly, "£5.99") + (Premium.HasPrice(Premium.Monthly) || !Premium.PricesAnswered ? Lang.T("per_month") : ""), Premium.HasPrice(Premium.Monthly) || !Premium.PricesAnswered ? Premium.SubLine(Premium.Monthly, false, "£5.99") : Lang.T("sub_monthly_plain"), Premium.Monthly, false);
+            Plan(plans, Lang.T("plan_yearly"), Premium.Price(Premium.Yearly, "£9.99") + (Premium.HasPrice(Premium.Yearly) || !Premium.PricesAnswered ? Lang.T("per_year") : ""), Premium.HasPrice(Premium.Yearly) || !Premium.PricesAnswered ? Premium.SubLine(Premium.Yearly, true, "£9.99") : Lang.T("sub_yearly_plain"), Premium.Yearly, false);
             Legal(c, Lang.T("premium_note"));
 
             // benefits in two columns: the plans and prices stay on the first screen
             var feats = U.Row(c, "card", "wrap");
-            foreach (var k in new[] { "pf_chapters", "pf_exams", "pf_drive", "pf_listen", "pf_gold", "pf_review", "pf_offline", "pf_future" })
+            foreach (var k in new[] { "pf_chapters", "pf_hazard", "pf_exams", "pf_drive", "pf_listen", "pf_gold", "pf_review", "pf_offline", "pf_future" })
             {
                 if (k == "pf_gold" && !Challenge.Available) continue;   // the challenge is not in this build
                 var r = U.Row(feats);
@@ -269,7 +270,7 @@ namespace PatenteArabo
 
         static void AddOn(VisualElement parent, string id, bool hl)
         {
-            string key = id.Replace("fs_", "").Replace("addon_", "ad_");   // App Store ids carry the prefix fs_
+            string key = id.Replace("uk_", "").Replace("addon_", "ad_");   // App Store ids carry the prefix uk_
             string price = id == Premium.AddGold ? Premium.Price(id, "€0,99") : Premium.Price(id, "€1,99");
             var card = U.Col(parent, "card", hl ? "card-hl" : "");
             card.style.width = 340; card.style.alignItems = Align.Center;
@@ -322,8 +323,8 @@ namespace PatenteArabo
             Section("sec_voice");
             Choice("speaker", Lang.T("speech_rate"), new[] { Lang.T("slow"), Lang.T("normal"), Lang.T("fast") },
                 GermanTts.Rate < 0.8f ? 0 : GermanTts.Rate < 1f ? 1 : 2,
-                i => { GermanTts.Rate = new[] { 0.7f, 0.9f, 1.1f }[i]; GermanTts.Speak("An diesem Schild ist das Parken verboten."); });
-            Row("listen", Lang.T("test_voice"), null, () => GermanTts.Speak("Willkommen! An der nächsten Kreuzung haben Sie Vorfahrt."));
+                i => { GermanTts.Rate = new[] { 0.7f, 0.9f, 1.1f }[i]; GermanTts.Speak("You must not park at this sign."); });
+            Row("listen", Lang.T("test_voice"), null, () => GermanTts.Speak("Welcome! At the roundabout, give way to traffic from the right."));
 #if UNITY_IOS
             // iOS has no direct link to the voice settings: explain the path
             Row("settings", Lang.T("install_voice"), Lang.T("install_voice_sub_ios"), () => App.I.Dialog(Lang.T("install_voice"), Lang.T("no_voice_ios"), (Lang.T("ok"), null, "btn-primary")));
@@ -377,7 +378,7 @@ namespace PatenteArabo
             if (!string.IsNullOrEmpty(NativeUtil.SupportMail))
                 Row("mail", Lang.T("contact"), NativeUtil.SupportMail, () => Application.OpenURL("mailto:" + NativeUtil.SupportMail + "?subject=" + Brand.Name));
 #if !UNITY_IOS
-            Row("chat", "Sprich Deutsch", Lang.T("parle_sub"), () => Application.OpenURL("https://play.google.com/store/search?q=Sprich%20Deutsch%20Venti%20Studios&c=apps"));
+            Row("chat", "Speak English", Lang.T("parle_sub"), () => Application.OpenURL("https://play.google.com/store/search?q=Speak%20English%20Venti%20Studios&c=apps"));
 #endif
             var ver = U.It(_c, Brand.Name + " v" + Application.version + " · " + Listato.All.Count + " · " + Listato.Version, "small", "muted");
             ver.style.marginTop = 30;
@@ -481,10 +482,11 @@ namespace PatenteArabo
             c.style.paddingLeft = 60; c.style.paddingRight = 60; c.style.paddingBottom = 40;
             U.T(c, Lang.T("disclaimer_title"), "h2", "wraptext");
             U.T(c, Lang.T("disclaimer_long"), "ex-text").style.marginBottom = 24;
-            U.It(c, "Diese App ist keine amtliche App und nicht mit Behörden, TÜV, DEKRA oder der TÜV | DEKRA arge tp 21 verbunden. Alle Fragen, Bilder und Erklärungen wurden für diese App auf Grundlage der Gesetze geschrieben. Sie sind nicht der amtliche Fragenkatalog.", "ex-text", "muted").style.marginBottom = 24;
+            U.It(c, "Theory Ready UK is an independent app. It is not made, approved or endorsed by the DVSA, the DVLA or the UK Government. All questions, explanations, pictures and 3D clips were made for this app; they are not the official DVSA question bank or clips. Facts were checked against The Highway Code, which contains public sector information licensed under the Open Government Licence v3.0.", "ex-text", "muted").style.marginBottom = 24;
             U.T(c, Lang.T("sources"), "h2");
-            Link(c, "Straßenverkehrs-Ordnung (StVO)", "https://www.gesetze-im-internet.de/stvo_2013/");
-            Link(c, "Fahrerlaubnis-Verordnung (FeV), Anlage 7: Prüfung", "https://www.gesetze-im-internet.de/fev_2010/anlage_7.html");
+            Link(c, "GOV.UK: The Highway Code", "https://www.gov.uk/guidance/the-highway-code");
+            Link(c, "GOV.UK: Theory test for cars", "https://www.gov.uk/theory-test");
+            Link(c, "Open Government Licence v3.0", "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/");
             U.T(c, Lang.T("official_links"), "h2").style.marginTop = 24;
             OfficialLinks.Add(c);
             U.T(c, Lang.T("privacy_title"), "h2").style.marginTop = 24;

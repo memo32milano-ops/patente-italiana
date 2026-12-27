@@ -155,12 +155,12 @@ public class Native {
 
     private static void say(String text, Callback cb) {
         // "\u0001ar\u0001text" = read in that language; plain text = German
-        String lang = "de";
+        String lang = "en";
         if (text.length() > 2 && text.charAt(0) == 1) {
             int e = text.indexOf(1, 1);
             if (e > 1) { lang = text.substring(1, e); text = text.substring(e + 1); }
         }
-        Locale loc = lang.equals("de") ? Locale.GERMANY : Locale.forLanguageTag(lang);
+        Locale loc = lang.equals("en") ? Locale.UK : Locale.forLanguageTag(lang);
         if (tts.isLanguageAvailable(loc) < TextToSpeech.LANG_AVAILABLE) { if (cb != null) cb.done("novoice"); return; }
         if (!lang.equals(spokenLang)) { tts.setLanguage(loc); spokenLang = lang; }
         String id = "pa" + (++counter);
@@ -207,7 +207,7 @@ public class Native {
 
     public static boolean italianVoiceAvailable() {
         if (tts == null) return true;
-        int r = tts.isLanguageAvailable(Locale.GERMANY);
+        int r = tts.isLanguageAvailable(Locale.UK);
         return r >= TextToSpeech.LANG_AVAILABLE;
     }
 }

@@ -126,7 +126,7 @@ namespace PatenteArabo
             Mcq.Question(col, s, tr);
             if (tr) Mcq.EnsureTranslation(s, () => { if (!_waiting && !_over && _idx < _list.Count && _list[_idx] == s && _body.panel != null) Show(); });
             U.T(card, Mcq.Expected(s), "small", "gold", "bold");
-            Mcq.Options(card, s, _sel, false, i => { if (_waiting) return; _sel ^= 1 << i; Show(); }, tr, 30);
+            Mcq.Options(card, s, _sel, false, i => { if (_waiting) return; _sel = 1 << i; Show(); }, tr, 30);
 
             var ans = U.Row(_body);
             ans.style.justifyContent = Justify.Center;
@@ -500,11 +500,11 @@ namespace PatenteArabo
     {
         public static readonly (string title, string url)[] All =
         {
-            ("Bundesministerium für Verkehr", "https://www.bmv.de/"),
-            ("Fahrerlaubnis-Verordnung (FeV), Anlage 7: Prüfung", "https://www.gesetze-im-internet.de/fev_2010/anlage_7.html"),
-            ("Fahrerlaubnis-Verordnung (FeV), Anlage 11: ausländische Führerscheine", "https://www.gesetze-im-internet.de/fev_2010/anlage_11.html"),
-            ("Straßenverkehrs-Ordnung (StVO)", "https://www.gesetze-im-internet.de/stvo_2013/"),
-            ("ADAC: Theoretische Führerscheinprüfung", "https://www.adac.de/verkehr/rund-um-den-fuehrerschein/erwerb/theoretische-fuehrerscheinpruefung/"),
+            ("GOV.UK: Theory test for cars", "https://www.gov.uk/theory-test"),
+            ("GOV.UK: Book your theory test", "https://www.gov.uk/book-theory-test"),
+            ("GOV.UK: The Highway Code", "https://www.gov.uk/guidance/the-highway-code"),
+            ("GOV.UK: Know your traffic signs", "https://www.gov.uk/government/publications/know-your-traffic-signs"),
+            ("GOV.UK: Apply for your first provisional licence", "https://www.gov.uk/apply-first-provisional-driving-licence"),
         };
 
         public static void Add(VisualElement c)

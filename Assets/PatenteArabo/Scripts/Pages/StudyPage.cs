@@ -154,7 +154,7 @@ namespace PatenteArabo
                 ph.Add(l);
             }
             U.IB(side, "speaker", Lang.T("listen_it"), () => GermanTts.Speak(Mcq.Spoken(s)), "btn-small").style.width = 380;
-            var meta = U.It(side, "Frage " + s.id + " · Thema " + s.c, "small", "muted");
+            var meta = U.It(side, "Question " + s.id + " · Topic " + s.c, "small", "muted");
             meta.style.marginTop = 6;
             bool fav = Bookmarks.Has(s.id);
             Button favB = null;
@@ -192,7 +192,7 @@ namespace PatenteArabo
             // answer area: options A..D, then "Valider"
             bool done = _answers.TryGetValue(s.id, out int given);
             U.T(col, Mcq.Expected(s), "small", "gold", "bold").style.marginLeft = 12;
-            Mcq.Options(col, s, done ? given : _sel, done, i => { _sel ^= 1 << i; Render(); }, _showTr);
+            Mcq.Options(col, s, done ? given : _sel, done, i => { _sel = 1 << i; Render(); }, _showTr);
             if (!done)
             {
                 var ans = U.Row(col);

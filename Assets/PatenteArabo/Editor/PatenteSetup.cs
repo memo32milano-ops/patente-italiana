@@ -132,10 +132,10 @@ namespace PatenteArabo.EditorTools
 
         static void EnsurePlayerSettings()
         {
-            if (PlayerSettings.productName != "Führerschein Deutschland") PlayerSettings.productName = "Führerschein Deutschland";
+            if (PlayerSettings.productName != "Theory Ready UK") PlayerSettings.productName = "Theory Ready UK";
             if (PlayerSettings.companyName == "DefaultCompany") PlayerSettings.companyName = "Memo";
-            if (PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android) != "com.memo.fuehrerschein")
-                PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.memo.fuehrerschein");
+            if (PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android) != "com.memo.uktheory")
+                PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.memo.uktheory");
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
             PlayerSettings.allowedAutorotateToPortrait = false;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
@@ -195,7 +195,7 @@ namespace PatenteArabo.EditorTools
             var opts = new BuildPlayerOptions
             {
                 scenes = scenes,
-                locationPathName = "Builds/Fuehrerschein.apk",
+                locationPathName = "Builds/UkTheory.apk",
                 target = BuildTarget.Android,
                 options = BuildOptions.None
             };
@@ -213,13 +213,13 @@ namespace PatenteArabo.EditorTools
             if (!PlayerSettings.Android.useCustomKeystore || string.IsNullOrEmpty(PlayerSettings.Android.keystoreName))
             {
                 File.WriteAllText("Builds/build_result.txt", "AAB: no keystore");
-                EditorUtility.DisplayDialog("Führerschein Deutschland", "Create or select your upload keystore first:\nEdit > Project Settings > Player > Android > Publishing Settings > Keystore Manager.", "OK");
+                EditorUtility.DisplayDialog("Theory Ready UK", "Create or select your upload keystore first:\nEdit > Project Settings > Player > Android > Publishing Settings > Keystore Manager.", "OK");
                 return;
             }
             if (string.IsNullOrEmpty(PlayerSettings.Android.keystorePass) || string.IsNullOrEmpty(PlayerSettings.Android.keyaliasPass))
             {
                 File.WriteAllText("Builds/build_result.txt", "AAB: passwords missing");
-                EditorUtility.DisplayDialog("Führerschein Deutschland", "Type the keystore and key passwords in Publishing Settings (Unity forgets them when it restarts), then build again.", "OK");
+                EditorUtility.DisplayDialog("Theory Ready UK", "Type the keystore and key passwords in Publishing Settings (Unity forgets them when it restarts), then build again.", "OK");
                 return;
             }
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
@@ -235,7 +235,7 @@ namespace PatenteArabo.EditorTools
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = scenes,
-                locationPathName = "Builds/Fuehrerschein-" + PlayerSettings.bundleVersion + "-" + PlayerSettings.Android.bundleVersionCode + ".aab",
+                locationPathName = "Builds/UkTheory-" + PlayerSettings.bundleVersion + "-" + PlayerSettings.Android.bundleVersionCode + ".aab",
                 target = BuildTarget.Android,
                 options = BuildOptions.None
             });
@@ -306,7 +306,8 @@ namespace PatenteArabo.EditorTools
                 string path = Arg("-customBuildPath") ?? "build/Android/PatenteItaliana.apk";
                 bool aab = path.EndsWith(".aab");
                 PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
-                PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
+                // Play bundle: phones. Test APK: 64-bit phones and the x86_64 emulator of the screenshot workflow
+                PlayerSettings.Android.targetArchitectures = aab ? AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7 : AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64;
                 PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel23;
                 PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;   // Google Play: API 36 required for updates from 31 Aug 2026
                 var ks = Arg("-androidKeystoreName");

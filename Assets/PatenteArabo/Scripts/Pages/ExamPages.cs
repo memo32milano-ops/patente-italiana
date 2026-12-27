@@ -10,7 +10,7 @@ namespace PatenteArabo
     {
         public bool Translation;   // show the user's language under each statement
         public bool Audio;         // read every statement aloud (like the headphones option at the real exam)
-        public string Name = "MUSTER, ALEX";
+        public string Name = "SAM TAYLOR";
         public ExamMode Mode = Course.DefaultMode;   // official numbers of the licence being studied
     }
 
@@ -43,7 +43,7 @@ namespace PatenteArabo
 
             var rules = U.Col(c, "card");
             U.T(rules, Lang.T("exam_rules_title"), "h2");
-            var opt = new ExamOptions { Audio = _audio, Translation = DefaultHelp && !Lang.IsBase, Name = PlayerPrefs.GetString("pa_name", "MUSTER, ALEX") };
+            var opt = new ExamOptions { Audio = _audio, Translation = DefaultHelp && !Lang.IsBase, Name = PlayerPrefs.GetString("pa_name", "SAM TAYLOR") };
             var modes = Course.Modes;
             int saved = Mathf.Clamp(PlayerPrefs.GetInt("pa_exmode_" + Course.Id, 0), 0, modes.Count - 1);
             opt.Mode = modes[saved];
@@ -116,9 +116,9 @@ namespace PatenteArabo
 
     // ------------------------------------------------------------------ the class B theory exam
     /// <summary>
-    /// Works like the computer exam for class B: 30 questions worth 110 points, tick boxes or a number to type,
-    /// free movement between the questions, marking, an overview and handing in. No time limit.
-    /// Original layout, not a copy of the official exam screen.
+    /// Part one of the theory test for cars: 50 questions with one right answer out of four, 57 minutes, flags,
+    /// free movement between the questions, a review page; the last three questions are about a silent 3D video.
+    /// Original layout, not a copy of the official test screen.
     /// </summary>
     public class ExamPage : Page
     {
@@ -127,7 +127,6 @@ namespace PatenteArabo
         readonly ExamOptions _opt;
         readonly List<Stmt> _sheet;
         readonly int[] _ans;
-        readonly string[] _num;     // numbers typed by the candidate
         readonly bool[] _mark;
         readonly ExamMode _mode;
         View _view = View.Welcome;
@@ -145,11 +144,9 @@ namespace PatenteArabo
             _opt = opt;
             _mode = opt.Mode ?? Course.DefaultMode;
             var rnd = new System.Random();
-            _sheet = Listato.ExamSheet(_mode).OrderBy(_ => rnd.Next()).ToList();
+            _sheet = Listato.ExamSheet(_mode).OrderBy(s => s.HasVideo ? 1 : 0).ThenBy(s => s.HasVideo ? s.id : rnd.Next()).ToList();
             _ans = new int[_sheet.Count];
-            _num = new string[_sheet.Count];
             _mark = new bool[_sheet.Count];
-            for (int i = 0; i < _num.Length; i++) _num[i] = "";
             if (opt.Translation) QuestionText.PrefetchAll(_sheet, (d, n) => { if (d == n && _view == View.Questions && !_finished) Render(); }, () => _finished);
         }
 
@@ -157,11 +154,12 @@ namespace PatenteArabo
         public void ShotQuestions(string what = "exam")
         {
             _view = View.Questions; _running = true;
-            _cur = Mathf.Max(0, _sheet.FindIndex(s => !s.IsNumber && !string.IsNullOrEmpty(s.f)));
+            _cur = Mathf.Max(0, _sheet.FindIndex(s => !s.HasVideo && s.f.StartsWith("k_")));
             for (int i = 0; i < _cur; i++) _ans[i] = _sheet[i].k;
             if (_cur < _sheet.Count) _ans[_cur] = 1;
-            if (what == "number") { int n = _sheet.FindIndex(s => s.IsNumber); if (n >= 0) { _cur = n; _num[n] = "1"; } }
-            if (what == "overview") { for (int i = 0; i < 21; i++) _ans[i] = _sheet[i].k; _mark[3] = _mark[12] = true; _view = View.Overview; }
+            if (what == "number") { _cur = _sheet.FindIndex(s => s.HasVideo); for (int i = 0; i < _cur; i++) _ans[i] = _sheet[i].k; }
+            _used = 1260;
+            if (what == "overview") { for (int i = 0; i < 38; i++) _ans[i] = _sheet[i].k; _mark[3] = _mark[12] = _mark[27] = true; _view = View.Overview; }
         }
 
         public override bool OnBack()
@@ -206,11 +204,12 @@ namespace PatenteArabo
             if (_lastReal >= 0) _used += (float)(now - _lastReal);
             _lastReal = now;
             if (_clock != null) _clock.text = Clock();
+            if (_used >= _mode.Minutes * 60f) { Toast.Show(Lang.T("time_up")); Finish(); return; }
             Gamify.StudyTick(dt);
         }
 
-        string Clock() => Mathf.FloorToInt(_used / 60).ToString("00") + ":" + Mathf.FloorToInt(_used % 60).ToString("00");
-        bool Answered(int i) => _sheet[i].IsNumber ? _num[i].Length > 0 : _ans[i] != 0;
+        string Clock() { int left = Mathf.Max(0, Mathf.CeilToInt(_mode.Minutes * 60f - _used)); return (left / 60).ToString("00") + ":" + (left % 60).ToString("00"); }
+        bool Answered(int i) => _ans[i] != 0;
 
         void Render()
         {
@@ -221,7 +220,7 @@ namespace PatenteArabo
         }
 
         Label Text(VisualElement p, string text, string cls) { var l = new Label(text); l.AddToClassList(cls); p.Add(l); return l; }
-        /// <summary>German text, with the learner's language under it in help mode.</summary>
+        /// <summary>English text, with the learner's language under it in help mode.</summary>
         void Both(VisualElement p, string de, string key, string cls)
         {
             Text(p, de, cls);
@@ -240,14 +239,14 @@ namespace PatenteArabo
         // ---------- before the start
         void Welcome()
         {
-            Text(Head("Theorieprüfung Klasse B"), "Übung, keine amtliche Prüfung", "fs-head-right");
+            Text(Head("Theory test: cars"), "Practice, not an official test", "fs-head-right");
             var p = U.Col(_frame, "fs-welcome");
-            Text(p, "Hallo " + _opt.Name + "!", "fs-w-title");
-            Both(p, "30 Fragen mit zusammen 110 Punkten. Bestanden mit höchstens 10 Fehlerpunkten, aber nicht mit zwei falschen 5-Punkte-Fragen.", "rule_3", "fs-w-text");
-            Both(p, "Kreuze alle richtigen Antworten an. Eine Frage zählt nur, wenn alles stimmt.", "instr2", "fs-w-text");
-            Both(p, "Du kannst frei zwischen den Fragen wechseln und sie markieren. Es gibt kein Zeitlimit.", "instr1", "fs-w-text");
-            Both(p, "In der Übersicht siehst du offene und markierte Fragen. Dort gibst du die Prüfung ab.", "instr3", "fs-w-text");
-            var b = U.Raw(p, "Prüfung starten", () => { _view = View.Questions; _running = true; Show(0); }, "fs-start");
+            Text(p, "Hello " + _opt.Name + "!", "fs-w-title");
+            Both(p, "50 questions in 57 minutes. You need at least 43 right answers to pass this part.", "rule_30", "fs-w-text");
+            Both(p, "Each question has four answers and only one is right.", "instr2", "fs-w-text");
+            Both(p, "The last three questions are about a short silent video. Watch it as often as you like.", "rule_3", "fs-w-text");
+            Both(p, "Flag a question to come back to it later. You can change your answers until you finish.", "instr1", "fs-w-text");
+            var b = U.Raw(p, "Start the test", () => { _view = View.Questions; _running = true; Show(0); }, "fs-start");
             b.style.marginTop = 30;
         }
 
@@ -264,8 +263,7 @@ namespace PatenteArabo
         void Question()
         {
             var s = _sheet[_cur];
-            var right = Head("Frage " + (_cur + 1) + " von " + _sheet.Count);
-            Text(right, s.p + " Punkte", "fs-points");
+            var right = Head("Question " + (_cur + 1) + " of " + _sheet.Count);
             if (_opt.Audio)
             {
                 var spk = U.Raw(right, "", () => GermanTts.Speak(Mcq.Spoken(s)), "fs-spk");
@@ -292,19 +290,18 @@ namespace PatenteArabo
             scr.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             body.Add(scr);
             var col = scr.contentContainer;
+            if (s.HasVideo) VideoOverlay.Button(col, s);
             Text(col, s.it, "fs-q");
             string[] parts = _opt.Translation ? Mcq.Parts(s, out _) : null;
             if (parts != null && parts.Length > 0) U.T(col, parts[0], "fs-tr");
 
-            if (s.IsNumber) NumberPad(col, s);
-            else
                 for (int i = 0; i < s.o.Length; i++)
                 {
                     int ii = i;
                     bool on = (_ans[_cur] & (1 << i)) != 0;
-                    var row = U.Raw(col, "", () => { Sfx.Click(); _ans[_cur] ^= 1 << ii; Render(); }, "fs-opt", on ? "fs-opt-on" : "");
+                    var row = U.Raw(col, "", () => { Sfx.Click(); _ans[_cur] = _ans[_cur] == 1 << ii ? 0 : 1 << ii; Render(); }, "fs-opt", on ? "fs-opt-on" : "");
                     row.languageDirection = LanguageDirection.LTR;
-                    var box = Text(row, on ? "×" : "", "fs-box");
+                    var box = Text(row, Stmt.Letter(i), "fs-box");
                     if (on) box.AddToClassList("fs-box-on");
                     var oc = U.Col(row); oc.style.flexShrink = 1; oc.style.flexGrow = 1;
                     Text(oc, s.o[i], "fs-opt-text");
@@ -313,62 +310,20 @@ namespace PatenteArabo
                 }
 
             var keys = U.RowLtr(_frame, "fs-keys");
-            var back = U.Raw(keys, "Zurück", () => Show(_cur - 1), "fs-key"); back.SetEnabled(_cur > 0);
-            U.Raw(keys, _mark[_cur] ? "Markiert" : "Markieren", () => { Sfx.Click(); _mark[_cur] = !_mark[_cur]; Render(); }, "fs-key", _mark[_cur] ? "fs-key-mark" : "");
-            U.Raw(keys, "Übersicht", () => { GermanTts.Stop(); _view = View.Overview; Render(); }, "fs-key");
-            U.Raw(keys, _cur < _sheet.Count - 1 ? "Weiter" : "Zur Abgabe", () =>
+            var back = U.Raw(keys, "Back", () => Show(_cur - 1), "fs-key"); back.SetEnabled(_cur > 0);
+            U.Raw(keys, _mark[_cur] ? "Flagged" : "Flag", () => { Sfx.Click(); _mark[_cur] = !_mark[_cur]; Render(); }, "fs-key", _mark[_cur] ? "fs-key-mark" : "");
+            U.Raw(keys, "Review", () => { GermanTts.Stop(); _view = View.Overview; Render(); }, "fs-key");
+            U.Raw(keys, _cur < _sheet.Count - 1 ? "Next" : "Finish", () =>
             {
                 if (_cur < _sheet.Count - 1) Show(_cur + 1);
                 else { GermanTts.Stop(); _view = View.Overview; Render(); }
             }, "fs-key", "fs-key-next");
         }
 
-        /// <summary>Number questions: the sentence with a gap, and a key pad.</summary>
-        void NumberPad(VisualElement col, Stmt s)
-        {
-            string right = "";
-            for (int i = 0; i < s.o.Length; i++) if (s.IsRight(i)) right = s.o[i];
-            int at = right.IndexOf(s.z, StringComparison.Ordinal);
-            string pre = at > 0 ? right.Substring(0, at).Trim() : "", post = at >= 0 ? right.Substring(at + s.z.Length).Trim() : "";
-            var line = U.RowLtr(col, "fs-numline");
-            if (pre != "") Text(line, pre, "fs-numtext");
-            Text(line, _num[_cur] == "" ? " " : _num[_cur], "fs-numbox");
-            if (post != "") Text(line, post, "fs-numtext");
-            var pad = U.RowLtr(col, "fs-pad");
-            foreach (var k in new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "C" })
-            {
-                var kk = k;
-                U.Raw(pad, k, () =>
-                {
-                    Sfx.Click();
-                    var t = _num[_cur];
-                    if (kk == "C") t = "";
-                    else if (kk == ",") { if (t.Length > 0 && !t.Contains(",")) t += ","; }
-                    else if (t.Length < 5) t += kk;
-                    _num[_cur] = t;
-                    _ans[_cur] = NumberMask(s, t);
-                    Render();
-                }, "fs-padkey");
-            }
-        }
-
-        /// <summary>The typed number as an answer mask: right options, or bit 4 (no option) for a wrong number.</summary>
-        static int NumberMask(Stmt s, string typed)
-        {
-            if (string.IsNullOrEmpty(typed)) return 0;
-            return Same(typed, s.z) ? s.k : 8;
-        }
-        static bool Same(string a, string b)
-        {
-            var inv = System.Globalization.CultureInfo.InvariantCulture;
-            return float.TryParse(a.TrimEnd(',').Replace(',', '.'), System.Globalization.NumberStyles.Float, inv, out var x)
-                && float.TryParse(b.Replace(',', '.'), System.Globalization.NumberStyles.Float, inv, out var y) && Mathf.Abs(x - y) < 0.001f;
-        }
-
         // ---------- overview and handing in
         void Overview()
         {
-            var right = Head("Übersicht");
+            var right = Head("Review");
             _clock = Text(right, Clock(), "fs-clock");
             var p = U.Col(_frame, "fs-over");
             if (_opt.Translation) U.T(p, Lang.T("summary_help"), "fs-tr");
@@ -379,10 +334,10 @@ namespace PatenteArabo
                 U.Raw(grid, (i + 1).ToString(), () => Show(ii), "fs-cell", _mark[i] ? "fs-cell-mark" : Answered(i) ? "fs-cell-done" : "");
             }
             var leg = U.RowLtr(p, "fs-legend");
-            Legend(leg, "fs-cell-done", "beantwortet"); Legend(leg, "fs-cell-mark", "markiert"); Legend(leg, "", "offen");
+            Legend(leg, "fs-cell-done", "answered"); Legend(leg, "fs-cell-mark", "flagged"); Legend(leg, "", "not answered");
             var keys = U.RowLtr(_frame, "fs-keys");
-            U.Raw(keys, "Zurück zu den Fragen", () => Show(_cur), "fs-key", "fs-key-wide");
-            U.Raw(keys, "Prüfung abgeben", HandIn, "fs-key", "fs-key-next", "fs-key-wide");
+            U.Raw(keys, "Back to the questions", () => Show(_cur), "fs-key", "fs-key-wide");
+            U.Raw(keys, "End part one", HandIn, "fs-key", "fs-key-next", "fs-key-wide");
         }
 
         void Legend(VisualElement p, string cls, string text)
@@ -410,10 +365,10 @@ namespace PatenteArabo
             for (int i = 0; i < _sheet.Count; i++) Srs.Record(_sheet[i].id, _sheet[i].Right(_ans[i]), false);
             Srs.ExamDone(points, pass);
             Gamify.ExamFinished(pass ? Mathf.Min(points, 3) : 99);
-            ExamHistory.Add(_sheet, _ans, points, _used, _mode.MaxErrors, !pass, _num);
+            ExamHistory.Add(_sheet, _ans, points, _used, _mode.MaxErrors, !pass);
             Challenge.Submit(true);
-            var sheet = _sheet; var ans = _ans; var num = _num; var mode = _mode; float used = _used;
-            App.I.Go(() => new ExamResultPage(sheet, ans, false, used, mode.MaxErrors, num), false);
+            var sheet = _sheet; var ans = _ans; var mode = _mode; float used = _used;
+            App.I.Go(() => new ExamResultPage(sheet, ans, false, used, mode.MaxErrors), false);
         }
     }
 
@@ -422,12 +377,11 @@ namespace PatenteArabo
     {
         readonly List<Stmt> _sheet;
         readonly int[] _ans;
-        readonly string[] _num;
         readonly float _used;
         readonly int _maxErrors;
 
-        public ExamResultPage(List<Stmt> sheet, int[] ans, bool timeUp, float used, int maxErrors = 10, string[] num = null)
-        { _sheet = sheet; _ans = ans; _used = used; _maxErrors = maxErrors; _num = num; }
+        public ExamResultPage(List<Stmt> sheet, int[] ans, bool timeUp, float used, int maxErrors = 7)
+        { _sheet = sheet; _ans = ans; _used = used; _maxErrors = maxErrors; }
 
         public override void Build(VisualElement root)
         {
@@ -442,14 +396,14 @@ namespace PatenteArabo
 
             var head = U.Col(c, "card", pass ? "verdict-ok" : "verdict-ko");
             head.style.alignItems = Align.Center;
-            U.It(head, pass ? "BESTANDEN" : "NICHT BESTANDEN", "title");
+            U.It(head, (_sheet.Count - points) + " / " + _sheet.Count, "title");
             U.T(head, pass ? Lang.T("passed") : Lang.T("failed"), "h2");
             int m = Mathf.FloorToInt(_used / 60), s = Mathf.FloorToInt(_used % 60);
-            U.T(head, Lang.T("errors_time", points + " / " + _maxErrors, m + ":" + s.ToString("00")), "subtitle");
-            if (fives >= 2) U.T(head, Lang.T("two_fives"), "red", "bold");
+            U.T(head, Lang.T("errors_time", _sheet.Count - _maxErrors, m + ":" + s.ToString("00")), "subtitle");
 
             var btns = U.Row(c);
             btns.style.justifyContent = Justify.Center;
+            U.IB(btns, "play", Lang.T("part2_go"), () => HazardMenuPage.Mock(_sheet.Count - points), "btn-green");
             U.IB(btns, "review", Lang.T("new_exam"), () => { App.I.GoHome(); ExamIntroPage.Open(false); }, "btn-primary");
             U.IB(btns, "home", Lang.T("home"), () => App.I.GoHome());
 
@@ -481,9 +435,7 @@ namespace PatenteArabo
                 var parts = Mcq.Parts(st, out _);
                 if (parts != null && parts.Length > 0) U.T(col, parts[0], "tr-text").style.fontSize = 28;
                 Mcq.Options(col, st, _ans[i], true, null, true, 28);
-                string typed = st.IsNumber && _num != null && i < _num.Length && !string.IsNullOrEmpty(_num[i]) ? _num[i] : null;
-                U.T(col, st.IsNumber ? Lang.T("you_answered", typed ?? "-", st.z) : Lang.T("you_answered", Mcq.Answer(_ans[i]), st.Letters), "bold", "red").style.marginTop = 8;
-                U.T(col, Lang.T("points_n", st.p), "small", "muted");
+                U.T(col, Lang.T("you_answered", Mcq.Answer(_ans[i]), st.Letters), "bold", "red").style.marginTop = 8;
                 QuestionText.ShowExplanation(col, st);
             }
         }

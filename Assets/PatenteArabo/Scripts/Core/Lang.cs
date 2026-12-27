@@ -18,23 +18,24 @@ namespace PatenteArabo
     {
         public static readonly LangInfo[] All =
         {
-            new LangInfo("de", "Deutsch", "German", true, true),
-            new LangInfo("ar", "العربية", "Arabic", true, true, true),
             new LangInfo("en", "English", "English", true, true),
+            new LangInfo("ar", "العربية", "Arabic", true, true, true),
+            new LangInfo("cy", "Cymraeg", "Welsh", true, true),
+            new LangInfo("pl", "Polski", "Polish", true, true),
+            new LangInfo("ro", "Română", "Romanian", true, true),
+            new LangInfo("ur", "اردو", "Urdu", true, true, true),
+            new LangInfo("de", "Deutsch", "German", true, true),
             new LangInfo("it", "Italiano", "Italian", true, true),
             new LangInfo("es", "Español", "Spanish", true, true),
-            new LangInfo("ro", "Română", "Romanian", true, true),
             new LangInfo("sq", "Shqip", "Albanian", true, true),
             new LangInfo("uk", "Українська", "Ukrainian", true, true),
             new LangInfo("zh", "中文", "Chinese", true, true),
             new LangInfo("bn", "বাংলা", "Bengali", true, true),
-            new LangInfo("ur", "اردو", "Urdu", true, true, true),
             new LangInfo("hi", "हिन्दी", "Hindi", true, true),
             new LangInfo("ca", "Català", "Catalan", true, true),
             new LangInfo("ru", "Русский", "Russian", true, true),
             new LangInfo("fr", "Français", "French", true, true),
             new LangInfo("pt", "Português", "Portuguese", true, true),
-            new LangInfo("pl", "Polski", "Polish", true, true),
             new LangInfo("tr", "Türkçe", "Turkish", true, true),
             new LangInfo("fa", "فارسی", "Persian", true, true, true),
             new LangInfo("ta", "தமிழ்", "Tamil", true, true),
@@ -88,8 +89,8 @@ namespace PatenteArabo
         }
 
         /// <summary>The language of the exam itself (questions, official answers, voice).</summary>
-        public const string Base = "de";
-        /// <summary>True when the learner reads the app in German: no translation under the questions.</summary>
+        public const string Base = "en";
+        /// <summary>True when the learner reads the app in English: no translation under the questions.</summary>
         public static bool IsBase => Code == Base;
         public static LangInfo Info => Get(Code);
         public static bool Rtl => Info.Rtl;
@@ -163,7 +164,7 @@ namespace PatenteArabo
                 case SystemLanguage.Dutch: return "nl";
                 case SystemLanguage.Greek: return "el";
                 case SystemLanguage.Italian: return "it";
-                default: return "de";
+                default: return "en";
             }
         }
 

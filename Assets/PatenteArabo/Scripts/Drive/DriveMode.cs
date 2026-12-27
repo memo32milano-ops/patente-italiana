@@ -68,7 +68,7 @@ namespace PatenteArabo
         public float NpcAngle;
     }
 
-    /// <summary>The driving mode: endless Italian roads, scenarios at signs, and questions on screen.</summary>
+    /// <summary>The driving mode: endless British roads, scenarios at signs, and questions on screen.</summary>
     public class DriveMode : MonoBehaviour
     {
         const float CarHalf = 2.1f;
@@ -85,6 +85,7 @@ namespace PatenteArabo
         bool _started;
         int _asked, _correct;
         Vector3 _camVel;
+        RenderTexture _mirror;
 
         // UI (UI Toolkit)
         VisualElement _ui, _qPanel, _intro;
@@ -120,21 +121,21 @@ namespace PatenteArabo
             if (_pool.TryGetValue(type, out var l)) return l;
             switch (type)
             {
-                case "speed_urban": l = Listato.ByFigure("g_ort", "g_zone30", "g_zone30_ende", "k_brems50", "g_vb", "g_fahrradstr"); break;
-                case "red_light": l = Listato.ByFigure("l_gruenpfeil", "l_lichtpfeil", "f_vert", "d_agent"); break;
-                case "yellow_light": l = Listato.ByFigure("f_orange", "f_orange_cli"); break;
-                case "pedestrian": l = Listato.ByFigure("k_zebra", "k_rechts_fuss", "d_pieton_age", "b_kind", "k_ball", "s_enfants"); break;
-                case "stop_sign": l = Listato.ByFigure("s_stop"); break;
-                case "give_way": l = Listato.ByFigure("s_cedez", "s_prio_droite", "d_prio_droite", "k_dreier", "s_prio_route", "k_feldweg", "k_links_gegen"); break;
-                case "railway": l = Listato.ByFigure("l_bue", "g_andreas", "g_bue"); break;
-                case "roundabout": l = Listato.ByFigure("k_kreis"); break;
-                case "speed_extra": l = Listato.ByFigure("g_ort_ende", "s_v50", "k_brems100"); break;
-                case "highway": l = Listato.ByFigure("s_autoroute", "k_rettung", "k_auffahrt", "d_autoroute_voies", "k_stauende", "g_130", "k_falsch", "d_autoroute_panne", "k_abstand"); break;
-                case "bump": l = Listato.ByFigure("g_zone30", "g_vb", "s_enfants", "k_ball"); break;
-                case "curve": l = Listato.ByFigure("d_virage", "k_uebhol_verbot"); break;
-                case "slippery": l = Listato.ByFigure("s_glissant", "d_aquaplaning", "d_pluie", "d_verglas", "b_schnee", "b_herbst"); break;
-                case "no_overtake": l = Listato.ByFigure("s_depass_interdit", "g_277", "d_depassement", "k_uebhol_verbot", "k_gegen_rad"); break;
-                case "descent": l = Listato.ByFigure("d_quitter", "d_abs", "k_brems30"); break;
+                case "speed_urban": l = Listato.ByFigure("b_30", "k_stop30", "k_stop20", "k_stop40", "u_circle_red", "b_hump"); break;
+                case "red_light": l = Listato.ByFigure("l_redamber", "l_green_arrow", "l_off", "k_asl", "k_amber", "b_box"); break;
+                case "yellow_light": l = Listato.ByFigure("l_amber", "l_amber_flash", "k_amber", "k_boxj"); break;
+                case "pedestrian": l = Listato.ByFigure("k_zebra", "u_zebra_sign", "k_zigzag", "k_toucan", "k_lollipop", "u_children", "k_ball", "b_elderly", "b_cane"); break;
+                case "stop_sign": l = Listato.ByFigure("s_stop", "k_junction_view", "k_equal"); break;
+                case "give_way": l = Listato.ByFigure("u_giveway", "u_crossroads", "u_tjunction", "k_side_road", "k_give_ped_junction", "k_right_turn", "k_dual_cross"); break;
+                case "railway": l = Listato.ByFigure("k_level", "u_level_gate", "u_level_nogate", "b_levelstuck"); break;
+                case "roundabout": l = Listato.ByFigure("k_round", "s_giratoire_danger", "k_miniround", "u_miniround", "k_cyclist_round", "k_lorry_round"); break;
+                case "speed_extra": l = Listato.ByFigure("s_nsl", "k_stop50", "k_stop60", "k_two_second"); break;
+                case "highway": l = Listato.ByFigure("s_mway", "k_mway_join", "k_mway_lanes", "u_redx", "k_mway_breakdown", "k_era", "k_mway_miss", "u_studs_red", "u_studs_amber", "u_smart50", "k_mway_right", "k_hazard_mway", "k_stop70", "b_sos", "b_middle"); break;
+                case "bump": l = Listato.ByFigure("b_hump", "u_hump", "k_school", "k_parked", "k_dog"); break;
+                case "curve": l = Listato.ByFigure("k_bend", "k_overtake_blind", "k_ped_road", "k_single_track"); break;
+                case "slippery": l = Listato.ByFigure("u_slippery", "b_aqua", "b_ice", "b_rain", "b_skid", "b_skidcause", "b_snow", "k_puddle"); break;
+                case "no_overtake": l = Listato.ByFigure("u_noover", "k_overtake", "k_overtake_bike", "k_solidlines", "k_cycle_group", "b_horse"); break;
+                case "descent": l = Listato.ByFigure("u_hill", "b_hill", "b_coast", "b_abs"); break;
                 default: l = new List<Stmt>(); break;
             }
             if (l.Count == 0) l = Listato.Chapter(1);
@@ -170,13 +171,8 @@ namespace PatenteArabo
                 l.transform.SetParent(transform);
             }
 
-            _cam = Camera.main;
-            if (_cam == null)
-            {
-                _cam = new GameObject("DriveCamera").AddComponent<Camera>();
-                _cam.transform.SetParent(transform);
-                _cam.tag = "MainCamera";
-            }
+            _cam = new GameObject("DriveCamera").AddComponent<Camera>();
+            _cam.transform.SetParent(transform);
             _cam.farClipPlane = 420f;
             _cam.fieldOfView = 62f;
             _cam.clearFlags = CameraClearFlags.Skybox;
@@ -186,7 +182,6 @@ namespace PatenteArabo
 
             _car = Build.Car(_world, new Vector3(LaneX, 0, 0), Theme.Hex("3C9638"), "PlayerCar", "sedan").transform;
             PaintGreen(_car);
-            _cathedral = Build.Cathedral(_world).transform;
 
             _deck.AddRange(Route);
             for (int i = 0; i < 4; i++) ScheduleNext();
@@ -194,6 +189,7 @@ namespace PatenteArabo
             _road.Update(_carZ);
             SnapCamera();
 
+            _mirror = MirrorView.Attach(_cam, _ui);
             BuildUI();
         }
 
@@ -203,6 +199,7 @@ namespace PatenteArabo
             RenderSettings.fog = _fog; RenderSettings.fogColor = _fogColor; RenderSettings.fogMode = _fogMode;
             RenderSettings.fogStartDistance = _fogStart; RenderSettings.fogEndDistance = _fogEnd;
             if (_correct > Srs.DriveBest) Srs.DriveBest = _correct;
+            MirrorView.Release(_cam, _mirror);
             Destroy(gameObject);
         }
 
@@ -318,7 +315,7 @@ namespace PatenteArabo
                     break;
                 }
                 case "speed_urban":
-                    Build.SignPost(t, new Vector3(4.9f, 0, 0f), "limite_50", 1.15f);
+                    Build.SignPost(t, new Vector3(4.9f, 0, 0f), "limite_30", 1.15f);
                     s.Freeze = true;
                     s.TriggerZ = s.Z0 - 32f;
                     break;
@@ -346,6 +343,7 @@ namespace PatenteArabo
                     break;
                 }
                 case "speed_extra":
+                    Build.SignPost(t, new Vector3(4.9f, 0, 14f), "limite_nsl", 1.15f);
                     s.Freeze = true;
                     s.TriggerZ = s.Z0;
                     s.Tail = 160f;
@@ -361,13 +359,14 @@ namespace PatenteArabo
                     Build.Box(g.transform, new Vector3(-6.2f, 3.4f, 0), new Vector3(0.3f, 6.8f, 0.3f), grey, 0.4f);
                     Build.Box(g.transform, new Vector3(6.2f, 3.4f, 0), new Vector3(0.3f, 6.8f, 0.3f), grey, 0.4f);
                     Build.Box(g.transform, new Vector3(0, 6.7f, 0), new Vector3(12.8f, 0.3f, 0.3f), grey, 0.4f);
-                    Build.Box(g.transform, new Vector3(0, 5.6f, -0.2f), new Vector3(9f, 2.2f, 0.12f), Theme.Hex("0B7A3B"), 0.2f);
+                    Build.Box(g.transform, new Vector3(0, 5.6f, -0.2f), new Vector3(9f, 2.2f, 0.12f), Theme.Hex("1257A6"), 0.2f);
                     Build.Box(g.transform, new Vector3(0, 5.6f, -0.17f), new Vector3(9.3f, 2.5f, 0.1f), Color.white, 0.2f);
                     var label = new GameObject("Label");
                     label.transform.SetParent(g.transform, false);
                     label.transform.localPosition = new Vector3(0, 5.6f, -0.3f);
+                    label.transform.localScale = new Vector3(-1, 1, 1);   // reads normally in the mirror image
                     var tm = label.AddComponent<TextMesh>();
-                    tm.text = "A1  MILANO  130";
+                    tm.text = "M4  The WEST";
                     tm.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                     tm.fontSize = 100;
                     tm.characterSize = 0.19f;
@@ -507,7 +506,7 @@ namespace PatenteArabo
                         s.P = Scenario.Phase.Asking;
                         Ask(s);
                     }
-                    if (s.Type == "speed_urban" && _carZ > s.Z0 - 120f) target = Mathf.Min(target, 50f / 3.6f);
+                    if (s.Type == "speed_urban" && _carZ > s.Z0 - 120f) target = Mathf.Min(target, 13.4f);
                 }
                 else
                 {
@@ -561,10 +560,10 @@ namespace PatenteArabo
             int open = 0; foreach (var x in _scen) if (x.P != Scenario.Phase.Done) open++;
             if (open < 4) ScheduleNext();   // keep several ahead so they come one after the other
 
-            if (_speedText != null) _speedText.text = Mathf.RoundToInt(_speed * 3.6f).ToString();
+            if (_speedText != null) _speedText.text = Mathf.RoundToInt(_speed * 2.237f).ToString();
         }
 
-        float CruiseSpeed(Biome b) => b == Biome.City ? 50f / 3.6f : b == Biome.Country ? 88f / 3.6f : 125f / 3.6f;
+        float CruiseSpeed(Biome b) => b == Biome.City ? 13.4f : b == Biome.Country ? 24.6f : 31.2f;
 
         void PreTick(Scenario s, float dt)
         {
@@ -710,7 +709,7 @@ namespace PatenteArabo
             }
             else if (s.Type == "speed_urban")
             {
-                var f = U.Img(top, SignFactory.GetTexture("limite_50"), "figure");
+                var f = U.Img(top, SignFactory.GetTexture("limite_30"), "figure");
                 f.style.width = 200; f.style.height = 200; f.style.flexShrink = 0; f.style.backgroundColor = new Color(0, 0, 0, 0);
             }
             var col = U.Col(top);
@@ -738,7 +737,7 @@ namespace PatenteArabo
             {
                 optBox.Clear();
                 U.T(optBox, Mcq.Expected(q), "small", "gold", "bold");
-                Mcq.Options(optBox, q, sel, false, i => { sel ^= 1 << i; DrawOptions(); if (vb != null) vb.SetEnabled(sel != 0); }, showTr, 28);
+                Mcq.Options(optBox, q, sel, false, i => { sel = 1 << i; DrawOptions(); if (vb != null) vb.SetEnabled(sel != 0); }, showTr, 28);
             }
             DrawOptions();
             if (showTr && parts == null)
@@ -853,7 +852,7 @@ namespace PatenteArabo
             var sp = U.Col(hud, "hud-pill");
             sp.style.position = Position.Absolute; sp.style.left = 30; sp.style.top = 24; sp.style.width = 200;
             _speedText = U.It(sp, "0", "hud-speed");
-            var kmh = U.It(sp, "km/h", "small", "muted");
+            var kmh = U.It(sp, "mph", "small", "muted");
             kmh.style.unityTextAlign = TextAnchor.MiddleCenter;
 
             var lab = U.El(hud, "hud-pill");

@@ -32,6 +32,8 @@ namespace PatenteArabo
         public static Texture2D GetTexture(string id)
         {
             if (Cache.TryGetValue(id, out var t) && t != null) return t;
+            t = Resources.Load<Texture2D>("PatenteArabo/Signs/" + id);   // British signs drawn by tools/uk-theory/build.py
+            if (t != null) { t.wrapMode = TextureWrapMode.Repeat; Cache[id] = t; return t; }
             var c = new Canvas2D(S);
             Draw(id, c);
             t = c.ToTexture(id);

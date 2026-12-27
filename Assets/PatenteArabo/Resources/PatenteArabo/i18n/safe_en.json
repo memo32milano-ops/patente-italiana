@@ -1,50 +1,54 @@
 {
  "sections": [
   {
-   "t": "Key numbers",
+   "t": "Speed limits for cars",
    "b": [
-    "50 km/h in town, 100 km/h outside, recommended 130 km/h on motorways.",
-    "Alcohol: 0.5 per mille; zero on probation and under 21.",
-    "Cannabis: 3.5 ng/ml THC in blood serum; forbidden on probation and under 21.",
-    "Phone in hand: at least €100 and one point."
+    "Built-up areas: 30 mph, in Wales 20 mph, unless signs show another limit.",
+    "Single carriageway 60 mph, dual carriageway and motorway 70 mph.",
+    "With a trailer or caravan: 50 mph on single, 60 mph on dual carriageways and motorways."
    ]
   },
   {
-   "t": "Probation and points",
+   "t": "Stopping distances",
    "b": [
-    "Two years of probation; offences extend it to four years with a compulsory course.",
-    "8 points: the licence is withdrawn."
+    "20 mph: 12 m. 30 mph: 23 m. 40 mph: 36 m.",
+    "50 mph: 53 m. 60 mph: 73 m. 70 mph: 96 m.",
+    "Two-second gap when dry, four seconds when wet, up to ten times more on ice."
    ]
   },
   {
-   "t": "The 2027 reform",
+   "t": "Alcohol, phone, belt",
    "b": [
-    "The Bundesrat approved the regulation with changes on 18 December 2026. It is due to start on 1 July 2027; the final text has yet to be published.",
-    "Planned: each of the 30 questions counts one point and at most three errors are allowed. One error in a specially marked question means you fail.",
-    "The question catalogue is to shrink by about a third; the date is still open.",
-    "Until then the current rules apply. This app will be updated once the text is final."
+    "England, Wales and Northern Ireland: 35 micrograms per 100 ml of breath. Scotland: 22.",
+    "The government has consulted on a lower limit for England and Wales. No date had been set in December 2026.",
+    "Phone in the hand: £200 and six points.",
+    "No seat belt: up to £500."
    ]
   },
   {
-   "t": "Foreign licences",
+   "t": "New drivers",
    "b": [
-    "EU and EEA: recognised.",
-    "Other countries: normally valid for six months after taking up residence, then exchange it."
+    "Six points in the first two years: licence lost, both tests again.",
+    "The theory certificate is valid for two years."
+   ]
+  },
+  {
+   "t": "Rules many people forget",
+   "b": [
+    "Give way to people crossing or waiting to cross at a junction.",
+    "At least 1.5 m when you pass a cyclist at up to 30 mph; 10 mph and 2 m for horses.",
+    "The theory test now asks more about CPR and defibrillators."
    ]
   }
  ],
  "src": [
   {
-   "t": "Fahrerlaubnis-Verordnung, Anlage 7",
-   "u": "https://www.gesetze-im-internet.de/fev_2010/anlage_7.html"
+   "t": "GOV.UK: The Highway Code",
+   "u": "https://www.gov.uk/guidance/the-highway-code"
   },
   {
-   "t": "Straßenverkehrs-Ordnung (StVO)",
-   "u": "https://www.gesetze-im-internet.de/stvo_2013/"
-  },
-  {
-   "t": "Bundesministerium für Verkehr",
-   "u": "https://www.bmv.de/"
+   "t": "GOV.UK: Theory test for cars",
+   "u": "https://www.gov.uk/theory-test"
   }
  ]
 }

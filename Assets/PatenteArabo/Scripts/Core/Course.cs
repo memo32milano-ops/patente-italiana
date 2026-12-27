@@ -28,7 +28,7 @@ namespace PatenteArabo
     public static class Course
     {
         public const string B = "b", C = "c", CqcM = "cqcm", CqcP = "cqcp";
-        // Germany: only the theory of class B. The other ids stay so old code paths compile.
+        // Britain: only the theory test for cars. The other ids stay so old code paths compile.
         public static readonly string[] All = { B };
 
         static string _id;
@@ -114,8 +114,8 @@ namespace PatenteArabo
                                 Quota = ch => ch.sec == 0 ? 4 : 0 },
                         };
                     default:
-                        // FeV Anlage 7 (valid until the 2027 reform starts): 30 questions, 110 points, at most 10 error points, no time limit
-                        return new List<ExamMode> { new ExamMode { Key = "mode_b", Questions = 30, Minutes = 0, MaxErrors = 10, Badge = "KLASSE B", Abil = "B", TotalPoints = 110 } };
+                        // DVSA theory test for cars: 50 questions (three about a video), 57 minutes, 43 right answers to pass
+                        return new List<ExamMode> { new ExamMode { Key = "mode_b", Questions = 50, Minutes = 57, MaxErrors = 7, Badge = "CAR", Abil = "B" } };
                 }
             }
         }

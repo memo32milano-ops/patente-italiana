@@ -1,0 +1,22 @@
+## 15 Video case
+# picture | question | right | wrong | wrong | wrong | explanation ; "@clip" starts the questions about one 3D video (see HazardClips.cs)
+@ball
+k_ball | Watch the video. What is the first clue that a child may run out? | A ball rolls into the road | A car sounds its horn | A sign with a bicycle | The street lights come on | The ball comes first and the child follows. Slow down as soon as you see the ball.
+k_parked | Watch the video. Why is it hard to see the child early? | The parked cars hide the pavement | The sun is too low | The road goes uphill | The windscreen is dirty | Children are smaller than a parked car. Look for feet and movement between the cars.
+b_30 | Watch the video. What should you do after the child has picked up the ball? | Wait until the child is back on the pavement | Drive round the child | Sound the horn | Wave the child across | Give the child time and look out for friends who may follow.
+@zebra
+k_zebra | Watch the video. What kind of crossing do you come to? | A zebra crossing | A pelican crossing | A toucan crossing | A level crossing | It has black and white stripes and no traffic lights, so you decide when to stop.
+k_zebra | Watch the video. What must you do when the person has stepped on to the crossing? | Stop and give way | Pass in front of them | Flash your lights | Drive round behind them | On a zebra crossing the law gives priority to people who are on it.
+k_zigzag | Watch the video. Another car has stopped at the crossing. What must you not do? | Overtake it | Stop behind it | Leave a gap | Check your mirrors | The car next to the crossing hides the person who is walking. Overtaking there is against the law.
+@overtake
+k_overtake | Watch the video. What is the danger on this road? | An oncoming car comes over to your side | A train is coming | Your lane ends | A roundabout is ahead | The driver is overtaking a lorry without enough room. Slow down to give them space to get back.
+s_nsl | Watch the video. This is a single carriageway outside town with no lower limit. What is the most a car may drive? | 60 mph | 70 mph | 50 mph | 40 mph | 60 mph is the national limit for cars there. Often a lower speed is the safe one.
+k_overtake_blind | Watch the video. What is the best way to avoid a crash like this? | Look far ahead and ease off early | Hold your speed because you have priority | Move to the other side | Flash and speed up | Being right does not help in a head-on crash. Time and space do.
+@merge
+k_mway_lanes | Watch the video. What does the car on your right do? | It moves into your lane in front of you | It stops on the hard shoulder | It turns round | It leaves at the exit | Look at its position and speed: it drifts towards your lane before it moves.
+k_two_second | Watch the video. Another car has moved into your safe gap. What should you do? | Ease off until the gap is two seconds again | Flash your headlights | Move closer to it | Overtake it on the left | You lose only a second or two and you have your safe space back.
+s_mway | Watch the video. What is the speed limit for a car on this road if no other limit is shown? | 70 mph | 60 mph | 80 mph | 50 mph | 70 mph is the national limit on motorways and dual carriageways.
+@sideroad
+k_side_road | Watch the video. Where does the hazard come from? | A side road on the left | A car park on the right | A bus stop | The car behind | The car waits at the give-way line and then pulls out in front of you.
+k_side_road | Watch the video. How can you tell early that the car is going to move? | Its front wheels start to turn | Its roof changes colour | Its radio is loud | Its rear lights are off | Wheels show movement before the body of the car does. Cover the brake.
+b_flash | Watch the video. Would flashing your headlights be a good way to make the driver wait? | No, the driver may think you are letting them go | Yes, it always means stop | Yes, but only at night | No, because it is too slow | Flashing means only "I am here" and people read it in different ways.

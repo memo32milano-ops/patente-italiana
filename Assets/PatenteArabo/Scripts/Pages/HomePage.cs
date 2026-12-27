@@ -182,6 +182,7 @@ namespace PatenteArabo
             GlossCard.Make(grid, "exam", "exam", Lang.T("exam"), Lang.T("exam_sub"), () => ExamIntroPage.Open(false));
             if (Course.IsB)
             {
+                GlossCard.Make(grid, "challenge", "eye", Lang.T("hazard"), Lang.T("hazard_sub"), () => App.I.Go(() => new HazardMenuPage()), badge: "3D");
                 GlossCard.Make(grid, "drive", "drive", Lang.T("drive"), Lang.T("drive_sub"), () => App.I.Go(() => new DrivePage()), badge: "3D");
                 if (Challenge.Available)
                     GlossCard.Make(grid, "challenge", "star", Lang.T("challenge"), Lang.T("challenge_sub"), () => App.I.Go(() => new LeaderboardPage()), badge: "TOP");
