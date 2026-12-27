@@ -118,7 +118,7 @@ namespace PatenteArabo
             _count = U.It(_root, "3", "title"); _count.pickingMode = PickingMode.Ignore; _count.style.position = Position.Absolute; _count.style.left = 0; _count.style.right = 0; _count.style.top = new Length(36, LengthUnit.Percent);
             _count.style.unityTextAlign = TextAnchor.MiddleCenter; _count.style.fontSize = 150; _count.style.color = Color.white;
             _wait = 3f;
-            if (ShotMode.Active) { _wait = 0.01f; }
+            if (ShotMode.Active) { _wait = 0.01f; _scene.Jump(_scene.Windows[0].T0 + 0.6f); }
         }
 
         void Click()

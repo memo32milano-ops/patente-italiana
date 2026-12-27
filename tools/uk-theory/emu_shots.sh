@@ -19,10 +19,10 @@ B=$(adb shell cat /sdcard/u.xml </dev/null | grep -oiE 'text="continue"[^>]*boun
 adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)) </dev/null; sleep 40
 while read -r page lang <&3; do
   [ -z "$page" ] && continue
-  for try in 1 2; do
+  for try in 1 2 3 4 5 6; do
     adb shell am force-stop $PKG </dev/null
     adb shell am start -W -n "$ACT" -e PA_SHOT "$page" -e PA_LANG "$lang" -e PA_COURSE b </dev/null
-    sleep 28
+    for w in 1 2 3 4 5 6 7; do sleep 4; [ -z "$(adb shell pidof $PKG </dev/null)" ] && break; done
     adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS </dev/null >/dev/null; adb shell settings put global hide_error_dialogs 1 </dev/null
     [ -n "$(adb shell pidof $PKG </dev/null)" ] && break
     echo "$page $lang: app gone, again" | tee -a raw/install.txt

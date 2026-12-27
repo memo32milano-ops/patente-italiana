@@ -72,6 +72,7 @@ namespace PatenteArabo
                             if (src[i].HasProperty("_BaseColor")) c = src[i].GetColor("_BaseColor");
                             else if (src[i].HasProperty("_Color")) c = src[i].color;
                         }
+                        if (c.g > c.r && c.b > 0.5f * c.g) c = new Color(c.r * 0.62f, c.g * 0.78f, c.g * 0.3f, 1f);   // natural greens instead of the kit's turquoise
                         arr[i] = Mats.Lit(c, 0.1f);
                     }
                     r.sharedMaterials = arr;
