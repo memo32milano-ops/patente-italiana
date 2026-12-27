@@ -4,8 +4,9 @@ PKG=com.memo.uktheory
 mkdir -p raw
 {
 adb shell getprop ro.product.cpu.abilist
-adb install --abi ${ABI:-x86_64} -r app.apk 2>&1
+adb install --abi ${ABI:-arm64-v8a} -r app.apk 2>&1
 } | tee raw/install.txt
+grep -q Success raw/install.txt || { cat raw/install.txt; exit 1; }
 ACT=$(adb shell cmd package resolve-activity --brief $PKG | tail -1 | tr -d '\r'); echo "activity $ACT" | tee -a raw/install.txt
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS </dev/null
 adb logcat -c
@@ -18,7 +19,7 @@ B=$(adb shell cat /sdcard/u.xml </dev/null | grep -oiE 'text="continue"[^>]*boun
 adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)) </dev/null; sleep 40
 while read -r page lang <&3; do
   [ -z "$page" ] && continue
-  for try in 1 2 3 4; do
+  for try in 1 2; do
     adb shell am force-stop $PKG </dev/null
     adb shell am start -W -n "$ACT" -e PA_SHOT "$page" -e PA_LANG "$lang" -e PA_COURSE b </dev/null
     sleep 28
