@@ -1,0 +1,68 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.memo.uktheory
+    Historical Process Exit for uid=10190
+        ApplicationExitInfo #0:
+          timestamp=2026-12-28 00:33:24.370 pid=11597 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.uktheory reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=425MB rss=646MB description=stop com.memo.uktheory due to from pid 11728 state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-28 00:32:51.255 pid=11481 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.uktheory reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.memo.uktheory due to from pid 11588 state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-28 00:32:16.581 pid=11365 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.uktheory reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.memo.uktheory due to from pid 11468 state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-12-28 00:31:37.029 pid=11247 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.uktheory reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=413MB rss=630MB description=stop com.memo.uktheory due to from pid 11356 state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-12-28 00:31:04.032 pid=11106 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.uktheory reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=412MB rss=631MB description=stop com.memo.uktheory due to from pid 11238 state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-12-28 00:30:29.809 pid=10974 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.uktheory reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=418MB rss=638MB description=stop com.memo.uktheory due to from pid 11095 state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-12-28 00:29:55.692 pid=10854 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.uktheory reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=419MB rss=639MB description=stop com.memo.uktheory due to from pid 10963 state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-12-28 00:29:21.116 pid=10695 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.uktheory reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=452MB rss=672MB description=stop com.memo.uktheory due to from pid 10843 state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-12-28 00:28:43.743 pid=10559 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.uktheory reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=414MB rss=633MB description=stop com.memo.uktheory due to from pid 10679 state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-12-28 00:28:08.026 pid=10396 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.uktheory reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=408MB rss=627MB description=stop com.memo.uktheory due to from pid 10550 state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-12-28 00:27:34.267 pid=10254 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.uktheory reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=415MB rss=635MB description=stop com.memo.uktheory due to from pid 10387 state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2026-12-28 00:27:00.790 pid=10058 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.uktheory reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=413MB rss=632MB description=stop com.memo.uktheory due to from pid 10245 state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2026-12-28 00:26:23.693 pid=9686 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.uktheory reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=432MB rss=651MB description=stop com.memo.uktheory due to from pid 10049 state=empty trace=null
+        ApplicationExitInfo #13:
+          timestamp=2026-12-28 00:25:50.123 pid=9489 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.uktheory reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=399MB rss=618MB description=stop com.memo.uktheory due to from pid 9677 state=empty trace=null
+        ApplicationExitInfo #14:
+          timestamp=2026-12-28 00:25:13.129 pid=9254 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.uktheory reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=455MB rss=674MB description=stop com.memo.uktheory due to from pid 9480 state=empty trace=null
+        ApplicationExitInfo #15:
+          timestamp=2026-12-28 00:24:39.425 pid=8077 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.uktheory reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=461MB rss=678MB description=stop com.memo.uktheory due to from pid 9244 state=empty trace=null
