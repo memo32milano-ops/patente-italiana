@@ -31,19 +31,18 @@ jobs:
           A=$(find "$PWD/Libraries" -name 'unity-plugin-library.a' | head -1); T=$RUNNER_TEMP/o; mkdir $T; lipo -thin arm64 "$A" -output $T/t.a 2>/dev/null || cp "$A" $T/t.a
           cat > $RUNNER_TEMP/plat.py <<'PY'
           import struct, sys
-          n = 0
-          for f in sys.argv[1:]:
-              b = bytearray(open(f, 'rb').read()); assert struct.unpack_from('<I', b)[0] == 0xfeedfacf, f
-              o = 32
-              for _ in range(struct.unpack_from('<I', b, 16)[0]):
+          b = bytearray(open(sys.argv[1], 'rb').read()); n = 0; at = 0; mark = struct.pack('<II', 0xfeedfacf, 0x0100000c)
+          while (at := b.find(mark, at)) >= 0:      # every object in the archive, also two with the same name
+              o = at + 32
+              for _ in range(struct.unpack_from('<I', b, at + 16)[0]):
                   c, z = struct.unpack_from('<II', b, o)
                   if c == 0x25: struct.pack_into('<I', b, o, 0x2A); struct.pack_into('<Q', b, o + 8, 0); n += 1   # old "min iOS" mark -> neutral
                   if c == 0x32: struct.pack_into('<I', b, o + 8, 7); n += 1
                   o += z
-              open(f, 'wb').write(b)
-          print('retagged', n)
+              at = o
+          open(sys.argv[2], 'wb').write(b); print('retagged', n)
           PY
-          (cd $T && ar x t.a && chmod 644 *.o && python3 $RUNNER_TEMP/plat.py *.o && libtool -static -o new.a *.o) && cp $T/new.a "$A"
+          python3 $RUNNER_TEMP/plat.py $T/t.a "$A"
           pod install --repo-update | tail -3; set -o pipefail
           xcodebuild -workspace Unity-iPhone.xcworkspace -scheme Unity-iPhone -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath $RUNNER_TEMP/dd ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build 2>&1 | tee $RUNNER_TEMP/b.log | grep -E "error:|BUILD" | tail -30 || { grep -nE -A30 "Undefined symbols|^ld: |building for" $RUNNER_TEMP/b.log | cut -c1-300 | head -90; exit 1; }
       - name: Start on iOS 27
