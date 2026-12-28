@@ -38,6 +38,10 @@ def items():
             if x.get('data'): out.add(x['data']['id'])
     return out
 if r: print('in the draft', items())
+if '--take-out-version' in sys.argv:      # the page and the build can only change while the version is not in the draft
+    for it in lst(f"/v1/reviewSubmissions/{r['id']}/items", include=INC):
+        if (it['relationships'].get('appStoreVersion') or {}).get('data'): call('DELETE', f"/v1/reviewSubmissionItems/{it['id']}"); print('version taken out')
+    time.sleep(8); print(call('GET', f"/v1/appStoreVersions/{v['id']}")['data']['attributes']['appStoreState']); sys.exit()
 if not GO: sys.exit()
 if bad: sys.exit('stopped: ' + str(bad))
 if not r: r = call('POST', '/v1/reviewSubmissions', {'data': {'type': 'reviewSubmissions', 'attributes': {'platform': 'IOS'}, 'relationships': {'app': rel('apps', APP)}}})['data']
