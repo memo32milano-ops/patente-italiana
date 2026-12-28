@@ -146,7 +146,7 @@ jobs:
       - name: Xcode 27
         run: |
           X=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
-          [ -z "$X" ] && X=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          [ -n "$X" ] || { echo "no Xcode 27 here"; exit 1; }
           sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
       - name: Tools
         run: pip3 install --break-system-packages codemagic-cli-tools pyjwt cryptography requests >/dev/null
@@ -197,6 +197,9 @@ jobs:
         run: |
           cd "$PROJ"
           IPA=$(ls build/ios/ipa/*.ipa | head -1)
+          rm -rf chk; mkdir chk; unzip -q "$IPA" 'Payload/*.app/Info.plist' -d chk; PL=$(ls chk/Payload/*.app/Info.plist)
+          SDK=$(plutil -extract DTSDKName raw "$PL"); echo "DTSDKName $SDK"; case "$SDK" in iphoneos27*) ;; *) echo "built with $SDK, not uploaded"; exit 1;; esac
+          plutil -extract UIApplicationSceneManifest json -o - "$PL"
           app-store-connect publish --path "$IPA"
       - name: App Store page + review submission
         env: { ASC_KEY_P8: '${{ secrets.ASC_KEY_P8 }}' }
