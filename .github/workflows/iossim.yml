@@ -48,8 +48,7 @@ jobs:
       - name: Start on iOS 27
         run: |
           APP=$(find $RUNNER_TEMP/dd/Build/Products -maxdepth 2 -name '*.app' | head -1); plutil -extract DTSDKName raw $APP/Info.plist
-          RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x.get('isAvailable') and x['identifier'].split('SimRuntime.')[1].startswith('iOS-27')]; print(sorted(r,key=lambda x:[int(n) for n in x['version'].split('.')])[-1]['identifier'])"); DT=$(xcrun simctl list devicetypes | grep -Eo 'com.apple.CoreSimulator.SimDeviceType.iPhone-1[78]-Pro ?$|com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro' | sort | tail -1); echo "$RT $DT"
-          U=$(xcrun simctl create t "$DT" "$RT"); xcrun simctl boot $U; xcrun simctl bootstatus $U -b >/dev/null; xcrun simctl install $U "$APP"; mkdir s
+          U=$(python3 newsim.py); xcrun simctl boot $U; xcrun simctl bootstatus $U -b >/dev/null; xcrun simctl install $U "$APP"; mkdir s
           xcrun simctl launch $U com.memo.glowgates; for i in 1 2 3 4; do sleep 15; xcrun simctl io $U screenshot s/$i.png; done
           xcrun simctl spawn $U launchctl list | grep -i glowgates && echo "STILL RUNNING" || echo "NOT RUNNING"
           xcrun simctl spawn $U log show --last 3m --predicate 'process CONTAINS "Glow" OR process CONTAINS "Unity"' --style compact 2>/dev/null | grep -iE "scene|fail|exception|crash" | head -20; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | head
