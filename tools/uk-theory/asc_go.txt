@@ -1,3 +1,2 @@
-products
-store --build=2612280124 --no-submit
-status
+SUBMIT 6852900728 2612280124
+SUBMIT 6852861784 2612272046
