@@ -18,6 +18,11 @@ SETS = {
     'en': ['hz_zebra_en', 'exam_en', 'hzresult_en', 'number_en', 'study_en', 'hz_ball_en', 'way_en', 'overview_en'],
     'ar': ['home_ar', 'hz_zebra_en', 'exam_en', 'hzresult_en', 'study_en', 'hz_ball_en', 'number_en'],
 }
+if '--ios' in sys.argv:
+    SETS = {
+        'en': ['hz_zebra_en', 'home_en', 'study_en', 'hzresult_en', 'overview_en', 'driveview_en', 'hz_sideroad_en'],
+        'ar': ['home_ar', 'hz_zebra_en', 'study_ar', 'hazard_ar', 'hzresult_en', 'driveview_en'],
+    }
 
 
 def load(raw, name, rotate):

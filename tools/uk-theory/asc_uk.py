@@ -246,6 +246,7 @@ def store():
         for k, v in ard['data']['attributes'].items():
             if k in SKIP: continue
             new[k] = 'NONE' if k in STR or (isinstance(v, str) and v) else False
+            if k == 'alcoholTobaccoOrDrugUseOrReferences': new[k] = 'INFREQUENT_OR_MILD'   # safety questions about alcohol and drugs
         url = f"/v1/ageRatingDeclarations/{ard['data']['id']}"
         res = None
         for attempt in range(6):

@@ -1,2 +1,3 @@
-status
 products
+store --build=2612280124 --no-submit
+status
