@@ -1,0 +1,16 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.memo.uktheory
+    Historical Process Exit for uid=10190
+        ApplicationExitInfo #0:
+          timestamp=2026-12-28 00:58:24.813 pid=6697 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.uktheory reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=455MB rss=675MB description=stop com.memo.uktheory due to from pid 7434 state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-28 00:57:51.942 pid=4682 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.uktheory reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=419MB rss=638MB description=stop com.memo.uktheory due to from pid 6683 state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-28 00:56:40.015 pid=3771 realUid=10190 packageUid=10190 definingUid=10190 user=0
+          process=com.memo.uktheory reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=420MB rss=639MB description=stop com.memo.uktheory due to from pid 4664 state=empty trace=null
