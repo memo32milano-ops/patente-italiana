@@ -32,9 +32,9 @@ jobs:
           heap-size: 1024M
           cores: 4
           emulator-options: -no-window -gpu swangle_indirect -feature GLESDynamicVersion,Vulkan -noaudio -no-boot-anim -camera-back none
-          script: ABI=${{ matrix.abi }} bash tools/uk-theory/emu_shots.sh
+          script: SMALL=1 ABI=${{ matrix.abi }} bash tools/uk-theory/emu_shots.sh
       - if: always()
         run: |
           mkdir -p out && cp -r raw out/ || true
-          cd out && git init -q -b uk-theory-shots-${{ matrix.n }} && git add -A && git -c user.name=ci -c user.email=ci@local commit -qm "emulator shots ${{ github.run_number }}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" uk-theory-shots-${{ matrix.n }}
+          cd out && git init -q -b uk-theory-shots-small && git add -A && git -c user.name=ci -c user.email=ci@local commit -qm "emulator shots ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" uk-theory-shots-small

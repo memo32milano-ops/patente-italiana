@@ -10,6 +10,7 @@ grep -q Success raw/install.txt || { cat raw/install.txt; exit 1; }
 ACT=$(adb shell cmd package resolve-activity --brief $PKG | tail -1 | tr -d '\r'); echo "activity $ACT" | tee -a raw/install.txt
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS </dev/null
 adb logcat -c
+[ -n "$SMALL" ] && adb shell wm size 720x1440 && adb shell wm density 280
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell cmd statusbar disable-for-setup true
 adb shell getprop ro.opengles.version | tee -a raw/install.txt
