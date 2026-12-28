@@ -1,8 +1,8 @@
 """App Store screenshots for Theory Ready UK from the raw simulator shots (branch uk-theory-shots, folder raw/).
 
-  python3 tools/uk-theory/shots.py RAW_DIR [--rotate=90|-90|0]
+  python3 tools/uk-theory/shots.py RAW_DIR --ios|--play [--rotate=90|-90|0]
 
-Writes store/uk-theory/shots/de/*.png (German store page, also used for English),
+Writes store/uk-theory/shots/en/*.png (English store page),
 store/uk-theory/shots/ar/*.png (Arabic store page) and store/uk-theory/review/paywall.png
 (review screenshot of the in-app purchases). Size 2796x1290 (iPhone 6.7"/6.9" landscape), RGB, no alpha.
 """
@@ -13,9 +13,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STORE = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'store', 'uk-theory')
 W, H = 2796, 1290
 
+# iOS simulator shots -> App Store; emulator shots -> Google Play (run with --play / --ios)
 SETS = {
-    'de': ['exam_de', 'study_de', 'way_de', 'number_de', 'langs_de', 'drive_de', 'home_de'],
-    'ar': ['exam_ar', 'study_ar', 'way_ar', 'home_ar', 'langs_de', 'drive_de'],
+    'en': ['hz_zebra_en', 'exam_en', 'hzresult_en', 'number_en', 'study_en', 'hz_ball_en', 'way_en', 'overview_en'],
+    'ar': ['home_ar', 'hz_zebra_en', 'exam_en', 'hzresult_en', 'study_en', 'hz_ball_en', 'number_en'],
 }
 
 
@@ -38,13 +39,16 @@ def main():
     raw = sys.argv[1]
     rotate = int(next((a.split('=', 1)[1] for a in sys.argv[2:] if a.startswith('--rotate=')), '90'))
     for folder, names in SETS.items():
+        names = [n for n in names if os.path.exists(os.path.join(raw, n + '.png'))]
         out = os.path.join(STORE, 'shots', folder)
-        os.makedirs(out, exist_ok=True)
-        for f in os.listdir(out):
-            if f.endswith('.png'): os.remove(os.path.join(out, f))
-        for i, n in enumerate(names, 1):
-            load(raw, n, rotate).save(os.path.join(out, f'{i}_{n}.png'))
+        if '--ios' in sys.argv:
+            os.makedirs(out, exist_ok=True)
+            for f in os.listdir(out):
+                if f.endswith('.png'): os.remove(os.path.join(out, f))
+            for i, n in enumerate(names, 1):
+                load(raw, n, rotate).save(os.path.join(out, f'{i}_{n}.png'))
         print(folder, len(names))
+        if '--play' not in sys.argv: continue
         # Google Play: 2160 px wide JPEG, the whole screen
         po = os.path.join(STORE, 'play', folder)
         os.makedirs(po, exist_ok=True)
@@ -60,8 +64,9 @@ def main():
                 pad.paste(im.crop((0, im.height - 1, 2160, im.height)).resize((2160, 1080 - t - im.height)), (0, t + im.height))
                 pad.paste(im, (0, t)); im = pad
             im.save(os.path.join(po, f'{i}_{n}.jpg'), quality=92)
+    if '--ios' not in sys.argv: return
     os.makedirs(os.path.join(STORE, 'review'), exist_ok=True)
-    load(raw, 'paywall_de', rotate).save(os.path.join(STORE, 'review', 'paywall.png'))
+    load(raw, 'paywall_en', rotate).save(os.path.join(STORE, 'review', 'paywall.png'))
     print('review paywall')
 
 
