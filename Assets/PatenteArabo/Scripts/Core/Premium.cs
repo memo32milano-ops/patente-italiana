@@ -455,7 +455,7 @@ namespace PatenteArabo
             string v = Pending; Pending = null;
             App.I.Dialog(Lang.T("update_title"), Lang.T("update_body"),
                 (Lang.T("later"), new Action(() => { PlayerPrefs.SetString("pa_upd_asked", v); PlayerPrefs.Save(); }), "btn-ghost"),
-                (Lang.T("update_now"), () => Application.OpenURL("https://apps.apple.com/app/id" + NativeUtil.AppStoreId), "btn-primary"));
+                (Lang.T("update_now"), new Action(() => Application.OpenURL("https://apps.apple.com/app/id" + NativeUtil.AppStoreId)), "btn-primary"));
         }
 
         /// <summary>True when version a (e.g. "1.2.0") is newer than b.</summary>
