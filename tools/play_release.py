@@ -24,9 +24,9 @@ vc = b['versionCode']
 print('bundle uploaded, versionCode', vc)
 
 notes = [
-    {'language': 'it-IT', 'text': "Home migliorata e piccole correzioni per un'esperienza più fluida."},
-    {'language': 'en-US', 'text': "Improved home screen and small fixes for a smoother experience."},
-    {'language': 'ar', 'text': "تحسينات في الصفحة الرئيسية وتصليحات صغيرة لتجربة أسهل."},
+    {'language': 'it-IT', 'text': "Nuovo piano di studio personale, prontezza all'esame più affidabile, modalità guida migliorata e correzioni."},
+    {'language': 'en-US', 'text': "New personal study plan, more reliable exam readiness, improved driving mode and fixes."},
+    {'language': 'ar', 'text': "خطة مذاكرة شخصية جديدة، ومؤشر استعداد أدق للامتحان، ووضع قيادة محسّن، وإصلاحات."},
 ]
 listed = {l['language'] for l in e.listings().list(packageName=pkg, editId=eid).execute().get('listings', [])}
 notes = [n for n in notes if n['language'] in listed or n['language'] == default_lang] or notes[:1]

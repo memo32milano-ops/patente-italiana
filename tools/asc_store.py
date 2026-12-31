@@ -13,7 +13,12 @@ import glob, hashlib, json, os, sys, time
 import jwt, requests
 
 BUNDLE = 'com.memo.patentemondo'
-VERSION = '1.1.0'
+WHATS_NEW = {
+    'it': "Nuovo piano di studio personale, prontezza all'esame più affidabile, modalità guida migliorata e correzioni.",
+    'en': "New personal study plan, more reliable exam readiness, improved driving mode and fixes.",
+    'ar': "خطة مذاكرة شخصية جديدة، ومؤشر استعداد أدق للامتحان، ووضع قيادة محسّن، وإصلاحات.",
+}
+VERSION = '1.2.0'
 API = 'https://api.appstoreconnect.apple.com'
 PRIVACY = 'https://memo32milano-ops.github.io/patente-italiana/privacy'
 SUPPORT = 'https://memo32milano-ops.github.io/patente-italiana/'
@@ -183,8 +188,13 @@ def main():
     # ---------------- version
     vers = pages(f'/v1/apps/{app}/appStoreVersions', {'filter[platform]': 'IOS'})
     ver = next((v for v in vers if v['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION', 'READY_FOR_REVIEW', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')), None)
+    is_update = any(v['attributes']['appStoreState'] in ('READY_FOR_SALE', 'READY_FOR_DISTRIBUTION') for v in vers)
     if not ver:
-        print('no editable version, states:', [(v['attributes']['versionString'], v['attributes']['appStoreState']) for v in vers]); return
+        r = call('POST', '/v1/appStoreVersions', {'data': {'type': 'appStoreVersions', 'attributes': {'platform': 'IOS', 'versionString': VERSION},
+                 'relationships': {'app': rel('apps', app)}}})
+        if not r:
+            print('no editable version and could not create one, states:', [(v['attributes']['versionString'], v['attributes']['appStoreState']) for v in vers]); return
+        ver = r['data']; print('new version', VERSION)
     vid = ver['id']
     call('PATCH', f'/v1/appStoreVersions/{vid}', {'data': {'type': 'appStoreVersions', 'id': vid, 'attributes': {
          'versionString': VERSION, 'copyright': '2026 Venti Studios', 'releaseType': 'AFTER_APPROVAL'}}})
@@ -193,6 +203,7 @@ def main():
         attrs = {'description': m['description'], 'supportUrl': SUPPORT, 'marketingUrl': SUPPORT}
         if m.get('keywords'): attrs['keywords'] = m['keywords']
         if m.get('promo'): attrs['promotionalText'] = m['promo']
+        if is_update: attrs['whatsNew'] = WHATS_NEW.get(loc[:2], WHATS_NEW['en'])
         if loc in vlocs:
             call('PATCH', f"/v1/appStoreVersionLocalizations/{vlocs[loc]['id']}", {'data': {'type': 'appStoreVersionLocalizations', 'id': vlocs[loc]['id'], 'attributes': attrs}})
         else:
