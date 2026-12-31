@@ -22,7 +22,7 @@ namespace PatenteArabo
 
         public static bool DefaultHelp
         {
-            get => PlayerPrefs.GetInt("pa_exam_help", 0) == 1;
+            get => PlayerPrefs.GetInt("pa_exam_help", Lang.Code == "it" ? 0 : 1) == 1;
             set { PlayerPrefs.SetInt("pa_exam_help", value ? 1 : 0); PlayerPrefs.Save(); }
         }
 
@@ -30,7 +30,8 @@ namespace PatenteArabo
         public static void Open(bool audio)
         {
             if (audio && !(Course.IsPro ? Premium.HasPro : Premium.HasListen)) { App.I.Go(() => Course.IsPro ? (Page)new ProPaywallPage(Lang.T("listen_pro")) : new PaywallPage(Lang.T("listen_premium"), Premium.AddListen)); return; }
-            if (!Premium.CanStartExam) { App.I.Go(() => Course.IsPro ? (Page)new ProPaywallPage(Lang.T("exam_limit_n", Premium.FreeProExamsPerDay)) : new PaywallPage(Lang.T("exam_limit_n", Premium.FreeExamsPerDay), Premium.AddExams)); return; }
+            bool listenOwned = audio && !Course.IsPro && Premium.HasListen;
+            if (!listenOwned && !Premium.CanStartExam) { App.I.Go(() => Course.IsPro ? (Page)new ProPaywallPage(Lang.T("exam_limit_n", Premium.FreeProExamsPerDay)) : new PaywallPage(Lang.T("exam_limit_n", Premium.FreeExamsPerDay), Premium.AddExams)); return; }
             App.I.Go(() => new ExamIntroPage(audio));
         }
 
@@ -108,7 +109,7 @@ namespace PatenteArabo
             tf.RegisterValueChangedCallback(e => { opt.Name = e.newValue.ToUpperInvariant(); PlayerPrefs.SetString("pa_name", opt.Name); });
             nameCard.Add(tf);
 
-            var go = U.IB(c, "play", Lang.T("start_exam"), () => { Premium.ExamStarted(); App.I.Go(() => new ExamPage(opt), false); }, "btn-green");
+            var go = U.IB(c, "play", Lang.T("start_exam"), () => { if (!(opt.Audio && !Course.IsPro && Premium.HasListen)) Premium.ExamStarted(); App.I.Go(() => new ExamPage(opt), false); }, "btn-green");
             go.style.height = 130;
             go.style.fontSize = 44;
         }
@@ -413,7 +414,7 @@ namespace PatenteArabo
 
             var mid = U.Col(f, "ex-mid");
             U.Raw(mid, "Aiuto", () => App.I.Dialog("Aiuto", string.Join("\n\n", InstrPages.Select(p => string.Join("\n", p.Skip(1)))) +
-                (Lang.Code != "it" ? "\n\n" + Lang.T("instr1") + "\n" + Lang.T("instr3") : ""), ("OK", null, "btn-primary")), "ex-help");
+                (Lang.Code != "it" ? "\n\n" + Lang.T("instr1") + "\n" + (Course.IsB ? Lang.T("instr3") : Lang.T("instr3_n", _mode.MaxErrors)) : ""), ("OK", null, "btn-primary")), "ex-help");
             var ab = new Label("Abilitaz. Richiesta: " + _mode.Abil); ab.AddToClassList("ex-abil"); mid.Add(ab);
 
             if (!questionNav) return;
@@ -515,10 +516,13 @@ namespace PatenteArabo
                 if (_ans[i].HasValue) Srs.Record(_sheet[i].id, ok, false);
                 else Srs.Record(_sheet[i].id, false, false);
             }
-            Srs.ExamDone(errors, _mode.MaxErrors);
-            Gamify.ExamFinished(Course.IsB ? errors : errors <= _mode.MaxErrors ? Mathf.Min(errors, 1) : 99);
-            ExamHistory.Add(_sheet, _ans, errors, Total - Mathf.Max(0, _timeLeft), _mode.MaxErrors);
-            if (Course.IsB) Challenge.Submit(true);
+            if (!_opt.Translation)
+            {
+                Srs.ExamDone(errors, _mode.MaxErrors);
+                Gamify.ExamFinished(Course.IsB ? errors : errors <= _mode.MaxErrors ? Mathf.Min(errors, 1) : 99);
+                if (Course.IsB) Challenge.Submit(true);
+            }
+            ExamHistory.Add(_sheet, _ans, errors, Total - Mathf.Max(0, _timeLeft), _mode.MaxErrors, _opt.Translation);
             var sheet = _sheet; var ans = _ans; var mode = _mode;
             float used = Total - Mathf.Max(0, _timeLeft);
             App.I.Go(() => new ExamResultPage(sheet, ans, timeUp, used, mode.MaxErrors), false);
@@ -533,9 +537,10 @@ namespace PatenteArabo
         readonly bool _timeUp;
         readonly float _used;
         readonly int _maxErrors;
+        readonly bool _fromHistory;
 
-        public ExamResultPage(List<Stmt> sheet, bool?[] ans, bool timeUp, float used, int maxErrors = 3)
-        { _sheet = sheet; _ans = ans; _timeUp = timeUp; _used = used; _maxErrors = maxErrors; }
+        public ExamResultPage(List<Stmt> sheet, bool?[] ans, bool timeUp, float used, int maxErrors = 3, bool fromHistory = false)
+        { _sheet = sheet; _ans = ans; _timeUp = timeUp; _used = used; _maxErrors = maxErrors; _fromHistory = fromHistory; }
 
         public override void Build(VisualElement root)
         {
@@ -544,7 +549,7 @@ namespace PatenteArabo
             bool pass = errors <= _maxErrors;
             if (pass) Sfx.Right(); else Sfx.Wrong();
 
-            Chrome.TopBar(root, Lang.T("result"), () => App.I.GoHome());
+            Chrome.TopBar(root, Lang.T("result"), () => { if (_fromHistory) App.I.Back(); else App.I.GoHome(); });
             var sc = U.Scroll(root);
             var c = sc.contentContainer;
             c.style.paddingLeft = 50; c.style.paddingRight = 50; c.style.paddingBottom = 40;

@@ -81,6 +81,7 @@ namespace PatenteArabo
 
         public override void Build(VisualElement root)
         {
+            AppUpdate.ShowIfPending();
             Gamify.BadgeEarned -= OnBadge;
             Gamify.BadgeEarned += OnBadge;
             Gamify.ShieldUsed -= OnShield;
@@ -134,10 +135,12 @@ namespace PatenteArabo
             // ---------- two slim status tiles side by side: readiness (opens progress) and today's quiz
             var status = U.Row(c, "status-row");
             float ready = Srs.OverallReadiness();
-            string verdictKey = ready >= 0.8f ? "ready_yes" : ready >= 0.5f ? "ready_almost" : "ready_not";
-            string rc = ready >= 0.8f ? "6EDC96" : ready >= 0.5f ? "FCD34D" : "FF8282";
+            int mocks = ExamHistory.RecentRealPasses(out int taken);
+            bool mocksOk = mocks >= 4;
+            string verdictKey = ready >= 0.8f && mocksOk ? "ready_yes" : ready >= 0.5f ? "ready_almost" : "ready_not";
+            string rc = verdictKey == "ready_yes" ? "6EDC96" : ready >= 0.5f ? "FCD34D" : "FF8282";
             var rt = U.Row(status, "status-tile", "status-ready");
-            U.Icon(rt, ready >= 0.8f ? "check" : "progress", 44, U.Hex(rc));
+            U.Icon(rt, verdictKey == "ready_yes" ? "check" : "progress", 44, U.Hex(rc));
             var rcol = U.Col(rt, "status-col");
             var rtop = U.Row(rcol);
             rtop.style.alignItems = Align.Center;
@@ -149,7 +152,8 @@ namespace PatenteArabo
             rfill.style.backgroundColor = U.Hex(rc);
             int days = Reminder.DaysToExam();
             string rsub;
-            if (days > 0)
+            if (days == 0) rsub = Lang.T("exam_today");
+            else if (days > 0)
             {
                 int left = Listato.All.Count(st => Srs.Box(st.id) < 3);
                 rsub = Lang.T("days_to_exam", days) + " · " + Lang.T("plan_per_day", Mathf.CeilToInt(left / (float)days));

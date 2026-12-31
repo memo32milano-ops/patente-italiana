@@ -72,7 +72,7 @@ namespace PatenteArabo
         public static bool HasGold => Has || Own(AddGold);
 
         // ---------- reward: 7 days of Premium after the first 3-day streak (once per install)
-        public const int TrialDays = 7;
+        public const int TrialDays = 2;
         public static bool TrialJustEarned
         {
             get
@@ -277,6 +277,16 @@ namespace PatenteArabo
 #endif
         }
 
+        /// <summary>Re-reads the purchases from the store without any message (on resume).</summary>
+        public static void SilentRestore()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try { using (var billing = new AndroidJavaClass("com.memo.patente.Billing")) billing.CallStatic("restore"); } catch { }
+#elif UNITY_IOS && !UNITY_EDITOR
+            IosNative.StoreRestore();
+#endif
+        }
+
         public static void Restore()
         {
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -429,17 +439,23 @@ namespace PatenteArabo
                     if (req.result != UnityEngine.Networking.UnityWebRequest.Result.Success) return;
                     var m = System.Text.RegularExpressions.Regex.Match(req.downloadHandler.text, "\"version\"\\s*:\\s*\"([0-9.]+)\"");
                     if (m.Success && Newer(m.Groups[1].Value, Application.version) && PlayerPrefs.GetString("pa_upd_asked", "") != m.Groups[1].Value)
-                    {
-                        PlayerPrefs.SetString("pa_upd_asked", m.Groups[1].Value);
-                        App.I?.Dialog(Lang.T("update_title"), Lang.T("update_body"),
-                            (Lang.T("later"), null, "btn-ghost"),
-                            (Lang.T("update_now"), () => Application.OpenURL("https://apps.apple.com/app/id" + NativeUtil.AppStoreId), "btn-primary"));
-                    }
+                        Pending = m.Groups[1].Value;
                 }
                 catch (Exception e) { Debug.LogWarning("Update check: " + e.Message); }
                 finally { req.Dispose(); }
             };
 #endif
+        }
+
+        /// <summary>A newer App Store version found by Check, offered once on Home.</summary>
+        public static string Pending;
+        public static void ShowIfPending()
+        {
+            if (string.IsNullOrEmpty(Pending) || App.I == null) return;
+            string v = Pending; Pending = null;
+            App.I.Dialog(Lang.T("update_title"), Lang.T("update_body"),
+                (Lang.T("later"), () => { PlayerPrefs.SetString("pa_upd_asked", v); PlayerPrefs.Save(); }, "btn-ghost"),
+                (Lang.T("update_now"), () => Application.OpenURL("https://apps.apple.com/app/id" + NativeUtil.AppStoreId), "btn-primary"));
         }
 
         /// <summary>True when version a (e.g. "1.2.0") is newer than b.</summary>
@@ -504,7 +520,7 @@ namespace PatenteArabo
         public const string TermsUrl = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
 #else
         public const string StoreUrl = "https://play.google.com/store/apps/details?id=com.memo.patentemondo";
-        public const string TermsUrl = "https://memo32milano-ops.github.io/patente-italiana/privacy";
+        public const string TermsUrl = "https://memo32milano-ops.github.io/patente-italiana/terms.html";
 #endif
         public const string PrivacyUrl = "https://memo32milano-ops.github.io/patente-italiana/privacy.html"; // GitHub Pages (docs/privacy.html)
         public const string SupportMail = "memo32milano@gmail.com"; // public contact e-mail (same as Play listing)

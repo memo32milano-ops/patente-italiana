@@ -70,7 +70,8 @@ namespace PatenteArabo
                 {
                     Sfx.Click();
                     Lang.Set(info.Code);
-                    App.I.GoHome();
+                    if (_first && !OnboardPage.Done) App.I.Go(() => new OnboardPage(), false);
+                    else App.I.GoHome();
                 }, "lang-tile");
                 b.style.flexDirection = FlexDirection.Column;
                 b.style.justifyContent = Justify.Center;
@@ -194,14 +195,15 @@ namespace PatenteArabo
 
             var plans = U.Row(c, "wrap");
             plans.style.justifyContent = Justify.Center;
-            Plan(plans, Lang.T("plan_monthly"), Premium.Price(Premium.Monthly, "€2,99") + Lang.T("per_month"), Premium.SubLine(Premium.Monthly, false, "€2,99"), Premium.Monthly, false);
-            Plan(plans, Lang.T("plan_pass"), Premium.Price(Premium.Pass3M, "€4,99"), Lang.T("plan_pass_sub"), Premium.Pass3M, false);
-            Plan(plans, Lang.T("plan_lifetime"), Premium.Price(Premium.Lifetime, "€9,99"), Lang.T("plan_lifetime_sub"), Premium.Lifetime, true);
+            // the 3-month pass first and highlighted: it matches the job (study 1-3 months, pass, done); lifetime is the anchor
+            Plan(plans, Lang.T("plan_pass"), Premium.Price(Premium.Pass3M, "€11,99"), Lang.T("plan_pass_sub") + "\n" + Lang.T("pass_value"), Premium.Pass3M, true, Lang.T("recommended"));
+            Plan(plans, Lang.T("plan_lifetime"), Premium.Price(Premium.Lifetime, "€19,99"), Lang.T("plan_lifetime_sub"), Premium.Lifetime, false, Lang.T("best_value"));
+            Plan(plans, Lang.T("plan_monthly"), Premium.Price(Premium.Monthly, "€6,99") + Lang.T("per_month"), Premium.SubLine(Premium.Monthly, false, "€6,99"), Premium.Monthly, false);
             Legal(c, Lang.T("premium_note"));
 
             // benefits in two columns: the plans and prices stay on the first screen
             var feats = U.Row(c, "card", "wrap");
-            foreach (var k in new[] { "pf_chapters", "pf_exams", "pf_drive", "pf_listen", "pf_gold", "pf_review", "pf_offline", "pf_future" })
+            foreach (var k in new[] { "pf_chapters", "pf_exams", "pf_drive", "pf_listen", "pf_gold", "pf_future" })   // only what Premium really adds
             {
                 if (k == "pf_gold" && !Challenge.Available) continue;   // the challenge is not in this build
                 var r = U.Row(feats);
@@ -211,15 +213,14 @@ namespace PatenteArabo
                 l.style.marginLeft = 14; l.style.marginRight = 14; l.style.flexShrink = 1;
             }
 
-            // single add-ons: the one the user just hit first
-            U.T(c, Lang.T("addons_title"), "h2").style.marginTop = 26;
-            U.T(c, Lang.T("addons_sub"), "muted", "wraptext");
-            var adds = U.Row(c, "wrap");
-            adds.style.justifyContent = Justify.Center;
-            var order = new List<string>();
-            if (_addon != null) order.Add(_addon);
-            foreach (var a in Premium.AddOns) if (!order.Contains(a)) order.Add(a);
-            foreach (var a in order) AddOn(adds, a, a == _addon);
+            // a single add-on only where the user hit that limit (three cheap add-ons undercut the plans)
+            if (_addon != null && !Premium.Owns(_addon))
+            {
+                U.T(c, Lang.T("addons_title"), "h2").style.marginTop = 26;
+                var adds = U.Row(c, "wrap");
+                adds.style.justifyContent = Justify.Center;
+                AddOn(adds, _addon, false);
+            }
 
             var foot = U.Row(c, "wrap");
             foot.style.justifyContent = Justify.Center;
@@ -241,11 +242,11 @@ namespace PatenteArabo
             U.IB(row, "download", Lang.T("restore"), Premium.Restore, "btn-small");
         }
 
-        static void Plan(VisualElement parent, string title, string price, string sub, string id, bool best)
+        static void Plan(VisualElement parent, string title, string price, string sub, string id, bool best, string badge = null)
         {
             var card = U.Col(parent, "card", best ? "card-hl" : "");
             card.style.width = 470; card.style.alignItems = Align.Center;
-            if (best) U.T(card, Lang.T("best_value"), "gold", "bold");
+            U.T(card, badge ?? " ", "gold", "bold");
             U.T(card, title, "h2").style.unityTextAlign = TextAnchor.MiddleCenter;
             // price big, the period ("/mese") small next to it, so it always fits the card
             int cut = price.IndexOf(" /", System.StringComparison.Ordinal);

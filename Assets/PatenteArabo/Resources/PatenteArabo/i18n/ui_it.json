@@ -480,5 +480,19 @@
 "sc_curve": "Curva pericolosa",
 "sc_slippery": "Strada sdrucciolevole",
 "sc_overtake": "Divieto di sorpasso",
-"sc_descent": "Discesa pericolosa"
+"sc_descent": "Discesa pericolosa",
+"locked_more": "{0} altre domande su questo segnale sono in Premium",
+"exam_today": "L'esame è oggi: in bocca al lupo!",
+"recommended": "CONSIGLIATO PER L'ESAME",
+"pass_value": "Costa meno di una lezione di guida",
+"onb_title": "Quando hai l'esame di teoria?",
+"onb_sub": "Ti preparo un piano di studio giorno per giorno.",
+"onb_soon": "Entro un mese",
+"onb_mid": "Tra 1 e 3 mesi",
+"onb_unknown": "Non l'ho ancora prenotato",
+"onb_plan_title": "Il tuo piano per superare l'esame",
+"onb_exam_like": "Simulazioni identiche all'esame della Motorizzazione",
+"onb_your_lang": "Studi nella tua lingua, l'esame è in italiano",
+"onb_get_pass": "Sblocca tutto per 3 mesi",
+"onb_free": "Continua con la versione gratuita"
 }

@@ -66,10 +66,9 @@ namespace PatenteArabo
                     break;
                 case "dosso":   // speed bump ahead
                     DangerBase(c);
-                    c.Circle(m - 24, 156, 22, Black);
-                    c.Circle(m + 24, 156, 22, Black);
-                    c.Rect(m - 62, 156, m + 62, 166, White);
-                    c.Rect(m - 62, 152, m + 62, 160, Black);
+                    c.Circle(m, 152, 26, Black);
+                    c.Rect(m - 40, 152, m + 40, 162, White);
+                    c.Rect(m - 52, 148, m + 52, 156, Black);
                     break;
                 case "curva_pericolosa":   // dangerous bend to the right
                     DangerBase(c);
@@ -93,6 +92,12 @@ namespace PatenteArabo
                 case "pericolo_pedoni":
                     DangerBase(c);
                     Pedestrian(c, m, 116, 0.72f, Black);
+                    break;
+                case "pl_barriere":   // passaggio a livello con barriere: a small fence
+                    DangerBase(c);
+                    c.Rect(m - 36, 122, m + 36, 130, Black);
+                    c.Rect(m - 36, 140, m + 36, 148, Black);
+                    foreach (float px in new[] { -30f, -10f, 10f, 30f }) c.Rect(m + px - 4, 112, m + px + 4, 156, Black);
                     break;
                 case "croce_s_andrea":
                 {
@@ -140,9 +145,10 @@ namespace PatenteArabo
                     {
                         float a0 = k * 120f + 10f;
                         c.Arc(m, m, 66, a0, a0 + 75f, 20, White);
-                        float a1 = (a0 + 75f) * Mathf.Deg2Rad;
+                        // head at the START of the arc, pointing towards smaller angles: on this y-down canvas that is anticlockwise
+                        float a1 = a0 * Mathf.Deg2Rad;
                         float ax = m + Mathf.Cos(a1) * 66, ay = m + Mathf.Sin(a1) * 66;
-                        float tx = -Mathf.Sin(a1), ty = Mathf.Cos(a1);
+                        float tx = Mathf.Sin(a1), ty = -Mathf.Cos(a1);
                         c.Poly(new[]
                         {
                             new Vector2(ax + tx * 30, ay + ty * 30),

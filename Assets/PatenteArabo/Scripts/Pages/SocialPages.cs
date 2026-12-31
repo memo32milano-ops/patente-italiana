@@ -273,13 +273,22 @@ namespace PatenteArabo
             left.style.width = 460; left.style.alignItems = Align.Center; left.style.flexShrink = 0;
             var f = U.Img(left, Listato.Figure(_list[0]), "figure");
             f.style.width = 420; f.style.height = 420;
-            U.IB(left, "exam", Lang.T("practice_this"), () => App.I.Go(() => new StudyPage(_list, Lang.T("signs"))), "btn-primary").style.width = 420;
+            U.IB(left, "exam", Lang.T("practice_this"), () => App.I.Go(() => new StudyPage(_list.Where(Premium.StmtOpen).ToList() is var ol && ol.Count > 0 ? ol : _list, Lang.T("signs"))), "btn-primary").style.width = 420;
 
             var sc = U.Scroll(main);
             var c = sc.contentContainer;
             c.style.paddingLeft = 20; c.style.paddingRight = 30; c.style.paddingBottom = 30;
-            Section(c, Lang.T("it_is_true"), _list.Where(s => s.True), "22C55E");
-            Section(c, Lang.T("it_is_false"), _list.Where(s => !s.True), "EF4444");
+            var open = _list.Where(Premium.StmtOpen).ToList();
+            Section(c, Lang.T("it_is_true"), open.Where(s => s.True), "22C55E");
+            Section(c, Lang.T("it_is_false"), open.Where(s => !s.True), "EF4444");
+            int locked = _list.Count - open.Count;
+            if (locked > 0)
+            {
+                var lk = U.Raw(c, "", () => App.I.Go(() => new PaywallPage(Lang.T("locked_more", locked))), "card");
+                lk.style.flexDirection = FlexDirection.Row; lk.style.alignItems = Align.Center; lk.style.marginTop = 16;
+                U.Icon(lk, "lock", 40, U.Hex("F2C94C"));
+                var lt = U.T(lk, Lang.T("locked_more", locked), "ex-text", "gold"); lt.style.marginLeft = 14; lt.style.flexShrink = 1;
+            }
         }
 
         static void Section(VisualElement c, string title, IEnumerable<Stmt> items, string color)
@@ -325,7 +334,7 @@ namespace PatenteArabo
             _res.Clear();
             var q = (_q ?? "").Trim().ToLowerInvariant();
             if (q.Length < 3) return;
-            var hits = Listato.All.Where(s => s.it.ToLowerInvariant().Contains(q) ||
+            var hits = Listato.All.Where(s => Premium.StmtOpen(s)).Where(s => s.it.ToLowerInvariant().Contains(q) ||
                                               (QuestionText.Translation(s, out _) ?? "").ToLowerInvariant().Contains(q)).Take(60).ToList();
             U.T(_res, Lang.T("results", hits.Count), "muted");
             for (int i = 0; i < hits.Count; i++)
@@ -360,9 +369,17 @@ namespace PatenteArabo
                 bool pass = e.errors <= ExamHistory.MaxOf(e);
                 var row = U.Raw(c, "", () =>
                 {
-                    var sheet = entry.ids.Select(Listato.Get).Where(x => x != null).ToList();
-                    var ans = entry.ans.Select(a => a < 0 ? (bool?)null : a == 1).ToArray();
-                    App.I.Go(() => new ExamResultPage(sheet, ans, false, entry.seconds, ExamHistory.MaxOf(entry)));
+                    var sheet = new List<Stmt>(); var ansL = new List<bool?>();
+                    for (int i = 0; i < entry.ids.Length; i++)
+                    {
+                        var st = Listato.Get(entry.ids[i]);
+                        if (st == null) continue;   // statement of another course: drop it together with its answer
+                        sheet.Add(st);
+                        int a = i < entry.ans.Length ? entry.ans[i] : -1;
+                        ansL.Add(a < 0 ? (bool?)null : a == 1);
+                    }
+                    var ans = ansL.ToArray();
+                    App.I.Go(() => new ExamResultPage(sheet, ans, false, entry.seconds, ExamHistory.MaxOf(entry), true));
                 }, "card", pass ? "verdict-ok" : "verdict-ko");
                 row.style.flexDirection = FlexDirection.Row; row.style.alignItems = Align.Center;
                 U.It(row, pass ? "IDONEO" : "NON IDONEO", "h2").style.flexGrow = 1;

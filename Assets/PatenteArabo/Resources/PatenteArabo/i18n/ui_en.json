@@ -480,5 +480,19 @@
 "sc_curve": "Dangerous bend",
 "sc_slippery": "Slippery road",
 "sc_overtake": "No overtaking",
-"sc_descent": "Steep descent"
+"sc_descent": "Steep descent",
+"locked_more": "{0} more questions on this sign are in Premium",
+"exam_today": "Your exam is today: good luck!",
+"recommended": "RECOMMENDED FOR THE EXAM",
+"pass_value": "Costs less than one driving lesson",
+"onb_title": "When is your theory exam?",
+"onb_sub": "I'll build you a day-by-day study plan.",
+"onb_soon": "Within a month",
+"onb_mid": "In 1 to 3 months",
+"onb_unknown": "Not booked yet",
+"onb_plan_title": "Your plan to pass the exam",
+"onb_exam_like": "Mock exams identical to the real computer exam",
+"onb_your_lang": "Study in your language, pass in Italian",
+"onb_get_pass": "Unlock everything for 3 months",
+"onb_free": "Continue with the free version"
 }

@@ -137,6 +137,19 @@ namespace PatenteArabo
                 case "descent": l = Listato.Find(new[] { "discesa pericolosa", "forte pendenza", "in discesa" }, null); break;
                 default: l = new List<Stmt>(); break;
             }
+            string[] drop = null;
+            switch (type)
+            {
+                case "stop_sign": drop = new[] { "preavviso", "striscia", "strisce" }; break;
+                case "give_way": drop = new[] { "stop", "strettoia", "fermarsi e dare" }; break;
+                case "bump": drop = new[] { "sorpass", "sosta", "fermat" }; break;
+                case "red_light": case "yellow_light": drop = new[] { "pedonale", "lampeggiante gialla" }; break;
+            }
+            if (drop != null)
+            {
+                var kept = l.Where(st => { var t = st.it.ToLowerInvariant(); return !drop.Any(x => t.Contains(x)); }).ToList();
+                if (kept.Count >= 8) l = kept;
+            }
             if (l.Count == 0) l = Listato.Chapter(11);
             _pool[type] = l;
             return l;
@@ -340,7 +353,10 @@ namespace PatenteArabo
                     string sign = s.Type == "curve" ? "curva_pericolosa" : s.Type == "slippery" ? "strada_sdrucciolevole" : s.Type == "descent" ? "discesa_pericolosa" : "divieto_sorpasso";
                     Build.SignPost(t, new Vector3(4.9f, 0, 0f), sign, 1.15f);
                     if (s.Type == "no_overtake")   // a slow truck ahead, the reason for the question
-                        Build.Car(t, new Vector3(LaneX, 0, 26f), Theme.Hex("E5E7EB"), "SlowTruck", "truck");
+                    {
+                        var truck = Build.Car(t, new Vector3(LaneX, 0, 26f), Theme.Hex("E5E7EB"), "SlowTruck", "truck");
+                        _movers.Add(new Mover { T = truck.transform, Vel = new Vector3(0, 0, 26f), Life = 25f });
+                    }
                     s.Freeze = true;
                     s.TriggerZ = s.Z0 - 14f;
                     break;
@@ -390,8 +406,8 @@ namespace PatenteArabo
                     Build.Box(t, new Vector3(0, 0.1f, 5.7f), new Vector3(240f, 0.12f, 0.1f), Theme.Hex("9AA0A6"), 0.8f);
                     // asphalt over the tracks between the rails
                     Build.Box(t, new Vector3(0, 0.05f, 5f), new Vector3(8f, 0.1f, 1.2f), Theme.Hex("3B3E44"), 0.25f);
-                    Build.SignPost(t, new Vector3(5.2f, 0, 0.2f), "croce_s_andrea", 1.3f, 2.2f);
-                    Build.SignPost(t, new Vector3(4.9f, 0, -60f), "pericolo_generico", 1.1f);
+                    // crossing with barriers: the "passaggio a livello con barriere" warning ahead (no Saint Andrew cross here)
+                    Build.SignPost(t, new Vector3(4.9f, 0, -60f), "pl_barriere", 1.1f);
                     // flashing lights
                     var lamps = Build.Group("Lamps", t, new Vector3(5.2f, 1.6f, 0.1f));
                     Build.Box(lamps.transform, new Vector3(0, 0, 0.05f), new Vector3(1.1f, 0.45f, 0.08f), Theme.Hex("111315"), 0.2f);
@@ -495,6 +511,13 @@ namespace PatenteArabo
             float dt = Time.deltaTime;
             var s = Current;
             float target = CruiseSpeed(BiomeAt(_carZ));
+            foreach (var sc in _scen)
+            {
+                float ahead = sc.Z0 - _carZ;
+                if (ahead < -15f || ahead > 140f) continue;
+                if (sc.Type == "bump") target = Mathf.Min(target, 30f / 3.6f);
+                else if (sc.Type == "curve" || sc.Type == "slippery" || sc.Type == "descent") target = Mathf.Min(target, 60f / 3.6f);
+            }
             bool hold = false;
 
             if (s != null)

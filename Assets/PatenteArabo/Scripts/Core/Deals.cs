@@ -15,7 +15,7 @@ namespace PatenteArabo
         public const string ChannelUrl = "https://t.me/ArabOfferteItalia";
         static string Today => DateTime.Now.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture);
 
-        public static bool Eligible => Lang.Code == "ar" && !ShotMode.Active;
+        public static bool Eligible => Lang.Code == "ar" && !ShotMode.Active && !Premium.Has && !Premium.HasPro;   // nobody who paid sees it
 
         static void Open()
         {

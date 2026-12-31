@@ -163,7 +163,7 @@ namespace PatenteArabo
         static Dictionary<string, string> _mt;
         static bool _mtDirty;
 
-        public static void Reset() { _loadedLang = null; _exIt = null; }
+        public static void Reset() { _loadedLang = null; _exIt = null; _mt = null; _mtDirty = false; }
 
         static Dictionary<int, string> LoadTexts(string res)
         {
@@ -385,10 +385,11 @@ namespace PatenteArabo
         {
             Ensure();
             if (!_map.TryGetValue(id, out var it)) { it = new Item { id = id }; _map[id] = it; _s.items.Add(it); }
-            if (correct) { it.right++; it.box = Mathf.Min(it.box + 1, Intervals.Length - 1); }
-            else { it.wrong++; it.box = 0; }
+            bool promote = it.right + it.wrong == 0 || it.due <= Now;
+            if (correct) { it.right++; if (promote) it.box = Mathf.Min(it.box + 1, Intervals.Length - 1); }
+            else { it.wrong++; it.box = 0; promote = true; }
             it.last = Now;
-            it.due = Now + Intervals[it.box];
+            if (promote) it.due = Now + Intervals[it.box];
             if (save) Save();
         }
 
@@ -524,7 +525,7 @@ namespace PatenteArabo
     /// <summary>History of finished exams (kept on the phone, last 50).</summary>
     public static class ExamHistory
     {
-        [Serializable] public class Entry { public long time; public int errors; public int seconds; public int[] ids; public int[] ans; public int max; }
+        [Serializable] public class Entry { public long time; public int errors; public int seconds; public int[] ids; public int[] ans; public int max; public bool help; }
         /// <summary>Errors allowed in that exam (old entries of licence B have 0 = 3).</summary>
         public static int MaxOf(Entry e) => e.max > 0 ? e.max : 3;
         [Serializable] class Store { public List<Entry> list = new List<Entry>(); }
@@ -539,11 +540,12 @@ namespace PatenteArabo
             if (_s == null) _s = new Store();
         }
 
-        public static void Add(List<Stmt> sheet, bool?[] ans, int errors, float seconds, int max = 3)
+        public static void Add(List<Stmt> sheet, bool?[] ans, int errors, float seconds, int max = 3, bool help = false)
         {
             Ensure();
             _s.list.Insert(0, new Entry
             {
+                help = help,
                 time = DateTimeOffset.UtcNow.ToUnixTimeSeconds(), errors = errors, seconds = Mathf.RoundToInt(seconds), max = max,
                 ids = sheet.Select(x => x.id).ToArray(),
                 ans = ans.Select(a => a.HasValue ? (a.Value ? 1 : 0) : -1).ToArray()
@@ -553,6 +555,13 @@ namespace PatenteArabo
         }
 
         public static IReadOnlyList<Entry> All { get { Ensure(); return _s.list; } }
+        /// <summary>Of the last 5 exams taken without translation help, how many were passed.</summary>
+        public static int RecentRealPasses(out int taken)
+        {
+            Ensure(); taken = 0; int passed = 0;
+            foreach (var e in _s.list) { if (e.help) continue; taken++; if (e.errors <= MaxOf(e)) passed++; if (taken == 5) break; }
+            return passed;
+        }
 
         public static void Clear() { _s = new Store(); try { File.Delete(PathFile); } catch { } }
     }

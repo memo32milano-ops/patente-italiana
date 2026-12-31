@@ -81,6 +81,7 @@ namespace PatenteArabo
             _root.Add(_overlayHost);
 
             Lang.Changed += () => { Rebuild(); Lang.TranslateInterface(() => Rebuild()); };
+            Premium.Changed += () => { if (!(_page is PaywallPage) && !(_page is ProPaywallPage)) Rebuild(); };
             Lang.TranslateInterface(() => Rebuild());
 
             if (!Lang.Chosen) Go(() => new LanguagePage(true), false);
@@ -121,11 +122,12 @@ namespace PatenteArabo
             else if (!(_page is HomePage)) Show(() => new HomePage());
         }
 
-        void Show(Func<Page> factory)
+        void Show(Func<Page> factory, bool keepDialogs = false)
         {
             _page?.OnHide();
             ItalianTts.Stop();
-            for (int i = _overlayHost.childCount - 1; i >= 0; i--) if (!(_overlayHost[i] is Label)) _overlayHost.RemoveAt(i);   // dialogs go, toasts stay
+            if (!keepDialogs)
+                for (int i = _overlayHost.childCount - 1; i >= 0; i--) if (!(_overlayHost[i] is Label)) _overlayHost.RemoveAt(i);   // dialogs go, toasts stay
             _pageHost.Clear();
             _pageFactory = factory;
             _page = factory();
@@ -148,7 +150,7 @@ namespace PatenteArabo
         public void Rebuild()
         {
             if (_page != null && _page.Busy) return;
-            if (_pageFactory != null) Show(_pageFactory);
+            if (_pageFactory != null) Show(_pageFactory, true);
         }
 
         void Update()
@@ -181,7 +183,7 @@ namespace PatenteArabo
 #endif
         }
 
-        void OnApplicationPause(bool p) { if (p) { Srs.Save(); QuestionText.SaveMt(); } else AppUpdate.Check(); }
+        void OnApplicationPause(bool p) { if (p) { Srs.Save(); QuestionText.SaveMt(); } else { AppUpdate.Check(); Premium.SilentRestore(); } }
         void OnApplicationQuit() { Srs.Save(); QuestionText.SaveMt(); }
 
         // ---------------- overlays ----------------
