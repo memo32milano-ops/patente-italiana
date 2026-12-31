@@ -196,9 +196,9 @@ namespace PatenteArabo
             var plans = U.Row(c, "wrap");
             plans.style.justifyContent = Justify.Center;
             // the 3-month pass first and highlighted: it matches the job (study 1-3 months, pass, done); lifetime is the anchor
-            Plan(plans, Lang.T("plan_pass"), Premium.Price(Premium.Pass3M, "€11,99"), Lang.T("plan_pass_sub") + "\n" + Lang.T("pass_value"), Premium.Pass3M, true, Lang.T("recommended"));
-            Plan(plans, Lang.T("plan_lifetime"), Premium.Price(Premium.Lifetime, "€19,99"), Lang.T("plan_lifetime_sub"), Premium.Lifetime, false, Lang.T("best_value"));
-            Plan(plans, Lang.T("plan_monthly"), Premium.Price(Premium.Monthly, "€6,99") + Lang.T("per_month"), Premium.SubLine(Premium.Monthly, false, "€6,99"), Premium.Monthly, false);
+            Plan(plans, Lang.T("plan_pass"), Premium.Price(Premium.Pass3M, "€24,99"), Lang.T("plan_pass_sub") + "\n" + Lang.T("pass_value"), Premium.Pass3M, true, Lang.T("recommended"));
+            Plan(plans, Lang.T("plan_lifetime"), Premium.Price(Premium.Lifetime, "€99,99"), Lang.T("plan_lifetime_sub"), Premium.Lifetime, false, Lang.T("best_value"));
+            Plan(plans, Lang.T("plan_monthly"), Premium.Price(Premium.Monthly, "€14,99") + Lang.T("per_month"), Premium.SubLine(Premium.Monthly, false, "€14,99"), Premium.Monthly, false);
             Legal(c, Lang.T("premium_note"));
 
             // benefits in two columns: the plans and prices stay on the first screen

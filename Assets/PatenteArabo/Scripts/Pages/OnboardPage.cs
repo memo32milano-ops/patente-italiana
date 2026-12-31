@@ -81,11 +81,11 @@ namespace PatenteArabo
             offer.style.width = 900; offer.style.alignItems = Align.Center;
             U.T(offer, Lang.T("recommended"), "gold", "bold");
             U.T(offer, Lang.T("plan_pass"), "h2");
-            U.It(offer, Premium.Price(Premium.Pass3M, "€11,99"), "title");
+            U.It(offer, Premium.Price(Premium.Pass3M, "€24,99"), "title");
             var ps = U.T(offer, Lang.T("plan_pass_sub") + "\n" + Lang.T("pass_value"), "muted", "wraptext"); ps.style.unityTextAlign = TextAnchor.MiddleCenter;
             var buy = U.B(offer, Lang.T("onb_get_pass"), () => Premium.Buy(Premium.Pass3M), "btn-gold");
             buy.style.width = 640; buy.style.height = 100; buy.style.fontSize = 38;
-            var life = U.B(offer, Lang.T("plan_lifetime") + " · " + Premium.Price(Premium.Lifetime, "€19,99"), () => Premium.Buy(Premium.Lifetime), "btn-ghost");
+            var life = U.B(offer, Lang.T("plan_lifetime") + " · " + Premium.Price(Premium.Lifetime, "€99,99"), () => Premium.Buy(Premium.Lifetime), "btn-ghost");
             life.style.marginTop = 8;
             PaywallPage.Legal(c, Lang.T("premium_note"));
 

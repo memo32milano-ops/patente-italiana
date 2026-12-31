@@ -454,7 +454,7 @@ namespace PatenteArabo
             if (string.IsNullOrEmpty(Pending) || App.I == null) return;
             string v = Pending; Pending = null;
             App.I.Dialog(Lang.T("update_title"), Lang.T("update_body"),
-                (Lang.T("later"), () => { PlayerPrefs.SetString("pa_upd_asked", v); PlayerPrefs.Save(); }, "btn-ghost"),
+                (Lang.T("later"), new Action(() => { PlayerPrefs.SetString("pa_upd_asked", v); PlayerPrefs.Save(); }), "btn-ghost"),
                 (Lang.T("update_now"), () => Application.OpenURL("https://apps.apple.com/app/id" + NativeUtil.AppStoreId), "btn-primary"));
         }
 
